@@ -97,6 +97,7 @@ function ensureChat(chatId, text) {
     name: cleanName || 'New Chat',
     createdAt: now,
     lastMessageAt: now,
+    type: 'assistant',
   };
   chats.push(newChat);
   writeJSON('chats/index.json', chats);
