@@ -59,7 +59,7 @@ export default function FloatingChat({
         <div
           className="fixed bottom-20 right-6 z-50 w-96 h-[32rem] bg-white rounded-xl
                      shadow-2xl border border-gray-200 flex flex-col overflow-hidden
-                     animate-[slideUp_0.2s_ease-out]"
+                     animate-slideUp"
         >
           {/* Header */}
           <div className="flex items-center justify-between px-4 py-3 bg-green-50 border-b border-gray-200">
@@ -100,24 +100,14 @@ export default function FloatingChat({
           )}
 
           {/* Messages */}
-          <div className="flex-1 overflow-hidden">
-            {messages.length === 0 ? (
-              <div className="h-full flex items-center justify-center text-gray-400 p-6 text-center">
-                <div>
-                  <p className="text-4xl mb-3">🤖</p>
-                  <p className="text-base">Chào bạn! Tôi là trợ lý AI.</p>
-                  <p className="text-sm mt-1">Hãy hỏi tôi bất cứ điều gì.</p>
-                </div>
-              </div>
-            ) : (
-              <ChatWindow
-                messages={messages}
-                onSpeak={onSpeak}
-                isTTSSupported={isTTSSupported}
-                onActionConfirm={onActionConfirm}
-                onActionCancel={onActionCancel}
-              />
-            )}
+          <div className="flex-1 overflow-y-auto">
+            <ChatWindow
+              messages={messages}
+              onSpeak={onSpeak}
+              isTTSSupported={isTTSSupported}
+              onActionConfirm={onActionConfirm}
+              onActionCancel={onActionCancel}
+            />
           </div>
 
           {/* Input Area */}
@@ -153,19 +143,6 @@ export default function FloatingChat({
         </div>
       )}
 
-      {/* Slide-up animation */}
-      <style>{`
-        @keyframes slideUp {
-          from {
-            opacity: 0;
-            transform: translateY(12px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-      `}</style>
     </>
   );
 }
