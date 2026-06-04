@@ -7,7 +7,6 @@ export default function FloatingChat({
   messages,
   onSend,
   isLoading,
-  floatChatId,
   onCreateChat,
   onActionConfirm,
   onActionCancel,

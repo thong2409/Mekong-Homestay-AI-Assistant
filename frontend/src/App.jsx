@@ -939,7 +939,6 @@ export default function App() {
         messages={floatMessages}
         onSend={handleFloatSend}
         isLoading={floatLoading}
-        floatChatId={floatChatId}
         onCreateChat={handleFloatCreateChat}
         onActionConfirm={handleFloatActionConfirm}
         onActionCancel={handleFloatActionCancel}
