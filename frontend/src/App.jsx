@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import ChatWindow from './components/ChatWindow';
@@ -12,7 +12,7 @@ import BigCalendar from './components/BigCalendar';
 import TourModeView from './components/TourModeView';
 import FloatingChat from './components/FloatingChat';
 import { useSpeech } from './hooks/useSpeech';
-import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, fetchRooms, fetchMarketTours, fetchLunchOrders } from './services/apiClient';
+import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, fetchRooms, fetchMarketTours, fetchLunchOrders } from './services/apiClient';
 
 let messageIdCounter = 0;
 function nextId() {
@@ -73,6 +73,7 @@ export default function App() {
   const [floatOpen, setFloatOpen] = useState(false);
   const [floatLoading, setFloatLoading] = useState(false);
   const [floatError, setFloatError] = useState(null);
+  const [floatCorrectionPreview, setFloatCorrectionPreview] = useState(null);
 
   // Derive current messages
   const messages = activeChatId ? messagesByChat[activeChatId] || [] : [];
@@ -209,6 +210,7 @@ export default function App() {
     if (!text.trim()) return;
     setFloatLoading(true);
     setFloatError(null);
+    setFloatCorrectionPreview(null);
 
     // Auto-create chat if none exists
     let chatId = floatChatId;
@@ -238,7 +240,13 @@ export default function App() {
     try {
       const context = buildConversationContext(floatMessages);
 
-      const response = await sendChatMessage('host', text, context, chatId);
+      const response = await sendAssistantMessage('host', text, context, chatId);
+
+      if (response.type === 'correction_preview') {
+        setFloatCorrectionPreview(response.correction);
+        setFloatLoading(false);
+        return;
+      }
 
       if (response.type === 'message') {
         const speech = speechForResponse(response);
@@ -253,7 +261,6 @@ export default function App() {
             timestamp: new Date().toISOString(),
           },
         ]);
-        // Auto-speak for accessibility
         if (isTTSSupported && response.text) {
           speak(response.text, speech);
         }
@@ -297,6 +304,148 @@ export default function App() {
       setFloatLoading(false);
     }
   }, [floatChatId, floatMessages, speak, isTTSSupported]);
+
+  const handleFloatSendCorrected = useCallback(async (normalizedText) => {
+    setFloatCorrectionPreview(null);
+
+    let chatId = floatChatId;
+    if (!chatId) {
+      try {
+        const newChat = await createChat();
+        chatId = newChat.id;
+        setFloatChatId(newChat.id);
+      } catch (err) {
+        setFloatError(`Lỗi tạo chat: ${err.message}`);
+        return;
+      }
+    }
+
+    setFloatLoading(true);
+    setFloatError(null);
+
+    const userMsg = {
+      id: nextId(),
+      speaker: 'host',
+      displayText: normalizedText,
+      language: 'vi',
+      timestamp: new Date().toISOString(),
+    };
+
+    setFloatMessages((prev) => [...prev, userMsg]);
+
+    try {
+      const context = buildConversationContext(floatMessages);
+
+      const response = await sendAssistantMessageWithSkipCorrection('host', normalizedText, context, chatId);
+
+      if (response.type === 'message') {
+        const speech = speechForResponse(response);
+        setFloatMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            speaker: response.speaker || 'assistant',
+            displayText: response.text,
+            language: response.language || 'vi',
+            speech,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        if (isTTSSupported && response.text) {
+          speak(response.text, speech);
+        }
+      } else if (response.type === 'pending_action') {
+        const speech = speechForAction(response.action);
+        setFloatMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            speaker: 'action',
+            displayText: response.action.confirmationText,
+            toolName: response.action.toolName,
+            arguments: response.action.arguments,
+            status: 'pending',
+            result: null,
+            language: 'vi',
+            speech,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        if (isTTSSupported && response.action.confirmationText) {
+          speak(response.action.confirmationText, speech);
+        }
+      } else if (response.type === 'clarification') {
+        const speech = speechForResponse({ ...response, language: 'vi' });
+        setFloatMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            speaker: 'system',
+            displayText: response.text,
+            language: 'vi',
+            speech,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+      }
+    } catch (err) {
+      setFloatError(`Lỗi: ${err.message}`);
+    } finally {
+      setFloatLoading(false);
+    }
+  }, [floatChatId, floatMessages, speak, isTTSSupported]);
+
+  // Float STT
+  const [floatIsRecording, setFloatIsRecording] = useState(false);
+  const [floatTranscript, setFloatTranscript] = useState('');
+  const floatRecognitionRef = useRef(null);
+
+  const handleFloatStartRecording = useCallback((lang = 'vi-VN') => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = lang;
+    recognition.interimResults = true;
+    recognition.continuous = false;
+
+    recognition.onresult = (event) => {
+      const text = Array.from(event.results)
+        .map((r) => r[0].transcript)
+        .join('');
+      if (text.includes('�')) {
+        setFloatError('Lỗi mã hóa giọng nói. Vui lòng thử lại hoặc nhập văn bản.');
+        setFloatIsRecording(false);
+        recognition.stop();
+        return;
+      }
+      setFloatTranscript(text);
+    };
+
+    recognition.onerror = (event) => {
+      setFloatError(`Lỗi thu âm: ${event.error}`);
+      setFloatIsRecording(false);
+    };
+
+    recognition.onend = () => {
+      setFloatIsRecording(false);
+    };
+
+    floatRecognitionRef.current = recognition;
+    recognition.start();
+    setFloatIsRecording(true);
+  }, []);
+
+  const handleFloatStopRecording = useCallback(() => {
+    if (floatRecognitionRef.current) {
+      floatRecognitionRef.current.stop();
+      setFloatIsRecording(false);
+    }
+  }, []);
+
+  const handleFloatDismissCorrection = useCallback(() => {
+    setFloatCorrectionPreview(null);
+  }, []);
 
   const handleFloatActionConfirm = useCallback(async (msgId, toolName, args) => {
     setFloatError(null);
@@ -945,12 +1094,20 @@ export default function App() {
         onToggle={handleFloatToggle}
         messages={floatMessages}
         onSend={handleFloatSend}
+        onSendCorrected={handleFloatSendCorrected}
         isLoading={floatLoading}
         onCreateChat={handleFloatCreateChat}
         onActionConfirm={handleFloatActionConfirm}
         onActionCancel={handleFloatActionCancel}
         isTTSSupported={isTTSSupported}
         onSpeak={handleSpeak}
+        isSTTSupported={isSTTSupported}
+        isRecording={floatIsRecording}
+        transcript={floatTranscript}
+        onStartRecording={handleFloatStartRecording}
+        onStopRecording={handleFloatStopRecording}
+        correctionPreview={floatCorrectionPreview}
+        onDismissPreview={handleFloatDismissCorrection}
         error={floatError}
         onDismissError={handleFloatDismissError}
       />
