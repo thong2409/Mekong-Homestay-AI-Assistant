@@ -484,13 +484,13 @@ export default function App() {
   }, []);
 
   const handleFloatDeleteHistoryChat = useCallback(async (chatId) => {
-    // If deleting the currently active float chat, reset it
-    if (chatId === floatChatId) {
-      setFloatChatId(null);
-      setFloatMessages([]);
-    }
     try {
       await deleteChat(chatId);
+      // If deleting the currently active float chat, reset it
+      if (chatId === floatChatId) {
+        setFloatChatId(null);
+        setFloatMessages([]);
+      }
       setAssistantChats((prev) => prev.filter((c) => c.id !== chatId));
     } catch (err) {
       setFloatError(`Lỗi xóa chat: ${err.message}`);
