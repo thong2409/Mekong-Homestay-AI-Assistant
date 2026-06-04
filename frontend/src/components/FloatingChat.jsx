@@ -82,6 +82,7 @@ export default function FloatingChat({
   };
 
   function formatRelativeTime(isoString) {
+    if (!isoString) return '';
     const now = new Date();
     const date = new Date(isoString);
     const diffMs = now - date;
