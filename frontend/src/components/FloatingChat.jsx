@@ -22,6 +22,12 @@ export default function FloatingChat({
   onDismissPreview,
   error,
   onDismissError,
+  historyView,
+  assistantChats,
+  onOpenHistory,
+  onCloseHistory,
+  onSelectHistoryChat,
+  onDeleteHistoryChat,
 }) {
   const [inputText, setInputText] = useState('');
   const inputRef = useRef(null);
@@ -75,6 +81,22 @@ export default function FloatingChat({
     }
   };
 
+  function formatRelativeTime(isoString) {
+    const now = new Date();
+    const date = new Date(isoString);
+    const diffMs = now - date;
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'Vừa xong';
+    if (diffMins < 60) return `${diffMins} phút trước`;
+    if (diffHours < 24) return `${diffHours} giờ trước`;
+    if (diffDays === 1) return 'Hôm qua';
+    if (diffDays < 7) return `${diffDays} ngày trước`;
+    return date.toLocaleDateString('vi-VN');
+  }
+
   return (
     <>
       {/* Float Button */}
@@ -101,6 +123,16 @@ export default function FloatingChat({
             <h2 className="text-lg font-bold text-green-800">🤖 Trợ lý AI</h2>
             <div className="flex items-center gap-1">
               <button
+                onClick={onOpenHistory}
+                disabled={isLoading}
+                className="px-2 py-1 text-sm text-green-700 hover:bg-green-200 rounded-lg
+                           transition-colors min-h-[36px] min-w-[36px]"
+                aria-label="Lịch sử chat"
+                title="Lịch sử chat"
+              >
+                🕐
+              </button>
+              <button
                 onClick={onCreateChat}
                 disabled={isLoading}
                 className="px-2 py-1 text-sm text-green-700 hover:bg-green-200 rounded-lg
@@ -120,6 +152,101 @@ export default function FloatingChat({
               </button>
             </div>
           </div>
+
+          {/* History View */}
+          {historyView && (
+            <>
+              <div className="flex items-center justify-between px-4 py-2 bg-gray-50 border-b border-gray-200">
+                <h3 className="text-sm font-semibold text-gray-700">🕐 Lịch sử chat</h3>
+                <div className="flex items-center gap-1">
+                  <button
+                    onClick={() => {
+                      onCloseHistory();
+                      onCreateChat();
+                    }}
+                    className="px-2 py-1 text-sm text-green-700 hover:bg-green-200 rounded-lg
+                               transition-colors"
+                    title="Tạo chat mới"
+                  >
+                    + Mới
+                  </button>
+                  <button
+                    onClick={onCloseHistory}
+                    className="px-2 py-1 text-sm text-gray-500 hover:bg-gray-200 rounded-lg
+                               transition-colors"
+                    aria-label="Đóng lịch sử"
+                  >
+                    ✕
+                  </button>
+                </div>
+              </div>
+
+              <div className="flex-1 overflow-y-auto">
+                {assistantChats.length === 0 ? (
+                  <div className="flex flex-col items-center justify-center h-full text-gray-400 px-4">
+                    <p className="text-lg mb-2">🕐</p>
+                    <p className="text-sm text-center">Chưa có chat nào</p>
+                    <button
+                      onClick={() => {
+                        onCloseHistory();
+                        onCreateChat();
+                      }}
+                      className="mt-3 px-4 py-2 bg-green-500 text-white text-sm rounded-lg
+                                 hover:bg-green-600 transition-colors"
+                    >
+                      Tạo chat mới
+                    </button>
+                  </div>
+                ) : (
+                  <div className="divide-y divide-gray-100">
+                    {assistantChats.map((chat) => (
+                      <div
+                        key={chat.id}
+                        className="flex items-center justify-between px-4 py-3 hover:bg-gray-50
+                                   transition-colors cursor-pointer group"
+                      >
+                        <div
+                          className="flex-1 min-w-0 mr-2"
+                          onClick={() => onSelectHistoryChat(chat.id)}
+                        >
+                          <p className="text-sm font-medium text-gray-800 truncate">
+                            {chat.name || 'New Chat'}
+                          </p>
+                          <p className="text-xs text-gray-400 mt-0.5">
+                            {formatRelativeTime(chat.lastMessageAt)}
+                          </p>
+                        </div>
+                        <button
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            if (window.confirm('Xóa chat này?')) {
+                              onDeleteHistoryChat(chat.id);
+                            }
+                          }}
+                          className="opacity-0 group-hover:opacity-100 px-2 py-1 text-sm
+                                     text-red-500 hover:bg-red-50 rounded transition-all"
+                          aria-label="Xóa chat"
+                          title="Xóa chat"
+                        >
+                          🗑
+                        </button>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="p-3 border-t border-gray-200 bg-gray-50">
+                <p className="text-center text-xs text-gray-400">
+                  Chọn một chat để tiếp tục hoặc tạo chat mới
+                </p>
+              </div>
+            </>
+          )}
+
+          {/* Chat View */}
+          {!historyView && (
+            <>
 
           {/* Error Banner */}
           {error && (
@@ -245,6 +372,8 @@ export default function FloatingChat({
               </button>
             </div>
           </div>
+            </>
+          )}
         </div>
       )}
     </>
