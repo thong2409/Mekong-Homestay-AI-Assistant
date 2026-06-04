@@ -99,7 +99,7 @@ export default function FloatingChat({
           )}
 
           {/* Messages */}
-          <div className="flex-1 overflow-y-auto">
+          <div className="flex-1 overflow-y-auto flex flex-col">
             <ChatWindow
               messages={messages}
               onSpeak={onSpeak}

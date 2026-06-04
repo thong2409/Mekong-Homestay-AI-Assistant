@@ -195,7 +195,14 @@ export default function App() {
   }, []);
 
   const handleFloatToggle = useCallback(() => {
-    setFloatOpen((prev) => !prev);
+    setFloatOpen((prev) => {
+      if (!prev) setFloatError(null);
+      return !prev;
+    });
+  }, []);
+
+  const handleFloatDismissError = useCallback(() => {
+    setFloatError(null);
   }, []);
 
   const handleFloatSend = useCallback(async (text) => {
@@ -945,7 +952,7 @@ export default function App() {
         isTTSSupported={isTTSSupported}
         onSpeak={handleSpeak}
         error={floatError}
-        onDismissError={() => setFloatError(null)}
+        onDismissError={handleFloatDismissError}
       />
     </div>
   );
