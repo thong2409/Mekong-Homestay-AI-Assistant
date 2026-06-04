@@ -6,9 +6,15 @@ import { readJSON, writeJSON } from '../store/jsonStore.js';
 
 const router = Router();
 
-// GET /api/chats — list all chats (metadata only)
-router.get('/', (_req, res) => {
-  const chats = readJSON('chats/index.json');
+// GET /api/chats — list all chats (metadata only), optional ?type= filter
+router.get('/', (req, res) => {
+  let chats = readJSON('chats/index.json');
+
+  // Filter by type if query param provided; fallback 'translation' for legacy data
+  if (req.query.type) {
+    chats = chats.filter((c) => (c.type || 'translation') === req.query.type);
+  }
+
   // Sort by lastMessageAt descending (newest first)
   const sorted = [...chats].sort((a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime());
   res.json(sorted);
