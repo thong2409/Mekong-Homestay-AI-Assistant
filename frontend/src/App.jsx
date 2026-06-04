@@ -1,0 +1,742 @@
+import { useState, useCallback, useEffect } from 'react';
+import Sidebar from './components/Sidebar';
+import Header from './components/Header';
+import ChatWindow from './components/ChatWindow';
+import RecordingArea from './components/RecordingArea';
+import DiaryPanel from './components/DiaryPanel';
+import SummaryModal from './components/SummaryModal';
+import ErrorBanner from './components/ErrorBanner';
+import DebugInput from './components/DebugInput';
+import OperationsView from './components/OperationsView';
+import BigCalendar from './components/BigCalendar';
+import TourModeView from './components/TourModeView';
+import { useSpeech } from './hooks/useSpeech';
+import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, fetchRooms, fetchMarketTours, fetchLunchOrders } from './services/apiClient';
+
+let messageIdCounter = 0;
+function nextId() {
+  return `msg-${Date.now()}-${++messageIdCounter}`;
+}
+
+function fallbackSpeechForLanguage(language) {
+  return language === 'en'
+    ? { lang: 'en-US', voiceProfile: 'en_default' }
+    : { lang: 'vi-VN', voiceProfile: 'vi_default' };
+}
+
+function speechForResponse(response) {
+  return response.speech || fallbackSpeechForLanguage(response.language);
+}
+
+function speechForAction(action) {
+  return action?.speech || { lang: 'vi-VN', voiceProfile: 'vi_confirm' };
+}
+
+const CONTEXT_SPEAKERS = new Set(['host', 'guest', 'assistant', 'system']);
+
+function buildConversationContext(messages) {
+  return messages
+    .filter((m) => CONTEXT_SPEAKERS.has(m.speaker))
+    .slice(-10)
+    .map((m) => ({
+      role: m.speaker,
+      text: m.displayText,
+      timestamp: m.timestamp,
+    }));
+}
+
+export default function App() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState(null);
+  const [diaryOpen, setDiaryOpen] = useState(false);
+  const [tours, setTours] = useState([]);
+  const [notes, setNotes] = useState([]);
+  const [reminders, setReminders] = useState([]);
+  const [rooms, setRooms] = useState([]);
+  const [marketTours, setMarketTours] = useState([]);
+  const [lunchOrders, setLunchOrders] = useState([]);
+  const [summary, setSummary] = useState(null);
+  const [summaryLoading, setSummaryLoading] = useState(false);
+  const [currentSpeaker, setCurrentSpeaker] = useState('host');
+
+  // Multi-chat state
+  const [activeTab, setActiveTab] = useState('chats');
+  const [chats, setChats] = useState([]);
+  const [activeChatId, setActiveChatId] = useState(null);
+  const [messagesByChat, setMessagesByChat] = useState({});
+  const [correctionPreview, setCorrectionPreview] = useState(null);
+
+  // Derive current messages
+  const messages = activeChatId ? messagesByChat[activeChatId] || [] : [];
+
+  const {
+    isRecording,
+    transcript,
+    isSTTSupported,
+    isTTSSupported,
+    startRecording,
+    clearTranscript,
+    speak,
+  } = useSpeech();
+
+  // Load persisted data and chats on mount
+  useEffect(() => {
+    async function loadData() {
+      try {
+        const [toursRes, notesRes, remindersRes, chatsRes] = await Promise.all([
+          fetch(apiUrl('/tours')),
+          fetch(apiUrl('/notes')),
+          fetch(apiUrl('/reminders')),
+          fetchChats(),
+        ]);
+
+        // Also load new operation data in parallel
+        fetchRooms().then(setRooms).catch(() => {});
+        fetchMarketTours().then(setMarketTours).catch(() => {});
+        fetchLunchOrders().then(setLunchOrders).catch(() => {});
+
+        if (toursRes.ok) setTours(await toursRes.json());
+        if (notesRes.ok) setNotes(await notesRes.json());
+        if (remindersRes.ok) setReminders(await remindersRes.json());
+
+        if (chatsRes && chatsRes.length > 0) {
+          setChats(chatsRes);
+          const mostRecent = chatsRes[0];
+          setActiveChatId(mostRecent.id);
+          const msgs = await fetchChatMessages(mostRecent.id);
+          setMessagesByChat((prev) => ({ ...prev, [mostRecent.id]: msgs }));
+        }
+      } catch {
+        // Silently ignore — data will be empty
+      }
+    }
+    loadData();
+  }, []);
+
+  const handleStartHost = useCallback(() => {
+    setCurrentSpeaker('host');
+    startRecording('vi-VN');
+  }, [startRecording]);
+
+  const handleStartGuest = useCallback(() => {
+    setCurrentSpeaker('guest');
+    startRecording('en-US');
+  }, [startRecording]);
+
+  // Chat management callbacks
+  const handleCreateChat = useCallback(async () => {
+    try {
+      const newChat = await createChat();
+      setChats((prev) => [newChat, ...prev]);
+      setActiveChatId(newChat.id);
+      setMessagesByChat((prev) => ({ ...prev, [newChat.id]: [] }));
+    } catch (err) {
+      setError(`Lỗi tạo chat mới: ${err.message}`);
+    }
+  }, []);
+
+  const handleSelectChat = useCallback(async (chatId) => {
+    setActiveChatId(chatId);
+    if (!messagesByChat[chatId]) {
+      try {
+        const msgs = await fetchChatMessages(chatId);
+        setMessagesByChat((prev) => ({ ...prev, [chatId]: msgs }));
+      } catch (err) {
+        setError(`Lỗi tải chat: ${err.message}`);
+      }
+    }
+  }, [messagesByChat]);
+
+  const handleDeleteChat = useCallback(async (chatId) => {
+    try {
+      const wasActive = chatId === activeChatId;
+      await deleteChat(chatId);
+
+      setChats((prev) => prev.filter((c) => c.id !== chatId));
+      setMessagesByChat((prev) => {
+        const copy = { ...prev };
+        delete copy[chatId];
+        return copy;
+      });
+
+      if (wasActive) {
+        setChats((remaining) => {
+          if (remaining.length > 0) {
+            setActiveChatId(remaining[0].id);
+          } else {
+            setActiveChatId(null);
+          }
+          return remaining;
+        });
+      }
+    } catch (err) {
+      setError(`Lỗi xóa chat: ${err.message}`);
+    }
+  }, [activeChatId]);
+
+  const handleSendTranscript = useCallback(async (text) => {
+    if (!text.trim()) return;
+    clearTranscript();
+    setIsLoading(true);
+    setError(null);
+
+    const speaker = currentSpeaker;
+
+    // Auto-create chat if none exists
+    let chatId = activeChatId;
+    if (!chatId) {
+      try {
+        const newChat = await createChat();
+        setChats((prev) => [newChat, ...prev]);
+        chatId = newChat.id;
+        setActiveChatId(newChat.id);
+        setMessagesByChat((prev) => ({ ...prev, [newChat.id]: [] }));
+      } catch (err) {
+        setError(`Lỗi tạo chat: ${err.message}`);
+        setIsLoading(false);
+        return;
+      }
+    }
+
+    // Add user message immediately for responsiveness
+    const userMsg = {
+      id: nextId(),
+      speaker,
+      displayText: text,
+      language: speaker === 'host' ? 'vi' : 'en',
+      timestamp: new Date().toISOString(),
+    };
+
+    setMessagesByChat((prev) => ({
+      ...prev,
+      [chatId]: [...(prev[chatId] || []), userMsg],
+    }));
+
+    try {
+      const context = buildConversationContext(messagesByChat[chatId] || []);
+
+      const response = await sendChatMessage(speaker, text, context, chatId);
+
+      if (response.type === 'correction_preview') {
+        setCorrectionPreview(response.correction);
+        setIsLoading(false);
+        return;
+      }
+
+      if (response.type === 'message') {
+        const speech = speechForResponse(response);
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [chatId]: [
+            ...(prev[chatId] || []),
+            {
+              id: nextId(),
+              speaker: response.speaker || 'assistant',
+              displayText: response.text,
+              language: response.language || 'vi',
+              speech,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        }));
+        // Auto-speak translation for accessibility
+        if (isTTSSupported && response.text) {
+          speak(response.text, speech);
+        }
+      } else if (response.type === 'pending_action') {
+        const speech = speechForAction(response.action);
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [chatId]: [
+            ...(prev[chatId] || []),
+            {
+              id: nextId(),
+              speaker: 'action',
+              displayText: response.action.confirmationText,
+              toolName: response.action.toolName,
+              arguments: response.action.arguments,
+              status: 'pending',
+              result: null,
+              language: 'vi',
+              speech,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        }));
+        // Auto-speak confirmation prompt for accessibility
+        if (isTTSSupported && response.action.confirmationText) {
+          speak(response.action.confirmationText, speech);
+        }
+      } else if (response.type === 'clarification') {
+        const speech = speechForResponse({ ...response, language: 'vi' });
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [chatId]: [
+            ...(prev[chatId] || []),
+            {
+              id: nextId(),
+              speaker: 'system',
+              displayText: response.text,
+              language: 'vi',
+              speech,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        }));
+      }
+    } catch (err) {
+      setError(`Loi: ${err.message}`);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [currentSpeaker, activeChatId, messagesByChat, clearTranscript, speak, isTTSSupported]);
+
+  const handleSendCorrected = useCallback(async (normalizedText) => {
+    setCorrectionPreview(null);
+
+    let chatId = activeChatId;
+    if (!chatId) {
+      try {
+        const newChat = await createChat();
+        setChats((prev) => [newChat, ...prev]);
+        chatId = newChat.id;
+        setActiveChatId(newChat.id);
+        setMessagesByChat((prev) => ({ ...prev, [newChat.id]: [] }));
+      } catch (err) {
+        setError(`Lỗi tạo chat: ${err.message}`);
+        return;
+      }
+    }
+
+    setIsLoading(true);
+    setError(null);
+
+    const userMsg = {
+      id: nextId(),
+      speaker: 'host',
+      displayText: normalizedText,
+      language: 'vi',
+      timestamp: new Date().toISOString(),
+    };
+
+    setMessagesByChat((prev) => ({
+      ...prev,
+      [chatId]: [...(prev[chatId] || []), userMsg],
+    }));
+
+    try {
+      const context = buildConversationContext(messagesByChat[chatId] || []);
+
+      const response = await sendChatMessageWithSkipCorrection('host', normalizedText, context, chatId);
+
+      if (response.type === 'message') {
+        const speech = speechForResponse(response);
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [chatId]: [
+            ...(prev[chatId] || []),
+            {
+              id: nextId(),
+              speaker: response.speaker || 'assistant',
+              displayText: response.text,
+              language: response.language || 'vi',
+              speech,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        }));
+        if (isTTSSupported && response.text) {
+          speak(response.text, speech);
+        }
+      } else if (response.type === 'pending_action') {
+        const speech = speechForAction(response.action);
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [chatId]: [
+            ...(prev[chatId] || []),
+            {
+              id: nextId(),
+              speaker: 'action',
+              displayText: response.action.confirmationText,
+              toolName: response.action.toolName,
+              arguments: response.action.arguments,
+              status: 'pending',
+              result: null,
+              language: 'vi',
+              speech,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        }));
+        if (isTTSSupported && response.action.confirmationText) {
+          speak(response.action.confirmationText, speech);
+        }
+      } else if (response.type === 'clarification') {
+        const speech = speechForResponse({ ...response, language: 'vi' });
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [chatId]: [
+            ...(prev[chatId] || []),
+            {
+              id: nextId(),
+              speaker: 'system',
+              displayText: response.text,
+              language: 'vi',
+              speech,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        }));
+      }
+    } catch (err) {
+      setError(`Loi: ${err.message}`);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [activeChatId, messagesByChat, speak, isTTSSupported]);
+
+  const handleDismissPreview = useCallback(() => {
+    setCorrectionPreview(null);
+  }, []);
+
+  const handleManualEdit = useCallback((editedText) => {
+    setCorrectionPreview(null);
+    handleSendCorrected(editedText);
+  }, [handleSendCorrected]);
+
+  const handleDebugSend = useCallback(async (text, speaker) => {
+    if (!text.trim()) return;
+    setIsLoading(true);
+    setError(null);
+
+    let chatId = activeChatId;
+    if (!chatId) {
+      try {
+        const newChat = await createChat();
+        setChats((prev) => [newChat, ...prev]);
+        chatId = newChat.id;
+        setActiveChatId(newChat.id);
+        setMessagesByChat((prev) => ({ ...prev, [newChat.id]: [] }));
+      } catch (err) {
+        setError(`Lỗi tạo chat: ${err.message}`);
+        setIsLoading(false);
+        return;
+      }
+    }
+
+    const userMsg = {
+      id: nextId(),
+      speaker,
+      displayText: text,
+      language: speaker === 'host' ? 'vi' : 'en',
+      timestamp: new Date().toISOString(),
+    };
+
+    setMessagesByChat((prev) => ({
+      ...prev,
+      [chatId]: [...(prev[chatId] || []), userMsg],
+    }));
+
+    try {
+      const context = buildConversationContext(messagesByChat[chatId] || []);
+
+      const response = await sendChatMessage(speaker, text, context, chatId);
+
+      if (response.type === 'correction_preview') {
+        // Stop — show correction preview. Remove the premature user message.
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [chatId]: (prev[chatId] || []).filter((m) => m.id !== userMsg.id),
+        }));
+        setCorrectionPreview(response.correction);
+        setIsLoading(false);
+        return;
+      }
+
+      if (response.type === 'message') {
+        const speech = speechForResponse(response);
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [chatId]: [
+            ...(prev[chatId] || []),
+            {
+              id: nextId(),
+              speaker: response.speaker || 'assistant',
+              displayText: response.text,
+              language: response.language || 'vi',
+              speech,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        }));
+        if (isTTSSupported && response.text) {
+          speak(response.text, speech);
+        }
+      } else if (response.type === 'pending_action') {
+        const speech = speechForAction(response.action);
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [chatId]: [
+            ...(prev[chatId] || []),
+            {
+              id: nextId(),
+              speaker: 'action',
+              displayText: response.action.confirmationText,
+              toolName: response.action.toolName,
+              arguments: response.action.arguments,
+              status: 'pending',
+              result: null,
+              language: 'vi',
+              speech,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        }));
+        if (isTTSSupported && response.action.confirmationText) {
+          speak(response.action.confirmationText, speech);
+        }
+      } else if (response.type === 'clarification') {
+        const speech = speechForResponse({ ...response, language: 'vi' });
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [chatId]: [
+            ...(prev[chatId] || []),
+            {
+              id: nextId(),
+              speaker: 'system',
+              displayText: response.text,
+              language: 'vi',
+              speech,
+              timestamp: new Date().toISOString(),
+            },
+          ],
+        }));
+      }
+    } catch (err) {
+      setError(`Loi: ${err.message}`);
+    } finally {
+      setIsLoading(false);
+    }
+  }, [activeChatId, messagesByChat, speak, isTTSSupported]);
+
+  const handleActionConfirm = useCallback(async (msgId, toolName, args) => {
+    setError(null);
+
+    setMessagesByChat((prev) => ({
+      ...prev,
+      [activeChatId]: (prev[activeChatId] || []).map((m) =>
+        m.id === msgId ? { ...m, status: 'loading' } : m
+      ),
+    }));
+
+    try {
+      const result = await confirmAction(toolName, args, activeChatId);
+      const speech = result.speech || speechForAction();
+
+      if (result.success) {
+        if (toolName === 'book_boat_tour') {
+          setTours((prev) => [...prev, result.savedItem]);
+        } else if (toolName === 'add_guest_note') {
+          setNotes((prev) => [...prev, result.savedItem]);
+        } else if (toolName === 'set_reminder') {
+          setReminders((prev) => [...prev, result.savedItem]);
+        } else if (toolName === 'book_room') {
+          setRooms((prev) => [...prev, result.savedItem]);
+        } else if (toolName === 'book_market_tour') {
+          setMarketTours((prev) => [...prev, result.savedItem]);
+        } else if (toolName === 'order_lunch') {
+          setLunchOrders((prev) => [...prev, result.savedItem]);
+        }
+
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [activeChatId]: (prev[activeChatId] || []).map((m) =>
+            m.id === msgId
+              ? { ...m, status: 'resolved', result: { success: true, message: `✅ ${result.message}` } }
+              : m
+          ).concat(
+            result.chatMessage ? [result.chatMessage] : []
+          ),
+        }));
+        // Auto-speak confirmation result
+        if (isTTSSupported && result.message) {
+          speak(`✅ ${result.message}`, speech);
+        }
+      } else {
+        setMessagesByChat((prev) => ({
+          ...prev,
+          [activeChatId]: (prev[activeChatId] || []).map((m) =>
+            m.id === msgId
+              ? { ...m, status: 'resolved', result: { success: false, message: `❌ ${result.error || 'Hành động thất bại'}` } }
+              : m
+          ),
+        }));
+        if (isTTSSupported) {
+          speak(result.error || 'Hành động thất bại', speech);
+        }
+      }
+    } catch (err) {
+      setMessagesByChat((prev) => ({
+        ...prev,
+        [activeChatId]: (prev[activeChatId] || []).map((m) =>
+          m.id === msgId
+            ? { ...m, status: 'resolved', result: { success: false, message: `❌ Lỗi xác nhận: ${err.message}` } }
+            : m
+        ),
+      }));
+      if (isTTSSupported) {
+        speak(`Lỗi xác nhận: ${err.message}`, speechForAction());
+      }
+    }
+  }, [activeChatId, speak, isTTSSupported]);
+
+  const handleActionCancel = useCallback((msgId) => {
+    setMessagesByChat((prev) => ({
+      ...prev,
+      [activeChatId]: (prev[activeChatId] || []).map((m) =>
+        m.id === msgId
+          ? { ...m, status: 'resolved', result: { success: false, message: 'Đã hủy hành động.' } }
+          : m
+      ),
+    }));
+  }, [activeChatId]);
+
+  const handleOperationsDataChange = useCallback((tab, action, payload) => {
+    switch (tab) {
+      case 'rooms':
+        if (action === 'create') setRooms((prev) => [...prev, payload]);
+        else if (action === 'update') setRooms((prev) => prev.map((r) => (r.id === payload.id ? payload : r)));
+        else if (action === 'delete') setRooms((prev) => prev.filter((r) => r.id !== payload));
+        break;
+      case 'market_tours':
+        if (action === 'create') setMarketTours((prev) => [...prev, payload]);
+        else if (action === 'update') setMarketTours((prev) => prev.map((m) => (m.id === payload.id ? payload : m)));
+        else if (action === 'delete') setMarketTours((prev) => prev.filter((m) => m.id !== payload));
+        break;
+      case 'lunch_orders':
+        if (action === 'create') setLunchOrders((prev) => [...prev, payload]);
+        else if (action === 'update') setLunchOrders((prev) => prev.map((l) => (l.id === payload.id ? payload : l)));
+        else if (action === 'delete') setLunchOrders((prev) => prev.filter((l) => l.id !== payload));
+        break;
+    }
+  }, []);
+
+  const handleOpenSummary = useCallback(async () => {
+    setSummaryLoading(true);
+    setError(null);
+
+    try {
+      const pricingRes = await fetch(apiUrl('/data/config/pricing.json'));
+      const pricingConfig = await pricingRes.json();
+
+      const result = await getDailySummary(tours, notes, reminders, pricingConfig);
+      setSummary(result.summary);
+    } catch (err) {
+      setError(`Loi tao bao cao: ${err.message}`);
+    } finally {
+      setSummaryLoading(false);
+    }
+  }, [tours, notes, reminders]);
+
+  const handleSpeak = useCallback((text, language, speechConfig) => {
+    speak(text, speechConfig || fallbackSpeechForLanguage(language));
+  }, [speak]);
+
+  const handleRetry = useCallback(() => {
+    clearTranscript();
+    if (currentSpeaker === 'host') {
+      startRecording('vi-VN');
+    } else {
+      startRecording('en-US');
+    }
+  }, [currentSpeaker, startRecording, clearTranscript]);
+
+  return (
+    <div className="flex h-screen max-w-5xl mx-auto bg-gray-50">
+      <Sidebar
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+        chats={chats}
+        activeChatId={activeChatId}
+        onSelectChat={handleSelectChat}
+        onCreateChat={handleCreateChat}
+        onDeleteChat={handleDeleteChat}
+      />
+
+      <div className="flex flex-col flex-1 min-w-0">
+        <Header onOpenDiary={() => setDiaryOpen(true)} />
+
+        {activeTab === 'chats' ? (
+          <>
+            <ChatWindow
+              messages={messages}
+              onSpeak={handleSpeak}
+              isTTSSupported={isTTSSupported}
+              onActionConfirm={handleActionConfirm}
+              onActionCancel={handleActionCancel}
+            />
+
+            <DebugInput
+              onSend={handleDebugSend}
+              disabled={isLoading || isRecording}
+            />
+
+            <RecordingArea
+              isRecording={isRecording}
+              transcript={transcript}
+              onStartHost={handleStartHost}
+              onStartGuest={handleStartGuest}
+              onSend={handleSendTranscript}
+              onRetry={handleRetry}
+              isSTTSupported={isSTTSupported}
+              isLoading={isLoading}
+              onOpenSummary={handleOpenSummary}
+              correctionPreview={correctionPreview}
+              onSendCorrected={handleSendCorrected}
+              onDismissPreview={handleDismissPreview}
+              onManualEdit={handleManualEdit}
+            />
+          </>
+        ) : activeTab === 'tour' ? (
+          <TourModeView />
+        ) : activeTab === 'operations' ? (
+          <OperationsView
+            rooms={rooms}
+            marketTours={marketTours}
+            lunchOrders={lunchOrders}
+            onDataChange={handleOperationsDataChange}
+            onError={setError}
+          />
+        ) : (
+          <BigCalendar
+            rooms={rooms}
+            marketTours={marketTours}
+            lunchOrders={lunchOrders}
+            tours={tours}
+            reminders={reminders}
+          />
+        )}
+
+        <DiaryPanel
+          isOpen={diaryOpen}
+          onClose={() => setDiaryOpen(false)}
+          tours={tours}
+          notes={notes}
+          reminders={reminders}
+          onOpenSummary={() => {
+            setDiaryOpen(false);
+            handleOpenSummary();
+          }}
+        />
+
+        <SummaryModal
+          summary={summary}
+          isLoading={summaryLoading}
+          onClose={() => setSummary(null)}
+        />
+
+        <ErrorBanner error={error} onDismiss={() => setError(null)} />
+      </div>
+    </div>
+  );
+}

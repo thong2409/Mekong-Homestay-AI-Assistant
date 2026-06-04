@@ -1,0 +1,59 @@
+import 'dotenv/config';
+import express from 'express';
+import cors from 'cors';
+import { chatRouter } from './routes/chat.js';
+import { actionsRouter } from './routes/actions.js';
+import { summarizeRouter } from './routes/summarize.js';
+import { chatsRouter } from './routes/chats.js';
+import { operationsRouter } from './routes/operations.js';
+import { tourRouter } from './routes/tour.js';
+import { readJSON } from './store/jsonStore.js';
+
+const app = express();
+const PORT = process.env.PORT || 3001;
+
+// Middleware
+app.use(cors());
+app.use(express.json());
+
+// Routes
+app.use('/api/chat', chatRouter);
+app.use('/api/chats', chatsRouter);
+app.use('/api/actions/confirm', actionsRouter);
+app.use('/api/summarize', summarizeRouter);
+app.use('/api/tour', tourRouter);
+
+// Serve static data files (pricing config only — not runtime data)
+app.use('/api/data/config', express.static('data/config'));
+
+// GET endpoints for persisted data (so frontend can reload on refresh)
+app.get('/api/tours', (_req, res) => {
+  res.json(readJSON('tours.json'));
+});
+
+app.get('/api/notes', (_req, res) => {
+  res.json(readJSON('notes.json'));
+});
+
+app.get('/api/reminders', (_req, res) => {
+  res.json(readJSON('reminders.json'));
+});
+
+app.use('/api', operationsRouter);
+
+// Health check
+app.get('/api/health', (_req, res) => {
+  res.json({ status: 'ok', timestamp: new Date().toISOString() });
+});
+
+// Global error handler
+app.use((err, _req, res, _next) => {
+  console.error('Unhandled error:', err);
+  res.status(500).json({ error: 'Lỗi hệ thống. Vui lòng thử lại sau.' });
+});
+
+app.listen(PORT, () => {
+  console.log(`Mekong Homestay backend running on http://localhost:${PORT}`);
+});
+
+export { app };

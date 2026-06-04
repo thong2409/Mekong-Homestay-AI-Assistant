@@ -1,0 +1,51 @@
+<h2>Chat Creation & Switching Flow</h2>
+<p class="subtitle">How should the app behave when creating new chats and switching between them?</p>
+
+<div class="cards">
+  <div class="card" data-choice="flow-a" onclick="toggleSelect(this)" style="padding:16px;">
+    <div class="card-body" style="padding:0;">
+      <h3>A. Always auto-save + switch</h3>
+      <p style="color:#6b7280; margin:4px 0;">Current chat auto-saves when switching or creating new</p>
+      <div style="background:#f3f4f6; border-radius:8px; padding:12px; margin-top:8px; font-size:13px; line-height:1.8;">
+        <div>👤 Click <strong>+ New Chat</strong></div>
+        <div style="color:#6b7280;">&nbsp;&nbsp;&nbsp;→ Current chat auto-saves</div>
+        <div style="color:#6b7280;">&nbsp;&nbsp;&nbsp;→ Chat window clears to welcome screen</div>
+        <div style="color:#6b7280;">&nbsp;&nbsp;&nbsp;→ New item appears in list as "New Chat"</div>
+        <div style="color:#6b7280;">&nbsp;&nbsp;&nbsp;→ Name updates after first message</div>
+        <br/>
+        <div>👤 Click <strong>existing chat</strong> in list</div>
+        <div style="color:#6b7280;">&nbsp;&nbsp;&nbsp;→ Current chat auto-saves</div>
+        <div style="color:#6b7280;">&nbsp;&nbsp;&nbsp;→ Selected chat's messages load in window</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="flow-b" onclick="toggleSelect(this)" style="padding:16px;">
+    <div class="card-body" style="padding:0;">
+      <h3>B. Save on switch only</h3>
+      <p style="color:#6b7280; margin:4px 0;">Like A, but "+ New" does NOT auto-save</p>
+      <div style="background:#f3f4f6; border-radius:8px; padding:12px; margin-top:8px; font-size:13px; line-height:1.8;">
+        <div>👤 Click <strong>+ New Chat</strong></div>
+        <div style="color:#6b7280;">&nbsp;&nbsp;&nbsp;→ Chat window clears immediately</div>
+        <div style="color:#6b7280;">&nbsp;&nbsp;&nbsp;→ Old chat NOT saved (only saves when explicitly switching)</div>
+        <br/>
+        <div>👤 Click <strong>existing chat</strong> in list</div>
+        <div style="color:#6b7280;">&nbsp;&nbsp;&nbsp;→ Current chat saves before loading selected chat</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="mockup" style="margin-top:16px;">
+  <div class="mockup-header">Bonus: Chat Actions</div>
+  <div class="mockup-body">
+    <p style="margin:0; color:#4b5563;">Should chat items have additional actions? (delete, rename)</p>
+    <div style="display:flex; gap:8px; margin-top:12px;">
+      <span style="font-size:12px; background:#fee2e2; color:#991b1b; padding:4px 8px; border-radius:4px;">🗑 Delete</span>
+      <span style="font-size:12px; background:#e0e7ff; color:#3730a3; padding:4px 8px; border-radius:4px;">✏️ Rename</span>
+      <span style="font-size:12px; background:#f3f4f6; color:#6b7280; padding:4px 8px; border-radius:4px;">None needed</span>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:20px;">Which flow feels right? Any actions needed on chats?</h3>

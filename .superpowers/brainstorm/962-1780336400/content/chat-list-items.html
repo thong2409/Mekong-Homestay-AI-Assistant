@@ -1,0 +1,67 @@
+<h2>Chat List — What Should Each Chat Show?</h2>
+<p class="subtitle">Each chat in the list can show different amounts of information. Which style works best?</p>
+
+<div class="cards">
+  <div class="card" data-choice="minimal" onclick="toggleSelect(this)" style="padding:16px;">
+    <div class="card-body" style="padding:0;">
+      <h3>A. Minimal</h3>
+      <p style="color:#6b7280; margin:4px 0;">Just the chat title/name</p>
+      <div style="background:#f3f4f6; border-radius:8px; padding:12px; margin-top:8px;">
+        <div style="display:flex; align-items:center; gap:8px; padding:8px; background:#e5e7eb; border-radius:6px; margin-bottom:4px;">
+          <span>💬</span><span style="font-size:14px; font-weight:500;">Check-in Mr. John</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; padding:8px; border-radius:6px; margin-bottom:4px;">
+          <span>💬</span><span style="font-size:14px; color:#6b7280;">Group tour booking</span>
+        </div>
+        <div style="display:flex; align-items:center; gap:8px; padding:8px; border-radius:6px;">
+          <span>💬</span><span style="font-size:14px; color:#6b7280;">Dinner questions</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="compact" onclick="toggleSelect(this)" style="padding:16px;">
+    <div class="card-body" style="padding:0;">
+      <h3>B. Compact</h3>
+      <p style="color:#6b7280; margin:4px 0;">Title + last message preview + time</p>
+      <div style="background:#f3f4f6; border-radius:8px; padding:12px; margin-top:8px;">
+        <div style="padding:10px; background:#e5e7eb; border-radius:6px; margin-bottom:4px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:14px; font-weight:500;">Check-in Mr. John</span>
+            <span style="font-size:11px; color:#9ca3af;">10:30</span>
+          </div>
+          <div style="font-size:12px; color:#6b7280; margin-top:2px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">Guest: I'd like a boat tour...</div>
+        </div>
+        <div style="padding:10px; border-radius:6px; margin-bottom:4px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:14px; color:#6b7280;">Group tour booking</span>
+            <span style="font-size:11px; color:#9ca3af;">Hôm qua</span>
+          </div>
+          <div style="font-size:12px; color:#9ca3af; margin-top:2px;">Host: Tour sông 5 người...</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card" data-choice="detailed" onclick="toggleSelect(this)" style="padding:16px;">
+    <div class="card-body" style="padding:0;">
+      <h3>C. Detailed</h3>
+      <p style="color:#6b7280; margin:4px 0;">Title + preview + date + message count</p>
+      <div style="background:#f3f4f6; border-radius:8px; padding:12px; margin-top:8px;">
+        <div style="padding:10px; background:#e5e7eb; border-radius:6px; margin-bottom:4px;">
+          <div style="display:flex; justify-content:space-between; align-items:center;">
+            <span style="font-size:14px; font-weight:500;">Check-in Mr. John</span>
+            <span style="font-size:11px; color:#9ca3af;">10:30 AM</span>
+          </div>
+          <div style="font-size:12px; color:#6b7280; margin-top:2px;">Guest: I'd like a boat tour to...</div>
+          <div style="display:flex; justify-content:space-between; margin-top:4px;">
+            <span style="font-size:11px; color:#9ca3af;">31/05/2026</span>
+            <span style="font-size:10px; background:#d1fae5; color:#065f46; padding:1px 6px; border-radius:8px;">12 msgs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top:20px;">For the homestay use case, which style fits best?</h3>

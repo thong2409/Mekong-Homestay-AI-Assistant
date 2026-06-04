@@ -1,0 +1,67 @@
+<h2>Design — Section 1: Component Architecture</h2>
+<p class="subtitle">New and modified components in the sidebar feature</p>
+
+<div class="mockup">
+  <div class="mockup-header">Component Tree (new components in green)</div>
+  <div class="mockup-body">
+<pre style="font-family:monospace; font-size:13px; line-height:1.9; margin:0; padding:12px; background:#f9fafb; border-radius:6px;">
+App.jsx (modified — state lifted for multi-chat)
+├── <span style="color:#166534; font-weight:600;">Sidebar.jsx (NEW)</span>
+│   ├── <span style="color:#166534;">SidebarTabs.jsx (NEW)</span>      ← icon buttons (💬 Chats, ⚙️ Vận hành)
+│   ├── <span style="color:#166534;">ChatsPanel.jsx (NEW)</span>      ← chat list + "+ New Chat" button
+│   │   └── <span style="color:#166534;">ChatListItem.jsx (NEW)</span>  ← single chat row (name + delete)
+│   └── <span style="color:#166534;">OperationsPanel.jsx (NEW)</span>  ← blank placeholder for "Vận hành"
+├── Header.jsx (unchanged)
+├── ChatWindow.jsx (modified — shows active chat's messages)
+├── RecordingArea.jsx (unchanged)
+├── DiaryPanel.jsx (unchanged)
+└── ... (other modals unchanged)
+</pre>
+  </div>
+</div>
+
+<div class="mockup" style="margin-top:16px;">
+  <div class="mockup-header">Layout Structure</div>
+  <div class="mockup-body">
+    <div style="display:flex; border:1px solid #e5e7eb; border-radius:8px; overflow:hidden; min-height:300px; font-size:13px;">
+      <!-- Icon bar -->
+      <div style="width:56px; background:#f0fdf4; border-right:1px solid #d1d5db; display:flex; flex-direction:column; align-items:center; padding:8px 0; gap:4px; flex-shrink:0;">
+        <div style="width:40px; height:40px; background:#22c55e; color:#fff; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px;" title="Chats">💬</div>
+        <div style="width:40px; height:40px; background:transparent; color:#9ca3af; border-radius:8px; display:flex; align-items:center; justify-content:center; font-size:18px;" title="Vận hành">⚙️</div>
+      </div>
+      <!-- Panel -->
+      <div style="width:240px; background:#fafafa; border-right:1px solid #e5e7eb; display:flex; flex-direction:column; flex-shrink:0;">
+        <div style="padding:10px 12px; font-weight:600; font-size:13px; border-bottom:1px solid #e5e7eb;">💬 Chats</div>
+        <div style="padding:8px 12px;">
+          <button style="width:100%; padding:8px; border:1px dashed #22c55e; background:#f0fdf4; color:#166534; border-radius:6px; font-size:13px;">+ New Chat</button>
+        </div>
+        <div style="flex:1; overflow-y:auto; padding:4px 8px;">
+          <div style="padding:8px 10px; background:#e5e7eb; border-radius:6px; margin:2px 0; font-size:13px; display:flex; justify-content:space-between; align-items:center;">
+            <span>💬 Check-in Mr. John</span>
+            <span style="color:#ef4444; cursor:pointer; font-size:11px;">🗑</span>
+          </div>
+          <div style="padding:8px 10px; border-radius:6px; margin:2px 0; font-size:13px;">💬 Group tour</div>
+        </div>
+      </div>
+      <!-- Main -->
+      <div style="flex:1; display:flex; flex-direction:column;">
+        <div class="mock-nav" style="margin:0; padding:10px 16px;">🏡 Mekong Homestay</div>
+        <div style="flex:1; display:flex; align-items:center; justify-content:center; color:#9ca3af;">💬 Chat messages...</div>
+        <div style="border-top:1px solid #e5e7eb; padding:8px; text-align:center; color:#9ca3af; font-size:12px; background:#f9fafb;">🎤 Recording Area</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div style="margin-top:16px; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:12px; font-size:14px;">
+  <strong>Key design points:</strong>
+  <ul style="margin:8px 0 0; padding-left:20px; color:#4b5563;">
+    <li><strong>SidebarTabs</strong> owns tab state — which tab is active</li>
+    <li><strong>ChatsPanel</strong> receives chat list, active chat ID, and callbacks (onSelect, onCreate, onDelete)</li>
+    <li><strong>OperationsPanel</strong> is a static blank placeholder (no props needed)</li>
+    <li><strong>App</strong> state grows: <code>chats</code> array, <code>activeChatId</code>, <code>activeTab</code></li>
+    <li><strong>ChatWindow</strong> now receives only one chat's messages instead of all messages</li>
+  </ul>
+</div>
+
+<h3 style="margin-top:20px;">Does this component breakdown look right?</h3>

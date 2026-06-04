@@ -1,0 +1,83 @@
+<h2>Design Section 3 — Frontend Layout</h2>
+<p class="subtitle">TourModeView layout reusing ChatWindow and RecordingArea</p>
+
+<div class="split">
+  <div class="mockup" style="flex: 1; min-width: 280px;">
+    <div class="mockup-header">Tour Mode Layout</div>
+    <div class="mockup-body" style="font-family: sans-serif; padding: 12px; font-size: 12px; line-height: 1.6;">
+      <div style="background: #dcfce7; border: 1px solid #86efac; border-radius: 8px; padding: 8px; margin-bottom: 8px;">
+        <div style="font-weight: 600; color: #166534; margin-bottom: 4px;">🚣 Tour Sông Nước</div>
+
+        <div style="display: flex; gap: 8px; margin-bottom: 6px;">
+          <div style="flex: 1;">
+            <div style="font-size: 10px; color: #64748b;">Tour</div>
+            <div style="background: white; border: 1px solid #d1d5db; border-radius: 4px; padding: 4px 8px; font-size: 11px;">Chợ nổi Cái Răng ▼</div>
+          </div>
+          <div style="flex: 1;">
+            <div style="font-size: 10px; color: #64748b;">Điểm hiện tại</div>
+            <div style="background: white; border: 1px solid #d1d5db; border-radius: 4px; padding: 4px 8px; font-size: 11px;">Khu chợ nổi ▼</div>
+          </div>
+        </div>
+      </div>
+
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 8px;">
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; padding: 6px 8px; font-size: 10px; text-align: center; cursor: pointer;">👋 Chào khách</div>
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; padding: 6px 8px; font-size: 10px; text-align: center; cursor: pointer;">🦺 Áo phao</div>
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; padding: 6px 8px; font-size: 10px; text-align: center; cursor: pointer;">📍 Giải thích</div>
+        <div style="background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 4px; padding: 6px 8px; font-size: 10px; text-align: center; cursor: pointer;">🔄 Dịch</div>
+        <div style="background: #fef3c7; border: 1px solid #fcd34d; border-radius: 4px; padding: 6px 8px; font-size: 10px; text-align: center; cursor: pointer;">📝 Ghi chú</div>
+        <div style="background: #fef2f2; border: 1px solid #fecaca; border-radius: 4px; padding: 6px 8px; font-size: 10px; text-align: center; cursor: pointer;">🏁 Kết thúc</div>
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px; min-height: 120px; max-height: 180px; overflow-y: auto;">
+        <div style="font-size: 10px; color: #64748b; margin-bottom: 4px;">💬 Hội thoại tour</div>
+        <div style="background: #dcfce7; border-radius: 6px; padding: 4px 8px; margin-bottom: 4px; font-size: 11px;"><strong>Host:</strong> Nhắc khách mặc áo phao</div>
+        <div style="background: #dbeafe; border-radius: 6px; padding: 4px 8px; margin-bottom: 4px; font-size: 11px;"><strong>AI:</strong> Please wear your life jacket...</div>
+        <div style="background: #fef3c7; border-radius: 6px; padding: 4px 8px; font-size: 11px;"><strong>Guest:</strong> Why do people sell on boats?</div>
+      </div>
+
+      <div style="background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 8px; margin-bottom: 8px; min-height: 60px; font-size: 10px; color: #64748b;">
+        📋 Ghi chú tour &nbsp;<span style="color: #166534;">(2 notes)</span>
+      </div>
+
+      <div style="display: flex; gap: 8px; justify-content: center; margin-bottom: 4px;">
+        <div style="background: #16a34a; color: white; border-radius: 8px; padding: 8px 16px; font-size: 12px; font-weight: 600; text-align: center;">🎤 Chủ tour nói</div>
+        <div style="background: #4b5563; color: white; border-radius: 8px; padding: 8px 16px; font-size: 12px; font-weight: 600; text-align: center;">🎤 Guest speaks</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mockup" style="flex: 1; min-width: 250px;">
+    <div class="mockup-header">Component Tree</div>
+    <div class="mockup-body" style="font-family: monospace; font-size: 12px; line-height: 1.8; padding: 12px;">
+<span style="color: #2563eb;">TourModeView</span> (state owner)<br>
+├── <span style="color: #2563eb;">TourSelector</span> &nbsp;← dropdown, loads templates<br>
+├── <span style="color: #2563eb;">TourStopSelector</span> ← dropdown, filtered by tour<br>
+├── <span style="color: #2563eb;">TourQuickActions</span> ← 6 buttons, calls API<br>
+├── <span style="color: #7c3aed;">ChatWindow</span> &nbsp; &nbsp; &nbsp;← reused! tour messages<br>
+├── <span style="color: #2563eb;">TourNotesPanel</span> &nbsp;← notes for this session<br>
+├── <span style="color: #7c3aed;">RecordingArea</span> &nbsp;← reused! with tour labels<br>
+└── <span style="color: #2563eb;">TourSummaryModal</span> ← end-tour summary
+    </div>
+  </div>
+</div>
+
+<h3 style="margin-top: 16px;">State Management (in TourModeView)</h3>
+<div class="mockup">
+  <div class="mockup-body" style="font-size: 13px; line-height: 1.8; padding: 12px;">
+<code>selectedTour</code> — current tour object from templates<br>
+<code>currentStop</code> — current stop object<br>
+<code>sessionId</code> — active session ID (null if no session)<br>
+<code>messages</code> — array of tour messages (Host/Guest/AI/System)<br>
+<code>notes</code> — array of tour notes<br>
+<code>correctionPreview</code> — same as App.jsx pattern<br>
+<code>isLoading</code> — loading state
+  </div>
+</div>
+
+<h3 style="margin-top: 16px;">Reused Components (no changes)</h3>
+<div class="section">
+  <p><strong>ChatWindow</strong> — takes <code>messages</code> prop, renders ChatBubble for each. Same message shape: { speaker, displayText, language, timestamp }</p>
+  <p><strong>RecordingArea</strong> — takes same props (isRecording, transcript, onStartHost, etc.). Labels change via props or we create a thin wrapper.</p>
+  <p><strong>ConfirmationDialog</strong> — reused for tour note confirmation and end-tour confirmation.</p>
+</div>

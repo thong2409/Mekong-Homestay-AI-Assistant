@@ -1,0 +1,48 @@
+<h2>Design Section 1 — Architecture &amp; File Structure</h2>
+<p class="subtitle">New files only. Everything else reuses existing infrastructure.</p>
+
+<h3>Backend (5 new files + 3 data files)</h3>
+<div class="mockup">
+  <div class="mockup-body" style="font-family: monospace; font-size: 14px; line-height: 1.8; padding: 16px;">
+    backend/<br>
+    ├── routes/<br>
+    │&nbsp;&nbsp; └── <span style="color: #059669; font-weight: bold;">tour.js</span> &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;← POST /api/tour/chat, quick-action, notes, end<br>
+    ├── prompts/<br>
+    │&nbsp;&nbsp; └── <span style="color: #059669; font-weight: bold;">tourMode.js</span> &nbsp; &nbsp; &nbsp;← buildTourSystemPrompt(tourName, stop)<br>
+    ├── tools/<br>
+    │&nbsp;&nbsp; └── <span style="color: #059669; font-weight: bold;">tourDefinitions.js</span> ← start_tour_session, log_tour_note, end_tour_session<br>
+    ├── handlers/<br>
+    │&nbsp;&nbsp; └── <span style="color: #059669; font-weight: bold;">tourExecutor.js</span> &nbsp;← execute tour-specific tools<br>
+    ├── data/<br>
+    │&nbsp;&nbsp; ├── <span style="color: #059669; font-weight: bold;">tour_templates.json</span> ← hardcoded tour/stop definitions<br>
+    │&nbsp;&nbsp; ├── <span style="color: #059669; font-weight: bold;">tour_sessions.json</span> ← active/completed sessions<br>
+    │&nbsp;&nbsp; └── <span style="color: #059669; font-weight: bold;">tour_notes.json</span> &nbsp; ← notes logged during tours<br>
+    └── server.js &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;← add 1 line: app.use('/api/tour', tourRouter)
+  </div>
+</div>
+
+<h3 style="margin-top: 24px;">Frontend (6 new components)</h3>
+<div class="mockup">
+  <div class="mockup-body" style="font-family: monospace; font-size: 14px; line-height: 1.8; padding: 16px;">
+    frontend/src/<br>
+    ├── components/<br>
+    │&nbsp;&nbsp; ├── <span style="color: #2563eb; font-weight: bold;">TourModeView.jsx</span> &nbsp; &nbsp; &nbsp;← top-level container, state management<br>
+    │&nbsp;&nbsp; ├── <span style="color: #2563eb; font-weight: bold;">TourSelector.jsx</span> &nbsp; &nbsp; &nbsp;← dropdown for tour name<br>
+    │&nbsp;&nbsp; ├── <span style="color: #2563eb; font-weight: bold;">TourStopSelector.jsx</span> &nbsp;← dropdown for current stop<br>
+    │&nbsp;&nbsp; ├── <span style="color: #2563eb; font-weight: bold;">TourQuickActions.jsx</span> &nbsp;← 6 quick action buttons<br>
+    │&nbsp;&nbsp; ├── <span style="color: #2563eb; font-weight: bold;">TourNotesPanel.jsx</span> &nbsp; &nbsp;← scrollable notes list<br>
+    │&nbsp;&nbsp; └── <span style="color: #2563eb; font-weight: bold;">TourSummaryModal.jsx</span> &nbsp;← end-tour summary popup<br>
+    ├── services/<br>
+    │&nbsp;&nbsp; └── apiClient.js &nbsp; &nbsp; &nbsp; &nbsp;← add ~5 tour API functions<br>
+    ├── App.jsx &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;← add tour tab case + TourModeView import<br>
+    └── components/<br>
+    &nbsp;&nbsp;&nbsp;&nbsp; └── SidebarTabs.jsx &nbsp; &nbsp; &nbsp;← add 1 tab entry: Tour Sông Nước 🚣
+  </div>
+</div>
+
+<h3 style="margin-top: 24px;">Key Reuse</h3>
+<div class="section">
+  <p><strong>Backend:</strong> llm.js, corrector.js, jsonStore.js, confirmation flow — all reused as-is</p>
+  <p><strong>Frontend:</strong> ChatWindow, ChatBubble, RecordingArea, RecordingWave, ConfirmationDialog, ErrorBanner — all reused</p>
+  <p><strong>Pattern:</strong> Tour route follows the same structure as chat.js: validate → correct → call LLM with tools → handle response</p>
+</div>

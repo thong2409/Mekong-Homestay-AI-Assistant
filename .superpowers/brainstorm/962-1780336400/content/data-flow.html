@@ -1,0 +1,94 @@
+<h2>Design — Section 3: State & Data Flow</h2>
+<p class="subtitle">How App.jsx state changes and how data moves between components</p>
+
+<div class="mockup">
+  <div class="mockup-header">New/Modified State in App.jsx</div>
+  <div class="mockup-body">
+<pre style="font-family:monospace; font-size:13px; line-height:1.9; margin:0; padding:12px; background:#f9fafb; border-radius:6px;">
+// Existing state (unchanged)
+const [isLoading, setIsLoading] = useState(false);
+const [error, setError]             = useState(null);
+const [diaryOpen, setDiaryOpen]     = useState(false);
+const [tours, setTours]             = useState([]);
+const [notes, setNotes]             = useState([]);
+const [reminders, setReminders]     = useState([]);
+const [summary, setSummary]         = useState(null);
+const [summaryLoading, ...]         = useState(false);
+
+// <span style="color:#166534;">NEW state</span>
+const [<span style="color:#166534;">activeTab</span>, setActiveTab]       = useState(<span style="color:#166534;">'chats'</span>);          // 'chats' | 'operations'
+const [<span style="color:#166534;">chats</span>, setChats]               = useState(<span style="color:#166534;">[]</span>);              // from GET /api/chats
+const [<span style="color:#166534;">activeChatId</span>, setActiveChatId] = useState(<span style="color:#166534;">null</span>);
+
+// <span style="color:#dc2626;">MODIFIED</span> — messages now keyed by chat ID instead of flat array
+const [<span style="color:#dc2626;">messagesByChat</span>, setMessagesByChat] = useState(<span style="color:#dc2626;">{}</span>);  // { [chatId]: Message[] }
+
+// Derive current messages
+const messages = activeChatId ? messagesByChat[activeChatId] || [] : [];
+</pre>
+  </div>
+</div>
+
+<div class="mockup" style="margin-top:16px;">
+  <div class="mockup-header">Data Flow Diagram</div>
+  <div class="mockup-body" style="font-size:13px; line-height:1.8;">
+
+<div style="display:flex; flex-direction:column; gap:12px; align-items:center; padding:16px;">
+
+  <!-- On mount -->
+  <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:8px; padding:12px; width:100%;">
+    <strong>1. On mount</strong><br/>
+    <span style="color:#6b7280;">App.jsx calls <code>GET /api/chats</code> → populates <code>chats</code> array<br/>
+    If chats exist, sets <code>activeChatId</code> to the most recent one<br/>
+    Calls <code>GET /api/chats/:id</code> to load its messages into <code>messagesByChat</code></span>
+  </div>
+
+  <div style="font-size:20px;">↓</div>
+
+  <!-- New chat -->
+  <div style="background:#e0e7ff; border:1px solid #c7d2fe; border-radius:8px; padding:12px; width:100%;">
+    <strong>2. Create new chat</strong><br/>
+    <span style="color:#6b7280;">User clicks "+ New Chat" → <code>POST /api/chats</code> → returns new chat metadata<br/>
+    App adds it to <code>chats</code> array, sets <code>activeChatId</code>, clears messages</span>
+  </div>
+
+  <div style="font-size:20px;">↓</div>
+
+  <!-- Send message -->
+  <div style="background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:12px; width:100%;">
+    <strong>3. Send message</strong><br/>
+    <span style="color:#6b7280;">User records → <code>POST /api/chat</code> with <code>chatId</code><br/>
+    Frontend adds message to <code>messagesByChat[chatId]</code> locally<br/>
+    Backend appends to <code>chat-&lt;id&gt;.json</code> and auto-names chat if unnamed</span>
+  </div>
+
+  <div style="font-size:20px;">↓</div>
+
+  <!-- Switch chat -->
+  <div style="background:#f3e8ff; border:1px solid #d8b4fe; border-radius:8px; padding:12px; width:100%;">
+    <strong>4. Switch chat</strong><br/>
+    <span style="color:#6b7280;">User clicks chat in list → sets <code>activeChatId</code><br/>
+    If messages not yet loaded: <code>GET /api/chats/:id</code> → stores in <code>messagesByChat</code><br/>
+    If already loaded: renders instantly from cache</span>
+  </div>
+
+  <div style="font-size:20px;">↓</div>
+
+  <!-- Delete chat -->
+  <div style="background:#fef2f2; border:1px solid #fecaca; border-radius:8px; padding:12px; width:100%;">
+    <strong>5. Delete chat</strong><br/>
+    <span style="color:#6b7280;">User clicks 🗑 → <code>DELETE /api/chats/:id</code><br/>
+    Removes chat from <code>chats</code> & its messages from <code>messagesByChat</code><br/>
+    If deleted chat was active, switches to most recent remaining chat</span>
+  </div>
+
+</div>
+  </div>
+</div>
+
+<div style="margin-top:16px; background:#fffbeb; border:1px solid #fcd34d; border-radius:8px; padding:12px; font-size:14px;">
+  <strong>Why messagesByChat instead of a flat array?</strong><br/>
+  <span style="color:#4b5563;">Messages are cached per chat so switching between chats is instant — no refetch. Only the first load of each chat hits the API.</span>
+</div>
+
+<h3 style="margin-top:20px;">Does the state and data flow make sense?</h3>

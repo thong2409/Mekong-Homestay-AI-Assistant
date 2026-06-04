@@ -1,0 +1,106 @@
+<h2>Design — Section 4: Edge Cases & Error Handling</h2>
+<p class="subtitle">Handling unusual states gracefully</p>
+
+<table style="width:100%; border-collapse:collapse; font-size:13px;">
+  <tr style="background:#f3f4f6;">
+    <th style="text-align:left; padding:10px 12px; border-bottom:1px solid #d1d5db; width:30%;">Scenario</th>
+    <th style="text-align:left; padding:10px 12px; border-bottom:1px solid #d1d5db;">Behavior</th>
+  </tr>
+
+  <tr>
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb; font-weight:500;">No chats exist</td>
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb;">
+      ChatWindow shows current empty state ("Press button to start").<br/>
+      Chat list shows only the "+ New Chat" button.<br/>
+      Auto-create first chat on first message send.
+    </td>
+  </tr>
+
+  <tr style="background:#f9fafb;">
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb; font-weight:500;">All chats deleted</td>
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb;">
+      activeChatId becomes null. ChatWindow shows empty state.<br/>
+      Next message auto-creates a new chat via POST /api/chats.
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb; font-weight:500;">API call fails</td>
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb;">
+      Reuse existing ErrorBanner for API errors.<br/>
+      Chat list loads empty on GET failure (graceful degradation).<br/>
+      Delete failures show error, leave chat in list.
+    </td>
+  </tr>
+
+  <tr style="background:#f9fafb;">
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb; font-weight:500;">Very long chat name</td>
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb;">
+      Truncate with ellipsis in list. Name is first ~40 chars of first message.
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb; font-weight:500;">Empty chat (no messages yet)</td>
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb;">
+      Shows as "New Chat" in list until first message auto-names it.
+    </td>
+  </tr>
+
+  <tr style="background:#f9fafb;">
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb; font-weight:500;">Legacy chat-history.json</td>
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb;">
+      Existing single-chat data is NOT migrated — users start fresh with the new multi-chat system. Old data remains accessible via file if needed.
+    </td>
+  </tr>
+
+  <tr>
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb; font-weight:500;">Concurrent chat writes</td>
+    <td style="padding:10px 12px; border-bottom:1px solid #e5e7eb;">
+      Acceptable risk — synchronous writes per chat file. The homestay use case has one user at a time, so race conditions are negligible.
+    </td>
+  </tr>
+</table>
+
+<div class="mockup" style="margin-top:16px;">
+  <div class="mockup-header">Frontend API Client Changes (apiClient.js)</div>
+  <div class="mockup-body" style="font-size:14px;">
+    <p style="margin:0 0 8px 0; color:#4b5563;">New functions to add:</p>
+<pre style="font-family:monospace; font-size:12px; line-height:1.8; margin:0; padding:12px; background:#f9fafb; border-radius:6px;">
+<span style="color:#166534;">fetchChats()</span>              → GET  /api/chats
+<span style="color:#166534;">createChat()</span>             → POST /api/chats
+<span style="color:#166534;">fetchChatMessages(id)</span>    → GET  /api/chats/:id
+<span style="color:#166534;">deleteChat(id)</span>           → DELETE /api/chats/:id
+
+<span style="color:#dc2626;">// Modified</span>
+sendChatMessage(speaker, text, context, <span style="color:#dc2626;">chatId</span>) → POST /api/chat (adds chatId to body)
+</pre>
+  </div>
+</div>
+
+<div class="mockup" style="margin-top:16px;">
+  <div class="mockup-header">Files Summary</div>
+  <div class="mockup-body" style="font-size:14px;">
+    <table style="width:100%; border-collapse:collapse; font-size:13px;">
+      <tr style="background:#f3f4f6;">
+        <th style="text-align:left; padding:8px 12px; border-bottom:1px solid #d1d5db;">File</th>
+        <th style="text-align:left; padding:8px 12px; border-bottom:1px solid #d1d5db;">Action</th>
+      </tr>
+      <tr><td style="padding:6px 12px;">frontend/src/<span style="color:#166534;">components/Sidebar.jsx</span></td><td style="padding:6px 12px; color:#166534;">NEW</td></tr>
+      <tr style="background:#f9fafb;"><td style="padding:6px 12px;">frontend/src/<span style="color:#166534;">components/SidebarTabs.jsx</span></td><td style="padding:6px 12px; color:#166534;">NEW</td></tr>
+      <tr><td style="padding:6px 12px;">frontend/src/<span style="color:#166534;">components/ChatsPanel.jsx</span></td><td style="padding:6px 12px; color:#166534;">NEW</td></tr>
+      <tr style="background:#f9fafb;"><td style="padding:6px 12px;">frontend/src/<span style="color:#166534;">components/ChatListItem.jsx</span></td><td style="padding:6px 12px; color:#166534;">NEW</td></tr>
+      <tr><td style="padding:6px 12px;">frontend/src/<span style="color:#166534;">components/OperationsPanel.jsx</span></td><td style="padding:6px 12px; color:#166534;">NEW</td></tr>
+      <tr style="background:#f9fafb;"><td style="padding:6px 12px;">frontend/src/App.jsx</td><td style="padding:6px 12px; color:#dc2626;">MODIFY</td></tr>
+      <tr><td style="padding:6px 12px;">frontend/src/components/ChatWindow.jsx</td><td style="padding:6px 12px; color:#dc2626;">MODIFY</td></tr>
+      <tr style="background:#f9fafb;"><td style="padding:6px 12px;">frontend/src/services/apiClient.js</td><td style="padding:6px 12px; color:#dc2626;">MODIFY</td></tr>
+      <tr><td style="padding:6px 12px;">frontend/src/index.css</td><td style="padding:6px 12px; color:#dc2626;">MODIFY</td></tr>
+      <tr style="background:#f9fafb;"><td style="padding:6px 12px;">backend/<span style="color:#166534;">routes/chats.js</span></td><td style="padding:6px 12px; color:#166534;">NEW</td></tr>
+      <tr><td style="padding:6px 12px;">backend/routes/chat.js</td><td style="padding:6px 12px; color:#dc2626;">MODIFY</td></tr>
+      <tr style="background:#f9fafb;"><td style="padding:6px 12px;">backend/server.js</td><td style="padding:6px 12px; color:#dc2626;">MODIFY</td></tr>
+      <tr><td style="padding:6px 12px;">backend/store/jsonStore.js</td><td style="padding:6px 12px;">No changes needed</td></tr>
+    </table>
+  </div>
+</div>
+
+<h3 style="margin-top:20px;">Anything to adjust in the edge cases or file plan?</h3>

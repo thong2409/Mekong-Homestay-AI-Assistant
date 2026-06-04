@@ -1,0 +1,83 @@
+[
+  {
+    "id": "cai_rang_floating_market",
+    "name": "Chợ nổi Cái Răng",
+    "duration_minutes": 120,
+    "description_vi": "Tour tham quan chợ nổi, đời sống buôn bán trên sông và trải nghiệm ăn sáng địa phương.",
+    "description_en": "A river tour to explore the floating market, boat trading life, and local breakfast experience.",
+    "stops": [
+      { "id": "welcome", "name_vi": "Đón khách", "name_en": "Welcome", "description_vi": "Chào khách và giới thiệu ngắn về tour.", "description_en": "Welcome guests and briefly introduce the tour." },
+      { "id": "safety", "name_vi": "Hướng dẫn an toàn", "name_en": "Safety briefing", "description_vi": "Nhắc khách mặc áo phao và ngồi ổn định trên ghe.", "description_en": "Remind guests to wear life jackets and stay seated on the boat." },
+      { "id": "on_boat", "name_vi": "Trên ghe", "name_en": "On the boat", "description_vi": "Trên đường di chuyển đến điểm tham quan.", "description_en": "Traveling by boat to the sightseeing spot." },
+      { "id": "floating_market", "name_vi": "Khu chợ nổi", "name_en": "Floating market", "description_vi": "Giải thích hoạt động buôn bán trên ghe và đời sống sông nước.", "description_en": "Explain boat trading and river life in the Mekong Delta." },
+      { "id": "breakfast_stop", "name_vi": "Điểm ăn sáng", "name_en": "Breakfast stop", "description_vi": "Giới thiệu món ăn địa phương như hủ tiếu, cà phê, trái cây.", "description_en": "Introduce local breakfast such as noodle soup, coffee, and tropical fruits." },
+      { "id": "fruit_garden", "name_vi": "Vườn trái cây", "name_en": "Fruit garden", "description_vi": "Tham quan vườn trái cây và giới thiệu trái cây miền Tây.", "description_en": "Visit fruit garden and introduce Mekong Delta fruits." },
+      { "id": "end", "name_vi": "Kết thúc tour", "name_en": "End of tour", "description_vi": "Tổng kết tour và cảm ơn khách.", "description_en": "Summarize the tour and thank guests." }
+    ],
+    "culture_keywords": ["chợ nổi", "ghe", "xuồng", "cây bẹo", "hủ tiếu", "trái cây miền Tây", "đời sống sông nước"]
+  },
+  {
+    "id": "phong_dien_floating_market",
+    "name": "Chợ nổi Phong Điền",
+    "duration_minutes": 150,
+    "description_vi": "Tour khám phá chợ nổi Phong Điền - một trong những chợ nổi truyền thống còn giữ nét nguyên sơ.",
+    "description_en": "Explore Phong Dien Floating Market, one of the most authentic traditional floating markets.",
+    "stops": [
+      { "id": "welcome", "name_vi": "Đón khách", "name_en": "Welcome", "description_vi": "Chào khách và giới thiệu ngắn về tour.", "description_en": "Welcome guests and briefly introduce the tour." },
+      { "id": "safety", "name_vi": "Hướng dẫn an toàn", "name_en": "Safety briefing", "description_vi": "Nhắc khách mặc áo phao và ngồi ổn định trên ghe.", "description_en": "Remind guests to wear life jackets and stay seated on the boat." },
+      { "id": "on_boat", "name_vi": "Trên ghe", "name_en": "On the boat", "description_vi": "Trên đường di chuyển đến chợ nổi.", "description_en": "Traveling by boat to the floating market." },
+      { "id": "floating_market", "name_vi": "Khu chợ nổi", "name_en": "Floating market", "description_vi": "Tham quan chợ nổi Phong Điền và giải thích đời sống buôn bán.", "description_en": "Visit Phong Dien floating market and explain trading life." },
+      { "id": "breakfast_stop", "name_vi": "Điểm ăn sáng", "name_en": "Breakfast stop", "description_vi": "Giới thiệu món ăn địa phương.", "description_en": "Introduce local breakfast." },
+      { "id": "fruit_garden", "name_vi": "Vườn trái cây", "name_en": "Fruit garden", "description_vi": "Tham quan vườn trái cây.", "description_en": "Visit fruit garden." },
+      { "id": "end", "name_vi": "Kết thúc tour", "name_en": "End of tour", "description_vi": "Tổng kết tour và cảm ơn khách.", "description_en": "Summarize the tour and thank guests." }
+    ],
+    "culture_keywords": ["chợ nổi", "Phong Điền", "ghe", "buôn bán", "trái cây"]
+  },
+  {
+    "id": "con_son",
+    "name": "Cồn Sơn",
+    "duration_minutes": 180,
+    "description_vi": "Tour tham quan Cồn Sơn - trải nghiệm đời sống miệt vườn, trái cây và ẩm thực miền Tây.",
+    "description_en": "Visit Con Son Islet - experience orchard life, tropical fruits, and Mekong cuisine.",
+    "stops": [
+      { "id": "welcome", "name_vi": "Đón khách", "name_en": "Welcome", "description_vi": "Chào khách và giới thiệu về Cồn Sơn.", "description_en": "Welcome guests and introduce Con Son Islet." },
+      { "id": "safety", "name_vi": "Hướng dẫn an toàn", "name_en": "Safety briefing", "description_vi": "Nhắc khách mặc áo phao và giữ an toàn.", "description_en": "Remind guests to wear life jackets and stay safe." },
+      { "id": "on_boat", "name_vi": "Trên ghe", "name_en": "On the boat", "description_vi": "Di chuyển bằng ghe đến Cồn Sơn.", "description_en": "Traveling by boat to Con Son Islet." },
+      { "id": "fruit_garden", "name_vi": "Vườn trái cây", "name_en": "Fruit garden", "description_vi": "Tham quan vườn trái cây, hái và thưởng thức trái cây miền Tây.", "description_en": "Visit fruit gardens, pick and taste tropical fruits." },
+      { "id": "breakfast_stop", "name_vi": "Điểm ăn sáng", "name_en": "Breakfast stop", "description_vi": "Thưởng thức ẩm thực địa phương.", "description_en": "Enjoy local cuisine." },
+      { "id": "end", "name_vi": "Kết thúc tour", "name_en": "End of tour", "description_vi": "Tổng kết tour và cảm ơn khách.", "description_en": "Summarize the tour and thank guests." }
+    ],
+    "culture_keywords": ["Cồn Sơn", "miệt vườn", "trái cây", "ẩm thực", "ghe"]
+  },
+  {
+    "id": "morning_river_tour",
+    "name": "Tour sông nước buổi sáng",
+    "duration_minutes": 120,
+    "description_vi": "Tour sông nước buổi sáng - ngắm bình minh trên sông và trải nghiệm đời sống sông nước.",
+    "description_en": "Morning river tour - watch sunrise on the river and experience river life.",
+    "stops": [
+      { "id": "welcome", "name_vi": "Đón khách", "name_en": "Welcome", "description_vi": "Chào khách và giới thiệu về tour sáng.", "description_en": "Welcome guests and introduce the morning tour." },
+      { "id": "safety", "name_vi": "Hướng dẫn an toàn", "name_en": "Safety briefing", "description_vi": "Nhắc khách mặc áo phao và giữ an toàn khi đi ghe.", "description_en": "Remind guests to wear life jackets and stay safe on the boat." },
+      { "id": "on_boat", "name_vi": "Trên ghe", "name_en": "On the boat", "description_vi": "Ngắm bình minh và đời sống trên sông.", "description_en": "Watch sunrise and river life." },
+      { "id": "floating_market", "name_vi": "Khu chợ nổi", "name_en": "Floating market", "description_vi": "Tham quan chợ nổi buổi sáng.", "description_en": "Visit early morning floating market." },
+      { "id": "breakfast_stop", "name_vi": "Điểm ăn sáng", "name_en": "Breakfast stop", "description_vi": "Ăn sáng trên sông.", "description_en": "Have breakfast on the river." },
+      { "id": "end", "name_vi": "Kết thúc tour", "name_en": "End of tour", "description_vi": "Tổng kết tour và cảm ơn khách.", "description_en": "Summarize the tour and thank guests." }
+    ],
+    "culture_keywords": ["bình minh", "chợ nổi", "ăn sáng", "sông nước", "ghe"]
+  },
+  {
+    "id": "afternoon_river_tour",
+    "name": "Tour sông nước buổi chiều",
+    "duration_minutes": 120,
+    "description_vi": "Tour sông nước buổi chiều - ngắm hoàng hôn trên sông và khám phá đời sống miền Tây.",
+    "description_en": "Afternoon river tour - watch sunset on the river and explore Mekong Delta life.",
+    "stops": [
+      { "id": "welcome", "name_vi": "Đón khách", "name_en": "Welcome", "description_vi": "Chào khách và giới thiệu về tour chiều.", "description_en": "Welcome guests and introduce the afternoon tour." },
+      { "id": "safety", "name_vi": "Hướng dẫn an toàn", "name_en": "Safety briefing", "description_vi": "Nhắc khách mặc áo phao và giữ an toàn khi đi ghe.", "description_en": "Remind guests to wear life jackets and stay safe on the boat." },
+      { "id": "on_boat", "name_vi": "Trên ghe", "name_en": "On the boat", "description_vi": "Di chuyển trên sông, khám phá đời sống sông nước.", "description_en": "Travel by boat, explore river life." },
+      { "id": "fruit_garden", "name_vi": "Vườn trái cây", "name_en": "Fruit garden", "description_vi": "Tham quan vườn trái cây.", "description_en": "Visit fruit garden." },
+      { "id": "end", "name_vi": "Kết thúc tour", "name_en": "End of tour", "description_vi": "Tổng kết tour, ngắm hoàng hôn và cảm ơn khách.", "description_en": "Summarize the tour, watch sunset and thank guests." }
+    ],
+    "culture_keywords": ["hoàng hôn", "sông nước", "trái cây", "miền Tây", "ghe"]
+  }
+]

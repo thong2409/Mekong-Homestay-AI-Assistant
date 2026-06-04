@@ -1,0 +1,16 @@
+.worktrees/
+node_modules/
+.env
+dist/
+.vite/
+# Runtime data files (pricing.json is seed data, tracked)
+backend/data/tours.json
+backend/data/tours.json.bak
+backend/data/notes.json
+backend/data/notes.json.bak
+backend/data/reminders.json
+backend/data/reminders.json.bak
+backend/data/chat-history.json
+backend/data/chat-history.json.bak
+backend/data/chats/
+data/chats/

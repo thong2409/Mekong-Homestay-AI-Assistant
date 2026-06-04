@@ -1,0 +1,7 @@
+{
+  "Chợ nổi Cái Răng": { "price_per_person": 300000, "currency": "VND" },
+  "Chợ nổi Phong Điền": { "price_per_person": 250000, "currency": "VND" },
+  "Cồn Sơn": { "price_per_person": 350000, "currency": "VND" },
+  "Tour sông nước": { "price_per_person": 200000, "currency": "VND" },
+  "Bữa sáng đặc biệt": { "price_per_person": 100000, "currency": "VND" }
+}

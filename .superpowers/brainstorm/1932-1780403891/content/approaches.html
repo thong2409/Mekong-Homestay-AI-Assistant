@@ -1,0 +1,74 @@
+<h2>Backend Integration — 3 Approaches</h2>
+<p class="subtitle">Tour sessions are fully separate from chat sessions (Option A). How should the backend be organized?</p>
+
+<div class="options">
+  <div class="option" data-choice="a" onclick="toggleSelect(this)">
+    <div class="letter">A</div>
+    <div class="content">
+      <h3>Separate Tour Routes (Recommended)</h3>
+      <p>New <code>routes/tour.js</code> with its own /api/tour/* endpoints. Follows the existing pattern where each feature has its own route file (chat.js, actions.js, summarize.js, operations.js).</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4>
+          <ul>
+            <li>Clean separation — tour logic doesn't pollute chat logic</li>
+            <li>Each endpoint is small and testable</li>
+            <li>Matches existing project conventions exactly</li>
+            <li>Easy to modify tour behavior without risking chat</li>
+          </ul>
+        </div>
+        <div class="cons"><h4>Cons</h4>
+          <ul>
+            <li>Some structural duplication (LLM calling, correction gate)</li>
+            <li>~200 lines of new route code</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="option" data-choice="b" onclick="toggleSelect(this)">
+    <div class="letter">B</div>
+    <div class="content">
+      <h3>Extend Existing /api/chat</h3>
+      <p>Add a <code>mode: "river_tour"</code> field. When set, the chat route switches system prompts and storage targets.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4>
+          <ul>
+            <li>Minimal new files — just the prompt and tool definitions</li>
+            <li>Reuses correction pipeline without duplication</li>
+          </ul>
+        </div>
+        <div class="cons"><h4>Cons</h4>
+          <ul>
+            <li>chat.js is already 340 lines — adding tour mode makes it harder to maintain</li>
+            <li>Conditional logic spreads through the route (if mode === river_tour...)</li>
+            <li>Tour bugs could affect chat, and vice versa</li>
+            <li>Different response shapes (tour has notes, stops, etc.) complicate the return type</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="option" data-choice="c" onclick="toggleSelect(this)">
+    <div class="letter">C</div>
+    <div class="content">
+      <h3>Thin Backend — Frontend Heavy</h3>
+      <p>Backend only provides a bare LLM pass-through + JSON CRUD. System prompts and quick-action logic live in the frontend.</p>
+      <div class="pros-cons">
+        <div class="pros"><h4>Pros</h4>
+          <ul>
+            <li>Least backend code</li>
+            <li>Frontend can iterate quickly without backend changes</li>
+          </ul>
+        </div>
+        <div class="cons"><h4>Cons</h4>
+          <ul>
+            <li>Breaks existing pattern (backend owns prompts and routing)</li>
+            <li>API keys and prompts exposed to client</li>
+            <li>Inconsistent with how chat, summarize, and correction work</li>
+            <li>Harder to add function calling later</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

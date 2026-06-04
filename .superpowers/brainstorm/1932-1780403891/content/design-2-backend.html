@@ -1,0 +1,57 @@
+<h2>Design Section 2 — Backend Design</h2>
+<p class="subtitle">API routes, prompt, tools, and data flow</p>
+
+<h3>API Endpoints</h3>
+<div class="mockup">
+  <div class="mockup-body" style="font-family: monospace; font-size: 13px; line-height: 1.9; padding: 16px;">
+<span style="color: #059669;">POST</span> /api/tour/chat &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;← main voice/text interaction (like /api/chat but for tour)<br>
+<span style="color: #059669;">POST</span> /api/tour/quick-action &nbsp;← welcome_script, safety_briefing, explain_stop, end_tour<br>
+<span style="color: #059669;">POST</span> /api/tour/notes &nbsp; &nbsp; &nbsp; &nbsp;← create (with confirmation), list for session<br>
+<span style="color: #2563eb;">GET</span> &nbsp;/api/tour/templates &nbsp; &nbsp;← returns tour_templates.json<br>
+<span style="color: #2563eb;">GET</span> &nbsp;/api/tour/sessions/:id &nbsp;← get full session with messages + notes<br>
+<span style="color: #059669;">POST</span> /api/tour/end &nbsp; &nbsp; &nbsp; &nbsp; &nbsp;← end session + generate summary
+  </div>
+</div>
+
+<h3 style="margin-top: 20px;">POST /api/tour/chat — Request/Response</h3>
+<div class="mockup">
+  <div class="mockup-body" style="font-size: 13px; line-height: 1.7; padding: 16px;">
+<strong>Request:</strong><br>
+<code>{ speaker: "host"|"guest", text: "...", sessionId, tourName, currentStop, language }</code><br><br>
+<strong>Response types (same pattern as /api/chat):</strong><br>
+• <code>{ type: "message", speaker: "assistant", text: "...", language: "en" }</code><br>
+• <code>{ type: "pending_action", action: { toolName, arguments, confirmationText } }</code><br>
+• <code>{ type: "correction_preview", correction: {...} }</code><br><br>
+<strong>Flow:</strong> validate → correction gate → build tour system prompt → LLM with tour tools → handle response
+  </div>
+</div>
+
+<h3 style="margin-top: 20px;">System Prompt Strategy</h3>
+<div class="mockup">
+  <div class="mockup-body" style="font-size: 13px; line-height: 1.7; padding: 16px;">
+The <code>buildTourSystemPrompt(tourName, currentStop)</code> function returns the tour system prompt from the spec — with <code>{tour_name}</code> and <code>{current_stop}</code> injected dynamically.<br><br>
+<strong>Shared with quick actions:</strong> The same prompt is used for /api/tour/quick-action, but the user message is a fixed instruction (e.g., "Generate a welcome script for...") instead of a voice transcript.
+  </div>
+</div>
+
+<h3 style="margin-top: 20px;">Tour Tools (3 new tools)</h3>
+<div class="mockup">
+  <div class="mockup-body" style="font-size: 13px; line-height: 1.7; padding: 16px;">
+<strong>1. start_tour_session</strong> — creates session in tour_sessions.json<br>
+&nbsp;&nbsp;&nbsp;Params: tour_name, num_guests?, language?<br>
+&nbsp;&nbsp;&nbsp;Auto-called when first message arrives with no active session<br><br>
+<strong>2. log_tour_note</strong> — proposes a note (requires confirmation)<br>
+&nbsp;&nbsp;&nbsp;Params: note_type (guest_request|incident|preference|other), content, guest_id?<br>
+&nbsp;&nbsp;&nbsp;Returns pending_action → confirm → saved to tour_notes.json<br><br>
+<strong>3. end_tour_session</strong> — marks session complete (requires confirmation)<br>
+&nbsp;&nbsp;&nbsp;Params: tour_id, summary_required<br>
+&nbsp;&nbsp;&nbsp;Returns pending_action → confirm → status="completed", triggers summary generation
+  </div>
+</div>
+
+<h3 style="margin-top: 20px;">Confirmation Rules</h3>
+<div class="section">
+  <p>✅ <strong>Needs confirmation:</strong> log_tour_note, end_tour_session</p>
+  <p>❌ <strong>No confirmation:</strong> translation, cultural explanation, safety instruction, welcome script</p>
+  <p>Same pattern as chat.js: confirmation uses the existing <code>/api/actions/confirm</code> flow</p>
+</div>

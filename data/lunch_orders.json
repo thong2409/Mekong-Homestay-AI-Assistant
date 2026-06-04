@@ -1,0 +1,11 @@
+[
+  {
+    "id": "3aa654fc-d85c-42d6-aac9-b84a9371c4c6",
+    "guest_name": "Chị Lan",
+    "date": "2026-06-20",
+    "dish": "bánh xèo",
+    "num_people": 2,
+    "status": "confirmed",
+    "createdAt": "2026-06-02T04:37:58.327Z"
+  }
+]

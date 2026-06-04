@@ -1,0 +1,29 @@
+[
+  {
+    "id": "690bc3f9-1ce2-4f77-8267-c1a15cc24c21",
+    "guest_name": "Lan",
+    "room_type": "phòng đôi",
+    "check_in": "2026-06-15",
+    "check_out": "2026-06-17",
+    "status": "confirmed",
+    "createdAt": "2026-06-02T14:00:37.292Z"
+  },
+  {
+    "id": "1a6ff5a4-0777-4f74-80fa-c46da0527b7a",
+    "guest_name": "cô Loan",
+    "room_type": "phòng đôi",
+    "check_in": "03/06/2026",
+    "check_out": "04/06/2026",
+    "status": "confirmed",
+    "createdAt": "2026-06-02T16:29:00.896Z"
+  },
+  {
+    "id": "fe11fbd1-a000-4807-bcb1-7a5c21ada176",
+    "guest_name": "Harry",
+    "room_type": "phòng đôi",
+    "check_in": "2026-06-02",
+    "check_out": "2026-06-03",
+    "status": "confirmed",
+    "createdAt": "2026-06-02T20:29:47.687Z"
+  }
+]
