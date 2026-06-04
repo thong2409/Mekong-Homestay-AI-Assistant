@@ -75,6 +75,10 @@ export default function App() {
   const [floatError, setFloatError] = useState(null);
   const [floatCorrectionPreview, setFloatCorrectionPreview] = useState(null);
 
+  // Float AI Chat history
+  const [floatHistoryView, setFloatHistoryView] = useState(false);
+  const [assistantChats, setAssistantChats] = useState([]);
+
   // Derive current messages
   const messages = activeChatId ? messagesByChat[activeChatId] || [] : [];
 
@@ -446,6 +450,52 @@ export default function App() {
   const handleFloatDismissCorrection = useCallback(() => {
     setFloatCorrectionPreview(null);
   }, []);
+
+  const loadAssistantChats = useCallback(async () => {
+    try {
+      const data = await fetchChats('assistant');
+      setAssistantChats(data);
+    } catch (err) {
+      setFloatError(`Lỗi tải lịch sử: ${err.message}`);
+    }
+  }, []);
+
+  const handleFloatOpenHistory = useCallback(async () => {
+    setFloatHistoryView(true);
+    setFloatError(null);
+    await loadAssistantChats();
+  }, [loadAssistantChats]);
+
+  const handleFloatCloseHistory = useCallback(() => {
+    setFloatHistoryView(false);
+    setAssistantChats([]);
+  }, []);
+
+  const handleFloatSelectHistoryChat = useCallback(async (chatId) => {
+    try {
+      const msgs = await fetchChatMessages(chatId);
+      setFloatChatId(chatId);
+      setFloatMessages(msgs);
+      setFloatHistoryView(false);
+      setAssistantChats([]);
+    } catch (err) {
+      setFloatError(`Lỗi tải chat: ${err.message}`);
+    }
+  }, []);
+
+  const handleFloatDeleteHistoryChat = useCallback(async (chatId) => {
+    // If deleting the currently active float chat, reset it
+    if (chatId === floatChatId) {
+      setFloatChatId(null);
+      setFloatMessages([]);
+    }
+    try {
+      await deleteChat(chatId);
+      setAssistantChats((prev) => prev.filter((c) => c.id !== chatId));
+    } catch (err) {
+      setFloatError(`Lỗi xóa chat: ${err.message}`);
+    }
+  }, [floatChatId]);
 
   const handleFloatActionConfirm = useCallback(async (msgId, toolName, args) => {
     setFloatError(null);
@@ -1110,6 +1160,12 @@ export default function App() {
         onDismissPreview={handleFloatDismissCorrection}
         error={floatError}
         onDismissError={handleFloatDismissError}
+        historyView={floatHistoryView}
+        assistantChats={assistantChats}
+        onOpenHistory={handleFloatOpenHistory}
+        onCloseHistory={handleFloatCloseHistory}
+        onSelectHistoryChat={handleFloatSelectHistoryChat}
+        onDeleteHistoryChat={handleFloatDeleteHistoryChat}
       />
     </div>
   );
