@@ -24,6 +24,7 @@ router.post('/', (_req, res) => {
     name: 'New Chat',
     createdAt: now,
     lastMessageAt: now,
+    type: 'translation',
   };
 
   // Add to index

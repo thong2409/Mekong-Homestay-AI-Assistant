@@ -266,6 +266,7 @@ function ensureChat(chatId, text) {
     name: cleanName && !hasEncodingIssues(cleanName) ? cleanName : 'New Chat',
     createdAt: now,
     lastMessageAt: now,
+    type: 'translation',
   };
   chats.push(newChat);
   writeJSON('chats/index.json', chats);
