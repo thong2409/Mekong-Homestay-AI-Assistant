@@ -43,6 +43,31 @@ export function sendChatMessageWithSkipCorrection(speaker, text, conversationCon
   });
 }
 
+export function sendAssistantMessage(speaker, text, conversationContext = [], chatId = null) {
+  return request('/assistant', {
+    method: 'POST',
+    body: JSON.stringify({
+      speaker,
+      text,
+      conversationContext,
+      ...(chatId ? { chatId } : {}),
+    }),
+  });
+}
+
+export function sendAssistantMessageWithSkipCorrection(speaker, text, conversationContext = [], chatId = null) {
+  return request('/assistant', {
+    method: 'POST',
+    body: JSON.stringify({
+      speaker,
+      text,
+      conversationContext,
+      skip_correction: true,
+      ...(chatId ? { chatId } : {}),
+    }),
+  });
+}
+
 export function confirmAction(toolName, args, chatId) {
   return request('/actions/confirm', {
     method: 'POST',
