@@ -96,7 +96,7 @@ export default function App() {
           fetch(apiUrl('/tours')),
           fetch(apiUrl('/notes')),
           fetch(apiUrl('/reminders')),
-          fetchChats(),
+          fetchChats('translation'),
         ]);
 
         // Also load new operation data in parallel
