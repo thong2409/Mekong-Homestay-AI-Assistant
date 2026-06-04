@@ -98,8 +98,9 @@ export function fetchLunchOrders() {
   return request('/lunch_orders');
 }
 
-export function fetchChats() {
-  return request('/chats');
+export function fetchChats(type) {
+  const query = type ? `?type=${encodeURIComponent(type)}` : '';
+  return request(`/chats${query}`);
 }
 
 export function createChat() {
