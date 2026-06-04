@@ -33,10 +33,10 @@ export default function FloatingChat({
     }
   }, [isOpen]);
 
-  // When STT transcript arrives, populate input
+  // When STT transcript arrives, auto-send
   useEffect(() => {
-    if (transcript && !isRecording) {
-      setInputText(transcript);
+    if (transcript && !isRecording && !isLoading) {
+      onSend(transcript);
     }
   }, [transcript, isRecording]);
 
