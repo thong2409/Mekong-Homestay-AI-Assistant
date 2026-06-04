@@ -6,12 +6,20 @@ export default function FloatingChat({
   onToggle,
   messages,
   onSend,
+  onSendCorrected,
   isLoading,
   onCreateChat,
   onActionConfirm,
   onActionCancel,
   isTTSSupported,
   onSpeak,
+  isSTTSupported,
+  isRecording,
+  transcript,
+  onStartRecording,
+  onStopRecording,
+  correctionPreview,
+  onDismissPreview,
   error,
   onDismissError,
 }) {
@@ -25,6 +33,13 @@ export default function FloatingChat({
     }
   }, [isOpen]);
 
+  // When STT transcript arrives, populate input
+  useEffect(() => {
+    if (transcript && !isRecording) {
+      setInputText(transcript);
+    }
+  }, [transcript, isRecording]);
+
   const handleSend = () => {
     const text = inputText.trim();
     if (!text || isLoading) return;
@@ -36,6 +51,27 @@ export default function FloatingChat({
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
+    }
+  };
+
+  const handleMicToggle = () => {
+    if (isRecording) {
+      onStopRecording();
+    } else {
+      onStartRecording('vi-VN');
+    }
+  };
+
+  const handleCorrectedSend = () => {
+    if (correctionPreview?.normalized_text) {
+      onSendCorrected(correctionPreview.normalized_text);
+    }
+  };
+
+  const handleManualEdit = () => {
+    if (correctionPreview?.normalized_text) {
+      setInputText(correctionPreview.normalized_text);
+      onDismissPreview();
     }
   };
 
@@ -98,6 +134,54 @@ export default function FloatingChat({
             </div>
           )}
 
+          {/* Correction Preview */}
+          {correctionPreview && (
+            <div className="mx-3 mt-2 p-3 bg-yellow-50 border border-yellow-300 rounded-lg">
+              <div className="flex items-start justify-between mb-2">
+                <span className="text-sm font-semibold text-yellow-800">
+                  🎤 Kiểm tra lại nội dung
+                </span>
+                <button
+                  onClick={onDismissPreview}
+                  className="text-yellow-600 hover:text-yellow-800 text-sm"
+                >
+                  ✕
+                </button>
+              </div>
+              <p className="text-xs text-yellow-700 mb-1">
+                Nguyên văn: "{correctionPreview.original_text}"
+              </p>
+              <p className="text-sm text-green-700 font-medium mb-2">
+                Đã sửa: "{correctionPreview.normalized_text}"
+              </p>
+              {correctionPreview.corrections && correctionPreview.corrections.length > 0 && (
+                <div className="mb-2">
+                  {correctionPreview.corrections.map((c, i) => (
+                    <span key={i} className="inline-block mr-1 mb-1 px-2 py-0.5 bg-yellow-100 text-yellow-800 text-xs rounded-full">
+                      {c.from} → {c.to}
+                    </span>
+                  ))}
+                </div>
+              )}
+              <div className="flex gap-2">
+                <button
+                  onClick={handleCorrectedSend}
+                  className="flex-1 px-3 py-1.5 bg-green-500 text-white text-sm rounded-lg
+                             hover:bg-green-600 transition-colors"
+                >
+                  ✓ Đồng ý
+                </button>
+                <button
+                  onClick={handleManualEdit}
+                  className="flex-1 px-3 py-1.5 bg-gray-200 text-gray-700 text-sm rounded-lg
+                             hover:bg-gray-300 transition-colors"
+                >
+                  ✎ Sửa lại
+                </button>
+              </div>
+            </div>
+          )}
+
           {/* Messages */}
           <div className="flex-1 overflow-y-auto flex flex-col">
             <ChatWindow
@@ -111,19 +195,41 @@ export default function FloatingChat({
 
           {/* Input Area */}
           <div className="p-3 border-t border-gray-200 bg-gray-50">
+            {/* Recording indicator */}
+            {isRecording && (
+              <div className="mb-2 text-center text-red-600 text-sm animate-pulse">
+                🎤 Đang nghe...
+              </div>
+            )}
             {/* Loading indicator */}
             {isLoading && (
               <div className="mb-2 text-center text-blue-600 text-sm">⏳ Đang xử lý...</div>
             )}
             <div className="flex gap-2">
+              {/* STT Mic Button */}
+              {isSTTSupported && (
+                <button
+                  onClick={handleMicToggle}
+                  disabled={isLoading}
+                  className={`px-3 py-2 rounded-lg font-semibold transition-colors min-h-[40px]
+                              ${isRecording
+                                ? 'bg-red-500 text-white hover:bg-red-600 animate-pulse'
+                                : 'bg-gray-200 text-gray-600 hover:bg-gray-300'
+                              } disabled:opacity-50 disabled:cursor-not-allowed`}
+                  aria-label={isRecording ? 'Dừng thu âm' : 'Thu âm giọng nói'}
+                  title={isRecording ? 'Dừng thu âm' : 'Thu âm giọng nói'}
+                >
+                  🎤
+                </button>
+              )}
               <input
                 ref={inputRef}
                 type="text"
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 onKeyDown={handleKeyDown}
-                placeholder={isLoading ? 'Đang xử lý...' : 'Nhập tin nhắn...'}
-                disabled={isLoading}
+                placeholder={isLoading ? 'Đang xử lý...' : isRecording ? 'Đang nghe...' : 'Nhập tin nhắn...'}
+                disabled={isLoading || isRecording}
                 className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-base
                            focus:outline-none focus:ring-2 focus:ring-green-400
                            disabled:bg-gray-100 disabled:cursor-not-allowed"
@@ -141,7 +247,6 @@ export default function FloatingChat({
           </div>
         </div>
       )}
-
     </>
   );
 }
