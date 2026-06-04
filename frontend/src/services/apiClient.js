@@ -103,8 +103,11 @@ export function fetchChats(type) {
   return request(`/chats${query}`);
 }
 
-export function createChat() {
-  return request('/chats', { method: 'POST' });
+export function createChat(type) {
+  return request('/chats', {
+    method: 'POST',
+    body: JSON.stringify(type ? { type } : {}),
+  });
 }
 
 export function fetchChatMessages(chatId) {

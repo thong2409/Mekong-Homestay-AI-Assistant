@@ -190,7 +190,7 @@ export default function App() {
   // Float chat management
   const handleFloatCreateChat = useCallback(async () => {
     try {
-      const newChat = await createChat();
+      const newChat = await createChat('assistant');
       setFloatChatId(newChat.id);
       setFloatMessages([]);
       setFloatError(null);
@@ -220,7 +220,7 @@ export default function App() {
     let chatId = floatChatId;
     if (!chatId) {
       try {
-        const newChat = await createChat();
+        const newChat = await createChat('assistant');
         chatId = newChat.id;
         setFloatChatId(newChat.id);
       } catch (err) {
@@ -315,7 +315,7 @@ export default function App() {
     let chatId = floatChatId;
     if (!chatId) {
       try {
-        const newChat = await createChat();
+        const newChat = await createChat('assistant');
         chatId = newChat.id;
         setFloatChatId(newChat.id);
       } catch (err) {

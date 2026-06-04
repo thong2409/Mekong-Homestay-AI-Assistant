@@ -20,8 +20,8 @@ router.get('/', (req, res) => {
   res.json(sorted);
 });
 
-// POST /api/chats — create new empty chat
-router.post('/', (_req, res) => {
+// POST /api/chats — create new empty chat, optional type in body
+router.post('/', (req, res) => {
   const id = uuidv4();
   const now = new Date().toISOString();
 
@@ -30,7 +30,7 @@ router.post('/', (_req, res) => {
     name: 'New Chat',
     createdAt: now,
     lastMessageAt: now,
-    type: 'translation',
+    type: req.body?.type || 'translation',
   };
 
   // Add to index

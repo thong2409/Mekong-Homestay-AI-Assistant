@@ -80,9 +80,18 @@ function ensureChat(chatId, text) {
   if (chatId) {
     const existing = chats.find((c) => c.id === chatId);
     if (existing) {
+      let dirty = false;
       if (existing.name === 'New Chat' && text && text.trim()) {
         const clean = text.trim().slice(0, 40);
         existing.name = clean;
+        dirty = true;
+      }
+      // Ensure assistant chats are correctly typed (backward compat + pre-create fix)
+      if (!existing.type || existing.type !== 'assistant') {
+        existing.type = 'assistant';
+        dirty = true;
+      }
+      if (dirty) {
         writeJSON('chats/index.json', chats);
       }
       return existing;
