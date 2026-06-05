@@ -3,6 +3,7 @@ import {
   listRooms, createRoom, updateRoom, deleteRoom,
   listMarketTours, createMarketTour, updateMarketTour, deleteMarketTour,
   listLunchOrders, createLunchOrder, updateLunchOrder, deleteLunchOrder,
+  listCustomers, createCustomer, updateCustomer, deleteCustomer,
 } from '../store/dbStore.js';
 
 const router = Router();
@@ -94,6 +95,36 @@ router.delete('/lunch_orders/:id', async (req, res) => {
     res.status(204).send();
   } catch {
     res.status(404).json({ error: 'Lunch order not found' });
+  }
+});
+
+// --- Customers ---
+
+router.get('/customers', async (_req, res) => {
+  res.json(await listCustomers());
+});
+
+router.post('/customers', async (req, res) => {
+  const { name } = req.body;
+  if (!name) {
+    return res.status(400).json({ error: 'name is required' });
+  }
+  const item = await createCustomer(req.body);
+  res.status(201).json(item);
+});
+
+router.put('/customers/:id', async (req, res) => {
+  const updated = await updateCustomer(req.params.id, req.body);
+  if (!updated) return res.status(404).json({ error: 'Customer not found' });
+  res.json(updated);
+});
+
+router.delete('/customers/:id', async (req, res) => {
+  try {
+    await deleteCustomer(req.params.id);
+    res.status(204).send();
+  } catch {
+    res.status(404).json({ error: 'Customer not found' });
   }
 });
 
