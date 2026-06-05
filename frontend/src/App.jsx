@@ -11,8 +11,9 @@ import OperationsView from './components/OperationsView';
 import BigCalendar from './components/BigCalendar';
 import TourModeView from './components/TourModeView';
 import FloatingChat from './components/FloatingChat';
+import ChatConfigPanel from './components/ChatConfigPanel';
 import { useSpeech } from './hooks/useSpeech';
-import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, updateChat, fetchRooms, fetchMarketTours, fetchLunchOrders, resetSampleData, embedChats } from './services/apiClient';
+import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, updateChat, fetchRooms, fetchMarketTours, fetchLunchOrders, fetchCustomers, resetSampleData, embedChats } from './services/apiClient';
 
 let messageIdCounter = 0;
 function nextId() {
@@ -56,6 +57,7 @@ export default function App() {
   const [rooms, setRooms] = useState([]);
   const [marketTours, setMarketTours] = useState([]);
   const [lunchOrders, setLunchOrders] = useState([]);
+  const [customers, setCustomers] = useState([]);
   const [summary, setSummary] = useState(null);
   const [summaryLoading, setSummaryLoading] = useState(false);
   const [currentSpeaker, setCurrentSpeaker] = useState('host');
@@ -66,6 +68,12 @@ export default function App() {
   const [activeChatId, setActiveChatId] = useState(null);
   const [messagesByChat, setMessagesByChat] = useState({});
   const [correctionPreview, setCorrectionPreview] = useState(null);
+  const [configPanelOpen, setConfigPanelOpen] = useState(false);
+
+  // Close config panel when switching chats or tabs
+  useEffect(() => {
+    setConfigPanelOpen(false);
+  }, [activeChatId, activeTab]);
 
   // Float AI Chat state
   const [floatChatId, setFloatChatId] = useState(null);
@@ -107,6 +115,7 @@ export default function App() {
         fetchRooms().then(setRooms).catch(() => {});
         fetchMarketTours().then(setMarketTours).catch(() => {});
         fetchLunchOrders().then(setLunchOrders).catch(() => {});
+        fetchCustomers().then(setCustomers).catch(() => {});
 
         if (toursRes.ok) setTours(await toursRes.json());
         if (notesRes.ok) setNotes(await notesRes.json());
@@ -1030,6 +1039,11 @@ export default function App() {
         else if (action === 'update') setLunchOrders((prev) => prev.map((l) => (l.id === payload.id ? payload : l)));
         else if (action === 'delete') setLunchOrders((prev) => prev.filter((l) => l.id !== payload));
         break;
+      case 'customers':
+        if (action === 'create') setCustomers((prev) => [...prev, payload]);
+        else if (action === 'update') setCustomers((prev) => prev.map((c) => (c.id === payload.id ? payload : c)));
+        else if (action === 'delete') setCustomers((prev) => prev.filter((c) => c.id !== payload));
+        break;
     }
   }, []);
 
@@ -1077,6 +1091,7 @@ export default function App() {
       fetchRooms().then(setRooms).catch(() => {});
       fetchMarketTours().then(setMarketTours).catch(() => {});
       fetchLunchOrders().then(setLunchOrders).catch(() => {});
+      fetchCustomers().then(setCustomers).catch(() => {});
 
       if (toursRes.ok) setTours(await toursRes.json());
       if (notesRes.ok) setNotes(await notesRes.json());
@@ -1107,7 +1122,6 @@ export default function App() {
         onSelectChat={handleSelectChat}
         onCreateChat={handleCreateChat}
         onDeleteChat={handleDeleteChat}
-        onUpdateChat={handleUpdateChat}
       />
 
       <div className="flex flex-col flex-1 min-w-0">
@@ -1115,13 +1129,50 @@ export default function App() {
 
         {activeTab === 'chats' ? (
           <>
-            <ChatWindow
-              messages={messages}
-              onSpeak={handleSpeak}
-              isTTSSupported={isTTSSupported}
-              onActionConfirm={handleActionConfirm}
-              onActionCancel={handleActionCancel}
-            />
+            {/* Chat title bar */}
+            {activeChatId && (
+              <div className="flex items-center justify-between px-4 py-2 bg-white border-b border-gray-200">
+                <h2 className="text-sm font-semibold text-gray-700 truncate">
+                  💬 {chats.find(c => c.id === activeChatId)?.name || 'Chat'}
+                </h2>
+                <button
+                  onClick={() => setConfigPanelOpen(prev => !prev)}
+                  className={`px-2 py-1 text-sm rounded-lg transition-colors min-h-[32px] min-w-[32px]
+                    ${configPanelOpen
+                      ? 'bg-green-100 text-green-700'
+                      : 'text-gray-500 hover:bg-gray-100'
+                    }`}
+                  aria-label="Cấu hình chat"
+                  title="Cấu hình chat"
+                >
+                  ⚙️
+                </button>
+              </div>
+            )}
+            <div className="flex flex-1 min-h-0 relative">
+              <ChatWindow
+                messages={messages}
+                onSpeak={handleSpeak}
+                isTTSSupported={isTTSSupported}
+                onActionConfirm={handleActionConfirm}
+                onActionCancel={handleActionCancel}
+              />
+              {/* Config popup overlay */}
+              {configPanelOpen && (
+                <>
+                  <div
+                    className="fixed inset-0 z-40"
+                    onClick={() => setConfigPanelOpen(false)}
+                  />
+                  <div className="absolute right-0 top-0 bottom-0 z-50 shadow-2xl rounded-l-xl overflow-hidden" style={{ width: 260 }}>
+                    <ChatConfigPanel
+                      chat={activeChatId ? chats.find(c => c.id === activeChatId) || null : null}
+                      onUpdateChat={handleUpdateChat}
+                    />
+                  </div>
+                </>
+              )}
+            </div>
 
             <DebugInput
               onSend={handleDebugSend}
@@ -1151,6 +1202,7 @@ export default function App() {
             rooms={rooms}
             marketTours={marketTours}
             lunchOrders={lunchOrders}
+            customers={customers}
             onDataChange={handleOperationsDataChange}
             onError={setError}
           />
