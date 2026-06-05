@@ -14,6 +14,7 @@ import {
   tourSessions,
   tourNotes,
   tourTemplates,
+  customers,
 } from '../db/schema/index.js';
 
 // Helper: ensure value is a Date object (Drizzle timestamp columns require Date, not string)
@@ -258,6 +259,7 @@ export async function createRoom(data) {
     checkIn: data.checkIn || data.check_in || null,
     checkOut: data.checkOut || data.check_out || null,
     status: data.status || 'confirmed',
+    customerId: data.customerId || data.customer_id || null,
     createdAt: toDate(data.createdAt),
   };
   await db.insert(rooms).values(room);
@@ -271,6 +273,7 @@ export async function updateRoom(id, data) {
   if (data.checkIn !== undefined) dbData.checkIn = data.checkIn;
   if (data.checkOut !== undefined) dbData.checkOut = data.checkOut;
   if (data.status !== undefined) dbData.status = data.status;
+  if (data.customerId !== undefined) dbData.customerId = data.customerId;
   const rows = await db.update(rooms).set(dbData).where(eq(rooms.id, id)).returning();
   return rows[0] || null;
 }
@@ -349,6 +352,41 @@ export async function deleteLunchOrder(id) {
   await db.delete(lunchOrders).where(eq(lunchOrders.id, id));
 }
 
+// ---- Customers ----
+
+export async function listCustomers() {
+  return db.select().from(customers).orderBy(desc(customers.createdAt));
+}
+
+export async function createCustomer(data) {
+  const c = {
+    id: data.id || uuidv4(),
+    name: data.name || data.guest_name,
+    birthYear: data.birthYear || data.birth_year || null,
+    nationality: data.nationality || null,
+    phone: data.phone || null,
+    idNumber: data.idNumber || data.id_number || null,
+    createdAt: toDate(data.createdAt),
+  };
+  await db.insert(customers).values(c);
+  return c;
+}
+
+export async function updateCustomer(id, data) {
+  const dbData = {};
+  if (data.name !== undefined) dbData.name = data.name;
+  if (data.birthYear !== undefined) dbData.birthYear = data.birthYear;
+  if (data.nationality !== undefined) dbData.nationality = data.nationality;
+  if (data.phone !== undefined) dbData.phone = data.phone;
+  if (data.idNumber !== undefined) dbData.idNumber = data.idNumber;
+  const rows = await db.update(customers).set(dbData).where(eq(customers.id, id)).returning();
+  return rows[0] || null;
+}
+
+export async function deleteCustomer(id) {
+  await db.delete(customers).where(eq(customers.id, id));
+}
+
 // ---- Tour Sessions ----
 
 export async function listTourSessions() {
@@ -418,7 +456,7 @@ export async function listTourTemplates() {
 
 // ---- Bulk seed / reset (for admin) ----
 
-export async function seedAll({ tours: tData, notes: nData, reminders: rData, rooms: rmData, marketTours: mtData, lunchOrders: loData }) {
+export async function seedAll({ tours: tData, notes: nData, reminders: rData, rooms: rmData, marketTours: mtData, lunchOrders: loData, customers: cData }) {
   await db.delete(messages);
   await db.delete(conversations);
   await db.delete(tours);
@@ -427,6 +465,7 @@ export async function seedAll({ tours: tData, notes: nData, reminders: rData, ro
   await db.delete(rooms);
   await db.delete(marketTours);
   await db.delete(lunchOrders);
+  await db.delete(customers);
 
   for (const t of (tData || [])) await createTour(t);
   for (const n of (nData || [])) await createNote(n);
@@ -434,6 +473,7 @@ export async function seedAll({ tours: tData, notes: nData, reminders: rData, ro
   for (const r of (rmData || [])) await createRoom(r);
   for (const m of (mtData || [])) await createMarketTour(m);
   for (const l of (loData || [])) await createLunchOrder(l);
+  for (const c of (cData || [])) await createCustomer(c);
 
   return {
     tours: tData?.length || 0,
@@ -442,5 +482,6 @@ export async function seedAll({ tours: tData, notes: nData, reminders: rData, ro
     rooms: rmData?.length || 0,
     marketTours: mtData?.length || 0,
     lunchOrders: loData?.length || 0,
+    customers: cData?.length || 0,
   };
 }
