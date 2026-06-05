@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { buildTranslatorAgentSystemPrompt } from '../prompts/translatorAgent.js';
 import { v4 as uuidv4 } from 'uuid';
-import { readJSON, writeJSON, appendToChatHistory } from '../store/jsonStore.js';
+import { getConversation, createConversation, updateConversation, touchConversation, appendMessages } from '../store/dbStore.js';
 import { getLLMClient, getModel } from '../llm.js';
 import { correctTranscript, containsVietnameseChars } from '../handlers/corrector.js';
 import { speechForAssistantResponse } from '../speech.js';
@@ -238,49 +238,34 @@ function buildCorrectionMetadata(result) {
   };
 }
 
-function ensureChat(chatId, text) {
-  const chats = readJSON('chats/index.json');
+async function ensureChat(chatId, text) {
   const now = new Date().toISOString();
 
   if (chatId) {
-    const existing = chats.find((c) => c.id === chatId);
+    const existing = await getConversation(chatId);
     if (existing) {
       if (existing.name === 'New Chat' && text && text.trim()) {
         const clean = text.trim().slice(0, 40);
-        // Only use STT text as chat name if it passes encoding validation
         if (!hasEncodingIssues(clean)) {
+          await updateConversation(chatId, { name: clean });
           existing.name = clean;
-          writeJSON('chats/index.json', chats);
         }
       }
       return existing;
     }
-    // chatId provided but not found — log and fall through to create new
     console.warn(`Chat ${chatId} not found, creating new chat`);
   }
 
-  const id = uuidv4();
-  const cleanName = text && text.trim() ? text.trim().slice(0, 40) : '';
-  const newChat = {
-    id,
-    name: cleanName && !hasEncodingIssues(cleanName) ? cleanName : 'New Chat',
-    createdAt: now,
-    lastMessageAt: now,
+  return createConversation({
+    name: text && text.trim() && !hasEncodingIssues(text.trim().slice(0, 40))
+      ? text.trim().slice(0, 40)
+      : 'New Chat',
     type: 'translation',
-  };
-  chats.push(newChat);
-  writeJSON('chats/index.json', chats);
-  writeJSON(`chats/chat-${id}.json`, []);
-  return newChat;
+  });
 }
 
-function touchChat(chatId) {
-  const chats = readJSON('chats/index.json');
-  const idx = chats.findIndex((c) => c.id === chatId);
-  if (idx !== -1) {
-    chats[idx].lastMessageAt = new Date().toISOString();
-    writeJSON('chats/index.json', chats);
-  }
+async function touchChat(chatId) {
+  await touchConversation(chatId);
 }
 
 const router = Router();
@@ -324,7 +309,7 @@ router.post('/', async (req, res) => {
     // --- End AI Correction Gate ---
 
     let { chatId } = req.body;
-    const chat = ensureChat(chatId, text);
+    const chat = await ensureChat(chatId, text);
     chatId = chat.id;
 
     const llm = getLLMClient();
@@ -348,8 +333,8 @@ router.post('/', async (req, res) => {
         speech,
         timestamp: now,
       };
-      appendToChatHistory(`chats/chat-${chatId}.json`, [userChatMsg, assistantChatMsg]);
-      touchChat(chatId);
+      await appendMessages(chatId, [userChatMsg, assistantChatMsg]);
+      await touchChat(chatId);
       return res.json({
         type: 'message',
         speaker: 'assistant',
@@ -403,8 +388,8 @@ router.post('/', async (req, res) => {
         speech,
         timestamp: now,
       };
-      appendToChatHistory(`chats/chat-${chatId}.json`, [userChatMsg, sysChatMsg]);
-      touchChat(chatId);
+      await appendMessages(chatId, [userChatMsg, sysChatMsg]);
+      await touchChat(chatId);
       return res.json({
         type: 'clarification',
         text: responseText,
@@ -423,8 +408,8 @@ router.post('/', async (req, res) => {
       speech,
       timestamp: now,
     };
-    appendToChatHistory(`chats/chat-${chatId}.json`, [userChatMsg, assistantChatMsg]);
-    touchChat(chatId);
+    await appendMessages(chatId, [userChatMsg, assistantChatMsg]);
+    await touchChat(chatId);
     res.json({
       type: 'message',
       speaker: 'assistant',
