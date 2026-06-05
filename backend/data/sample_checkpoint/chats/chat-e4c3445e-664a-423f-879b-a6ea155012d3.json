@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Hôm nay có bao nhiêu đặt phòng?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ hôm nay có 3 đặt phòng đã xác nhận: phòng đôi cho John (nhận hôm nay, trả 07/06), phòng đơn cho Sarah (nhận hôm nay, trả 06/06), và phòng tầng trệt cho ông bà Smith (nhận hôm nay, trả 10/06). Tổng cộng 5 khách.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "query_result"
+    }
+  }
+]

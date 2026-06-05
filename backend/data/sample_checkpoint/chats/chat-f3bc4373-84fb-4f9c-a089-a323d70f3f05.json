@@ -1,0 +1,38 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Đặt phòng tầng trệt cho ông bà Smith, 2 người, nhận phòng hôm nay tới ngày 10.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Hệ thống sẽ đặt phòng đôi tầng trệt cho Smith nhận 04/06/2026 trả 10/06/2026. Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Đúng, xác nhận.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã đặt phòng đôi tầng trệt cho ông bà Smith. Phòng số 1, gần sân vườn, không cần leo cầu thang, phù hợp cho người lớn tuổi.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

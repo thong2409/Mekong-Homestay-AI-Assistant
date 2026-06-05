@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 import Sidebar from './components/Sidebar';
 import Header from './components/Header';
 import ChatWindow from './components/ChatWindow';
@@ -10,8 +10,9 @@ import DebugInput from './components/DebugInput';
 import OperationsView from './components/OperationsView';
 import BigCalendar from './components/BigCalendar';
 import TourModeView from './components/TourModeView';
+import FloatingChat from './components/FloatingChat';
 import { useSpeech } from './hooks/useSpeech';
-import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, fetchRooms, fetchMarketTours, fetchLunchOrders } from './services/apiClient';
+import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, updateChat, fetchRooms, fetchMarketTours, fetchLunchOrders, resetSampleData } from './services/apiClient';
 
 let messageIdCounter = 0;
 function nextId() {
@@ -66,6 +67,18 @@ export default function App() {
   const [messagesByChat, setMessagesByChat] = useState({});
   const [correctionPreview, setCorrectionPreview] = useState(null);
 
+  // Float AI Chat state
+  const [floatChatId, setFloatChatId] = useState(null);
+  const [floatMessages, setFloatMessages] = useState([]);
+  const [floatOpen, setFloatOpen] = useState(false);
+  const [floatLoading, setFloatLoading] = useState(false);
+  const [floatError, setFloatError] = useState(null);
+  const [floatCorrectionPreview, setFloatCorrectionPreview] = useState(null);
+
+  // Float AI Chat history
+  const [floatHistoryView, setFloatHistoryView] = useState(false);
+  const [assistantChats, setAssistantChats] = useState([]);
+
   // Derive current messages
   const messages = activeChatId ? messagesByChat[activeChatId] || [] : [];
 
@@ -87,7 +100,7 @@ export default function App() {
           fetch(apiUrl('/tours')),
           fetch(apiUrl('/notes')),
           fetch(apiUrl('/reminders')),
-          fetchChats(),
+          fetchChats('translation'),
         ]);
 
         // Also load new operation data in parallel
@@ -173,6 +186,405 @@ export default function App() {
       setError(`Lỗi xóa chat: ${err.message}`);
     }
   }, [activeChatId]);
+
+  const handleUpdateChat = useCallback(async (chatId, data) => {
+    try {
+      const updated = await updateChat(chatId, data);
+      if (!updated) return;
+      setChats((prev) => prev.map((c) => (c.id === chatId ? updated : c)));
+    } catch (err) {
+      setError(`Lỗi cập nhật chat: ${err.message}`);
+    }
+  }, []);
+
+  // Float chat management
+  const handleFloatCreateChat = useCallback(async () => {
+    try {
+      const newChat = await createChat('assistant');
+      setFloatChatId(newChat.id);
+      setFloatMessages([]);
+      setFloatError(null);
+    } catch (err) {
+      setFloatError(`Lỗi tạo chat: ${err.message}`);
+    }
+  }, []);
+
+  const handleFloatToggle = useCallback(() => {
+    setFloatOpen((prev) => {
+      if (!prev) setFloatError(null);
+      return !prev;
+    });
+  }, []);
+
+  const handleFloatDismissError = useCallback(() => {
+    setFloatError(null);
+  }, []);
+
+  const handleFloatSend = useCallback(async (text) => {
+    if (!text.trim()) return;
+    setFloatLoading(true);
+    setFloatError(null);
+    setFloatCorrectionPreview(null);
+
+    // Auto-create chat if none exists
+    let chatId = floatChatId;
+    if (!chatId) {
+      try {
+        const newChat = await createChat('assistant');
+        chatId = newChat.id;
+        setFloatChatId(newChat.id);
+      } catch (err) {
+        setFloatError(`Lỗi tạo chat: ${err.message}`);
+        setFloatLoading(false);
+        return;
+      }
+    }
+
+    // Add user message immediately
+    const userMsg = {
+      id: nextId(),
+      speaker: 'host',
+      displayText: text,
+      language: 'vi',
+      timestamp: new Date().toISOString(),
+    };
+
+    setFloatMessages((prev) => [...prev, userMsg]);
+
+    try {
+      const context = buildConversationContext(floatMessages);
+
+      const response = await sendAssistantMessage('host', text, context, chatId);
+
+      if (response.type === 'correction_preview') {
+        setFloatCorrectionPreview(response.correction);
+        setFloatLoading(false);
+        return;
+      }
+
+      if (response.type === 'message') {
+        const speech = speechForResponse(response);
+        setFloatMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            speaker: response.speaker || 'assistant',
+            displayText: response.text,
+            language: response.language || 'vi',
+            speech,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        if (isTTSSupported && response.text) {
+          speak(response.text, speech);
+        }
+      } else if (response.type === 'pending_action') {
+        const speech = speechForAction(response.action);
+        setFloatMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            speaker: 'action',
+            displayText: response.action.confirmationText,
+            toolName: response.action.toolName,
+            arguments: response.action.arguments,
+            status: 'pending',
+            result: null,
+            language: 'vi',
+            speech,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        if (isTTSSupported && response.action.confirmationText) {
+          speak(response.action.confirmationText, speech);
+        }
+      } else if (response.type === 'clarification') {
+        const speech = speechForResponse({ ...response, language: 'vi' });
+        setFloatMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            speaker: 'system',
+            displayText: response.text,
+            language: 'vi',
+            speech,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+      }
+    } catch (err) {
+      setFloatError(`Lỗi: ${err.message}`);
+    } finally {
+      setFloatLoading(false);
+    }
+  }, [floatChatId, floatMessages, speak, isTTSSupported]);
+
+  const handleFloatSendCorrected = useCallback(async (normalizedText) => {
+    setFloatCorrectionPreview(null);
+
+    let chatId = floatChatId;
+    if (!chatId) {
+      try {
+        const newChat = await createChat('assistant');
+        chatId = newChat.id;
+        setFloatChatId(newChat.id);
+      } catch (err) {
+        setFloatError(`Lỗi tạo chat: ${err.message}`);
+        return;
+      }
+    }
+
+    setFloatLoading(true);
+    setFloatError(null);
+
+    const userMsg = {
+      id: nextId(),
+      speaker: 'host',
+      displayText: normalizedText,
+      language: 'vi',
+      timestamp: new Date().toISOString(),
+    };
+
+    setFloatMessages((prev) => [...prev, userMsg]);
+
+    try {
+      const context = buildConversationContext(floatMessages);
+
+      const response = await sendAssistantMessageWithSkipCorrection('host', normalizedText, context, chatId);
+
+      if (response.type === 'message') {
+        const speech = speechForResponse(response);
+        setFloatMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            speaker: response.speaker || 'assistant',
+            displayText: response.text,
+            language: response.language || 'vi',
+            speech,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        if (isTTSSupported && response.text) {
+          speak(response.text, speech);
+        }
+      } else if (response.type === 'pending_action') {
+        const speech = speechForAction(response.action);
+        setFloatMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            speaker: 'action',
+            displayText: response.action.confirmationText,
+            toolName: response.action.toolName,
+            arguments: response.action.arguments,
+            status: 'pending',
+            result: null,
+            language: 'vi',
+            speech,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+        if (isTTSSupported && response.action.confirmationText) {
+          speak(response.action.confirmationText, speech);
+        }
+      } else if (response.type === 'clarification') {
+        const speech = speechForResponse({ ...response, language: 'vi' });
+        setFloatMessages((prev) => [
+          ...prev,
+          {
+            id: nextId(),
+            speaker: 'system',
+            displayText: response.text,
+            language: 'vi',
+            speech,
+            timestamp: new Date().toISOString(),
+          },
+        ]);
+      }
+    } catch (err) {
+      setFloatError(`Lỗi: ${err.message}`);
+    } finally {
+      setFloatLoading(false);
+    }
+  }, [floatChatId, floatMessages, speak, isTTSSupported]);
+
+  // Float STT
+  const [floatIsRecording, setFloatIsRecording] = useState(false);
+  const [floatTranscript, setFloatTranscript] = useState('');
+  const floatRecognitionRef = useRef(null);
+
+  const handleFloatStartRecording = useCallback((lang = 'vi-VN') => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (!SpeechRecognition) return;
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = lang;
+    recognition.interimResults = true;
+    recognition.continuous = false;
+
+    recognition.onresult = (event) => {
+      const text = Array.from(event.results)
+        .map((r) => r[0].transcript)
+        .join('');
+      if (text.includes('�')) {
+        setFloatError('Lỗi mã hóa giọng nói. Vui lòng thử lại hoặc nhập văn bản.');
+        setFloatIsRecording(false);
+        recognition.stop();
+        return;
+      }
+      setFloatTranscript(text);
+    };
+
+    recognition.onerror = (event) => {
+      setFloatError(`Lỗi thu âm: ${event.error}`);
+      setFloatIsRecording(false);
+    };
+
+    recognition.onend = () => {
+      setFloatIsRecording(false);
+    };
+
+    floatRecognitionRef.current = recognition;
+    recognition.start();
+    setFloatIsRecording(true);
+  }, []);
+
+  const handleFloatStopRecording = useCallback(() => {
+    if (floatRecognitionRef.current) {
+      floatRecognitionRef.current.stop();
+      setFloatIsRecording(false);
+    }
+  }, []);
+
+  const handleFloatDismissCorrection = useCallback(() => {
+    setFloatCorrectionPreview(null);
+  }, []);
+
+  const loadAssistantChats = useCallback(async () => {
+    try {
+      const data = await fetchChats('assistant');
+      setAssistantChats(data);
+    } catch (err) {
+      setFloatError(`Lỗi tải lịch sử: ${err.message}`);
+    }
+  }, []);
+
+  const handleFloatOpenHistory = useCallback(async () => {
+    setFloatHistoryView(true);
+    setFloatError(null);
+    await loadAssistantChats();
+  }, [loadAssistantChats]);
+
+  const handleFloatCloseHistory = useCallback(() => {
+    setFloatHistoryView(false);
+    setAssistantChats([]);
+  }, []);
+
+  const handleFloatSelectHistoryChat = useCallback(async (chatId) => {
+    try {
+      const msgs = await fetchChatMessages(chatId);
+      setFloatChatId(chatId);
+      setFloatMessages(msgs);
+      setFloatHistoryView(false);
+      setAssistantChats([]);
+    } catch (err) {
+      setFloatError(`Lỗi tải chat: ${err.message}`);
+    }
+  }, []);
+
+  const handleFloatDeleteHistoryChat = useCallback(async (chatId) => {
+    try {
+      await deleteChat(chatId);
+      // If deleting the currently active float chat, reset it
+      if (chatId === floatChatId) {
+        setFloatChatId(null);
+        setFloatMessages([]);
+      }
+      setAssistantChats((prev) => prev.filter((c) => c.id !== chatId));
+    } catch (err) {
+      setFloatError(`Lỗi xóa chat: ${err.message}`);
+    }
+  }, [floatChatId]);
+
+  const handleFloatActionConfirm = useCallback(async (msgId, toolName, args) => {
+    setFloatError(null);
+
+    setFloatMessages((prev) =>
+      prev.map((m) =>
+        m.id === msgId ? { ...m, status: 'loading' } : m
+      )
+    );
+
+    try {
+      const result = await confirmAction(toolName, args, floatChatId);
+      const speech = result.speech || speechForAction();
+
+      if (result.success) {
+        // Update app-level data based on tool
+        if (toolName === 'book_boat_tour') {
+          setTours((prev) => [...prev, result.savedItem]);
+        } else if (toolName === 'add_guest_note') {
+          setNotes((prev) => [...prev, result.savedItem]);
+        } else if (toolName === 'set_reminder') {
+          setReminders((prev) => [...prev, result.savedItem]);
+        } else if (toolName === 'book_room') {
+          setRooms((prev) => [...prev, result.savedItem]);
+        } else if (toolName === 'book_market_tour') {
+          setMarketTours((prev) => [...prev, result.savedItem]);
+        } else if (toolName === 'order_lunch') {
+          setLunchOrders((prev) => [...prev, result.savedItem]);
+        }
+
+        setFloatMessages((prev) =>
+          prev
+            .map((m) =>
+              m.id === msgId
+                ? { ...m, status: 'resolved', result: { success: true, message: `✅ ${result.message}` } }
+                : m
+            )
+            .concat(
+              result.chatMessage ? [result.chatMessage] : []
+            )
+        );
+        if (isTTSSupported && result.message) {
+          speak(`✅ ${result.message}`, speech);
+        }
+      } else {
+        setFloatMessages((prev) =>
+          prev.map((m) =>
+            m.id === msgId
+              ? { ...m, status: 'resolved', result: { success: false, message: `❌ ${result.error || 'Hành động thất bại'}` } }
+              : m
+          )
+        );
+        if (isTTSSupported) {
+          speak(result.error || 'Hành động thất bại', speech);
+        }
+      }
+    } catch (err) {
+      setFloatMessages((prev) =>
+        prev.map((m) =>
+          m.id === msgId
+            ? { ...m, status: 'resolved', result: { success: false, message: `❌ Lỗi xác nhận: ${err.message}` } }
+            : m
+        )
+      );
+      if (isTTSSupported) {
+        speak(`Lỗi xác nhận: ${err.message}`, speechForAction());
+      }
+    }
+  }, [floatChatId, speak, isTTSSupported]);
+
+  const handleFloatActionCancel = useCallback((msgId) => {
+    setFloatMessages((prev) =>
+      prev.map((m) =>
+        m.id === msgId
+          ? { ...m, status: 'resolved', result: { success: false, message: 'Đã hủy hành động.' } }
+          : m
+      )
+    );
+  }, []);
 
   const handleSendTranscript = useCallback(async (text) => {
     if (!text.trim()) return;
@@ -651,6 +1063,40 @@ export default function App() {
     }
   }, [currentSpeaker, startRecording, clearTranscript]);
 
+  const handleResetSampleData = useCallback(async () => {
+    setError(null);
+    try {
+      const result = await resetSampleData();
+      // Reload all data
+      const [toursRes, notesRes, remindersRes, chatsRes] = await Promise.all([
+        fetch(apiUrl('/tours')),
+        fetch(apiUrl('/notes')),
+        fetch(apiUrl('/reminders')),
+        fetchChats('translation'),
+      ]);
+      fetchRooms().then(setRooms).catch(() => {});
+      fetchMarketTours().then(setMarketTours).catch(() => {});
+      fetchLunchOrders().then(setLunchOrders).catch(() => {});
+
+      if (toursRes.ok) setTours(await toursRes.json());
+      if (notesRes.ok) setNotes(await notesRes.json());
+      if (remindersRes.ok) setReminders(await remindersRes.json());
+
+      if (chatsRes && chatsRes.length > 0) {
+        setChats(chatsRes);
+        setActiveChatId(chatsRes[0].id);
+        const msgs = await fetchChatMessages(chatsRes[0].id);
+        setMessagesByChat((prev) => ({ ...prev, [chatsRes[0].id]: msgs }));
+      }
+
+      // Also reset float chat
+      setFloatChatId(null);
+      setFloatMessages([]);
+    } catch (err) {
+      setError(`Lỗi reset dữ liệu: ${err.message}`);
+    }
+  }, []);
+
   return (
     <div className="flex h-screen max-w-5xl mx-auto bg-gray-50">
       <Sidebar
@@ -661,10 +1107,11 @@ export default function App() {
         onSelectChat={handleSelectChat}
         onCreateChat={handleCreateChat}
         onDeleteChat={handleDeleteChat}
+        onUpdateChat={handleUpdateChat}
       />
 
       <div className="flex flex-col flex-1 min-w-0">
-        <Header onOpenDiary={() => setDiaryOpen(true)} />
+        <Header onOpenDiary={() => setDiaryOpen(true)} onResetSampleData={handleResetSampleData} />
 
         {activeTab === 'chats' ? (
           <>
@@ -737,6 +1184,34 @@ export default function App() {
 
         <ErrorBanner error={error} onDismiss={() => setError(null)} />
       </div>
+      <FloatingChat
+        isOpen={floatOpen}
+        onToggle={handleFloatToggle}
+        messages={floatMessages}
+        onSend={handleFloatSend}
+        onSendCorrected={handleFloatSendCorrected}
+        isLoading={floatLoading}
+        onCreateChat={handleFloatCreateChat}
+        onActionConfirm={handleFloatActionConfirm}
+        onActionCancel={handleFloatActionCancel}
+        isTTSSupported={isTTSSupported}
+        onSpeak={handleSpeak}
+        isSTTSupported={isSTTSupported}
+        isRecording={floatIsRecording}
+        transcript={floatTranscript}
+        onStartRecording={handleFloatStartRecording}
+        onStopRecording={handleFloatStopRecording}
+        correctionPreview={floatCorrectionPreview}
+        onDismissPreview={handleFloatDismissCorrection}
+        error={floatError}
+        onDismissError={handleFloatDismissError}
+        historyView={floatHistoryView}
+        assistantChats={assistantChats}
+        onOpenHistory={handleFloatOpenHistory}
+        onCloseHistory={handleFloatCloseHistory}
+        onSelectHistoryChat={handleFloatSelectHistoryChat}
+        onDeleteHistoryChat={handleFloatDeleteHistoryChat}
+      />
     </div>
   );
 }

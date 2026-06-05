@@ -1,29 +1,102 @@
 [
   {
-    "id": "690bc3f9-1ce2-4f77-8267-c1a15cc24c21",
-    "guest_name": "Lan",
+    "id": "room-001",
+    "guest_name": "John",
     "room_type": "phòng đôi",
-    "check_in": "2026-06-15",
-    "check_out": "2026-06-17",
+    "check_in": "2026-06-04",
+    "check_out": "2026-06-07",
     "status": "confirmed",
-    "createdAt": "2026-06-02T14:00:37.292Z"
+    "notes": "Phòng số 2, view sông. Khách thích chụp ảnh.",
+    "createdAt": "2026-06-04T07:02:00.000Z"
   },
   {
-    "id": "1a6ff5a4-0777-4f74-80fa-c46da0527b7a",
-    "guest_name": "cô Loan",
-    "room_type": "phòng đôi",
-    "check_in": "03/06/2026",
-    "check_out": "04/06/2026",
+    "id": "room-002",
+    "guest_name": "Ahmed",
+    "room_type": "phòng gia đình",
+    "check_in": "2026-06-05",
+    "check_out": "2026-06-08",
     "status": "confirmed",
-    "createdAt": "2026-06-02T16:29:00.896Z"
+    "notes": "Phòng rộng 45m², 2 giường lớn + 1 giường phụ, view vườn. Gia đình 5 người từ UAE.",
+    "createdAt": "2026-06-04T07:05:00.000Z"
   },
   {
-    "id": "fe11fbd1-a000-4807-bcb1-7a5c21ada176",
-    "guest_name": "Harry",
-    "room_type": "phòng đôi",
-    "check_in": "2026-06-02",
-    "check_out": "2026-06-03",
+    "id": "room-003",
+    "guest_name": "Sarah",
+    "room_type": "phòng đơn",
+    "check_in": "2026-06-04",
+    "check_out": "2026-06-06",
     "status": "confirmed",
-    "createdAt": "2026-06-02T20:29:47.687Z"
+    "notes": "Khách đi backpack 1 mình, dị ứng hải sản nặng.",
+    "createdAt": "2026-06-04T07:08:00.000Z"
+  },
+  {
+    "id": "room-004",
+    "guest_name": "Ông bà Smith",
+    "room_type": "phòng đôi tầng trệt",
+    "check_in": "2026-06-04",
+    "check_out": "2026-06-10",
+    "status": "confirmed",
+    "notes": "Phòng số 1, gần sân vườn, không cần leo cầu thang. Khách lớn tuổi, cần yên tĩnh.",
+    "createdAt": "2026-06-04T07:10:00.000Z"
+  },
+  {
+    "id": "room-005",
+    "guest_name": "David & Emily",
+    "room_type": "phòng đôi",
+    "check_in": "2026-06-04",
+    "check_out": "2026-06-09",
+    "status": "confirmed",
+    "notes": "Trang trí hoa tươi và trái cây chào mừng tuần trăng mật. Phòng view sông đẹp nhất.",
+    "createdAt": "2026-06-04T07:12:00.000Z"
+  },
+  {
+    "id": "room-006",
+    "guest_name": "Chen Wei",
+    "room_type": "phòng đơn",
+    "check_in": "2026-06-04",
+    "check_out": "2026-06-06",
+    "status": "confirmed",
+    "notes": "Phòng số 8, cuối dãy, yên tĩnh, có bàn làm việc và view vườn trà. Doanh nhân cần không gian làm việc.",
+    "createdAt": "2026-06-04T07:15:00.000Z"
+  },
+  {
+    "id": "room-007",
+    "guest_name": "Ole, Ingrid, Magnus, Astrid",
+    "room_type": "phòng đôi",
+    "check_in": "2026-06-04",
+    "check_out": "2026-06-08",
+    "status": "confirmed",
+    "notes": "2 phòng đôi cạnh nhau (phòng 6 và 7). Nhóm trekking Na Uy 4 người.",
+    "createdAt": "2026-06-04T07:18:00.000Z"
+  },
+  {
+    "id": "room-008",
+    "guest_name": "Lee Minho",
+    "room_type": "phòng đơn",
+    "check_in": "2026-06-04",
+    "check_out": "2026-06-06",
+    "status": "confirmed",
+    "notes": "Phòng số 9, view sông toàn cảnh, ban công rộng — lý tưởng cho quay video. Travel blogger Hàn Quốc.",
+    "createdAt": "2026-06-04T07:20:00.000Z"
+  },
+  {
+    "id": "room-009",
+    "guest_name": "Chiara",
+    "room_type": "phòng đôi",
+    "check_in": "2026-06-04",
+    "check_out": "2026-06-07",
+    "status": "confirmed",
+    "notes": "Phòng số 4, gần khu bếp để tiện cho lớp nấu ăn. Khách Ý thích nấu món Việt.",
+    "createdAt": "2026-06-04T07:22:00.000Z"
+  },
+  {
+    "id": "room-010",
+    "guest_name": "Hannah",
+    "room_type": "phòng đơn",
+    "check_in": "2026-06-04",
+    "check_out": "2026-06-10",
+    "status": "confirmed",
+    "notes": "Phòng số 3, view sông, có bàn viết. Khách Ireland viết sách du lịch, ở dài ngày.",
+    "createdAt": "2026-06-04T07:25:00.000Z"
   }
 ]

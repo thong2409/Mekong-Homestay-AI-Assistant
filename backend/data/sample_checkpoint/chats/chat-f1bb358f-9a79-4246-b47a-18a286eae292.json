@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "The room is absolutely gorgeous! I love the wooden furniture and the river view from the balcony.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Khách khen phòng rất đẹp, thích đồ gỗ và view sông từ ban công ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Cảm ơn khách. Đồ gỗ này là do thợ địa phương làm đó. Còn view sông thì buổi sáng sương mù đẹp lắm.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Thank you! The wooden furniture is handcrafted by local artisans. And the river view is especially beautiful in the early morning with the mist over the water.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "Handcrafted by locals? That makes it even more special. Do they sell furniture to take home?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách rất ấn tượng khi biết đồ gỗ làm bởi thợ địa phương và hỏi có bán đồ gỗ để mang về không ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-6-host",
+    "speaker": "host",
+    "displayText": "Có, xưởng cách đây 2km. Tôi có thể dẫn khách đi xem, họ làm đồ nhỏ như hộp, khay, tượng gỗ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:03:00.000Z"
+  },
+  {
+    "id": "chat-sample-7-assistant",
+    "speaker": "assistant",
+    "displayText": "Yes, the workshop is about 2 km from here. The host can take you there — they make small items like wooden boxes, trays, and carved figurines that are easy to pack.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:03:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  }
+]

@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "Our room is lovely, but it is a bit close to the kitchen and gets noisy in the morning. Is there a quieter room available?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Khách khen phòng đẹp nhưng hơi gần bếp nên ồn vào buổi sáng, hỏi có phòng nào yên tĩnh hơn không ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Có phòng số 5 ở cuối dãy, view vườn trái cây, rất yên tĩnh. Để tôi dọn phòng đó cho khách.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Room 5 at the end of the row is available — it has a fruit garden view and is very quiet. The host will prepare that room for you.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "That sounds perfect! Thank you so much for accommodating us.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách rất hài lòng với phòng số 5 và cảm ơn ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-6-host",
+    "speaker": "host",
+    "displayText": "Không có chi. Khách cứ ở phòng cũ, chiều nay tôi dọn xong phòng mới sẽ báo khách chuyển qua.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:03:00.000Z"
+  },
+  {
+    "id": "chat-sample-7-assistant",
+    "speaker": "assistant",
+    "displayText": "No problem at all. You can stay in your current room — the host will let you know when the new room is ready this afternoon.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:03:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  }
+]

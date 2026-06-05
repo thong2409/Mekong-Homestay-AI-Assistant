@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "I want to buy some souvenirs for my family. What local products do you recommend?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Khách muốn mua quà lưu niệm cho gia đình và hỏi đặc sản địa phương nào nên mua ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Có kẹo dừa Bến Tre, bánh phồng tôm, khô cá lóc, mật ong tràm, và khăn lụa Tân Châu. Chợ nổi cũng bán nhiều đồ thủ công.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Local specialties include Ben Tre coconut candy, shrimp crackers, dried snakehead fish, cajeput honey, and Tan Chau silk scarves. The floating market also has many handmade crafts — woven baskets, coconut shell bowls, and palm-leaf paintings.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "Coconut candy and a silk scarf sound perfect! Where can I buy them?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách thích kẹo dừa và khăn lụa, hỏi mua ở đâu ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-6-host",
+    "speaker": "host",
+    "displayText": "Chợ Cần Thơ có đủ hết. Sáng mai tôi chở khách đi, tiện thể đi chợ luôn.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:03:00.000Z"
+  },
+  {
+    "id": "chat-sample-7-assistant",
+    "speaker": "assistant",
+    "displayText": "Can Tho market has everything. The host can drive you there tomorrow morning — it is also a great chance to experience a local market!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:03:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  }
+]

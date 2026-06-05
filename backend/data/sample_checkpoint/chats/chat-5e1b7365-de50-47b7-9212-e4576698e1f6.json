@@ -1,0 +1,38 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Lưu ý: khách Sarah bị dị ứng hải sản nặng. Tuyệt đối không cho tôm, cua, mực vào đồ ăn của chị.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Hệ thống sẽ lưu ghi chú: \"Khách Sarah dị ứng hải sản nặng. Tuyệt đối không cho tôm, cua, mực vào đồ ăn.\" Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Xác nhận, quan trọng đó.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã lưu ghi chú cho khách Sarah. Cảnh báo dị ứng sẽ hiển thị khi đặt món cho khách này.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

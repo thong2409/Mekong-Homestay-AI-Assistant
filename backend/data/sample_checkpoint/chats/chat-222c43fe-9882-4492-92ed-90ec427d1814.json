@@ -1,0 +1,28 @@
+[
+  [
+    "host",
+    "Hủy đặt phòng của Maria, mã BK-001.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hủy đặt phòng #BK-001. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Xác nhận hủy.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã hủy đặt phòng của Maria. Phòng được giải phóng và có thể nhận đặt mới.",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

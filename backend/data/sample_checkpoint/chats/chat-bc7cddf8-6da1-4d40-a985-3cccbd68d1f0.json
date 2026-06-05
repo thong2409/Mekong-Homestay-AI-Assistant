@@ -1,0 +1,41 @@
+[
+  [
+    "guest",
+    "I keep hearing about the \"floating season.\" What exactly is that?",
+    "en"
+  ],
+  [
+    "assistant",
+    "Mùa nước nổi (floating season) là hiện tượng tự nhiên độc đáo ở miền Tây, thường từ tháng 8 đến tháng 11. Nước sông Mekong dâng cao, tràn vào đồng ruộng và kênh rạch, mang theo phù sa màu mỡ và rất nhiều cá tôm. Người dân đi lại bằng ghe, đặt lờ bắt cá, và cảnh sông nước trở nên mênh mông tuyệt đẹp.",
+    "vi",
+    {
+      "speech": "message"
+    }
+  ],
+  [
+    "host",
+    "Mùa nước nổi nước ngập trắng đồng, cá tôm nhiều vô kể. Đi ghe qua mấy cánh đồng nước đẹp như tranh.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "The floating season (mua nuoc noi) is a unique natural phenomenon from August to November when the Mekong River rises and spills over the rice fields and canals. It brings nutrient-rich silt and an abundance of fish and shrimp. People get around entirely by boat, set fish traps, and the landscape becomes a vast mirror of water stretching to the horizon — it is breathtakingly beautiful.",
+    "en",
+    {
+      "speech": "message"
+    }
+  ],
+  [
+    "guest",
+    "That sounds like a completely different world. I might have to come back during the floating season!",
+    "en"
+  ],
+  [
+    "assistant",
+    "Dạ khách nói mùa nước nổi nghe như một thế giới khác và muốn quay lại vào mùa đó ạ.",
+    "vi",
+    {
+      "speech": "message"
+    }
+  ]
+]

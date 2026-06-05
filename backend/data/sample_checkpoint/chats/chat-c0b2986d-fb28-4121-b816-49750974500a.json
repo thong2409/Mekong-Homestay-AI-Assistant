@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "I see so many fruits I have never seen before at the market. What fruits are unique to this region?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Miền Tây nổi tiếng với nhiều loại trái cây nhiệt đới: sầu riêng (durian), măng cụt (mangosteen), chôm chôm (rambutan), vú sữa (milk fruit), và xoài Cát Chu. Mùa hè là mùa trái cây ngon nhất ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Xoài Cát Chu của mình ngọt lắm, vú sữa cũng đang mùa. Để tôi hái cho khách ăn thử.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "The Mekong Delta is famous for durian, mangosteen, rambutan, milk fruit (vu sua), and Cat Chu mangoes — one of the sweetest mango varieties in Vietnam. Summer is peak fruit season. The host says he will pick some fresh vu sua for you to try!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "Fresh from the tree? That would be wonderful! What does vu sua taste like?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách rất thích được ăn trái cây hái từ trên cây và hỏi vú sữa có vị như thế nào ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

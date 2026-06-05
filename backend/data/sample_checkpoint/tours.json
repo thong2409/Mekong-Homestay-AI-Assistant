@@ -1,0 +1,102 @@
+[
+  {
+    "id": "tour-001",
+    "tour_name": "Chợ nổi Cái Răng",
+    "date": "2026-06-05",
+    "time": "05:00",
+    "num_guests": 2,
+    "status": "confirmed",
+    "notes": "Khách John và vợ. Có mặt tại bến tàu trước 15 phút.",
+    "createdAt": "2026-06-04T07:30:00.000Z"
+  },
+  {
+    "id": "tour-002",
+    "tour_name": "Cồn Sơn",
+    "date": "2026-06-06",
+    "time": "07:00",
+    "num_guests": 3,
+    "status": "confirmed",
+    "notes": "Gia đình Tanaka (Nhật) 2 người lớn + 1 trẻ em. Hướng dẫn viên đón tại homestay.",
+    "createdAt": "2026-06-04T07:32:00.000Z"
+  },
+  {
+    "id": "tour-003",
+    "tour_name": "Tour sông nước",
+    "date": "2026-06-05",
+    "time": "15:00",
+    "num_guests": 2,
+    "status": "confirmed",
+    "notes": "Pierre & Sophie (Pháp) kỷ niệm 10 năm cưới. Tham quan kênh rạch + thưởng thức trái cây miệt vườn.",
+    "createdAt": "2026-06-04T07:35:00.000Z"
+  },
+  {
+    "id": "tour-004",
+    "tour_name": "Chợ nổi Cái Răng",
+    "date": "2026-06-05",
+    "time": "04:30",
+    "num_guests": 1,
+    "status": "confirmed",
+    "notes": "Lee Minho (travel blogger Hàn Quốc). Hướng dẫn viên ưu tiên các điểm chụp ảnh đẹp.",
+    "createdAt": "2026-06-04T07:38:00.000Z"
+  },
+  {
+    "id": "tour-005",
+    "tour_name": "Chợ nổi Phong Điền",
+    "date": "2026-06-06",
+    "time": "06:00",
+    "num_guests": 4,
+    "status": "confirmed",
+    "notes": "Nhóm Na Uy: Ole, Ingrid, Magnus, Astrid. Chợ nguyên sơ, ít du khách hơn Cái Răng.",
+    "createdAt": "2026-06-04T07:40:00.000Z"
+  },
+  {
+    "id": "tour-006",
+    "tour_name": "Cồn Sơn",
+    "date": "2026-06-05",
+    "time": "14:00",
+    "num_guests": 1,
+    "status": "confirmed",
+    "notes": "Sarah (Úc) — lưu ý: dị ứng hải sản, không phục vụ món có hải sản trong tour.",
+    "createdAt": "2026-06-04T07:42:00.000Z"
+  },
+  {
+    "id": "tour-007",
+    "tour_name": "Tour sông nước",
+    "date": "2026-06-07",
+    "time": "08:00",
+    "num_guests": 4,
+    "status": "confirmed",
+    "notes": "Nhóm food tour Singapore. Tour bao gồm tham quan kênh rạch, vườn trái cây và bữa trưa tại nhà dân địa phương.",
+    "createdAt": "2026-06-04T07:45:00.000Z"
+  },
+  {
+    "id": "tour-008",
+    "tour_name": "Cồn Sơn",
+    "date": "2026-06-07",
+    "time": "08:00",
+    "num_guests": 1,
+    "status": "confirmed",
+    "notes": "Olivia (Thụy Điển) — tour bao gồm tham quan vườn trái cây, làm bánh dân gian và đi ghe nhỏ qua rạch.",
+    "createdAt": "2026-06-04T07:48:00.000Z"
+  },
+  {
+    "id": "tour-009",
+    "tour_name": "Tour sông nước",
+    "date": "2026-06-05",
+    "time": "15:00",
+    "num_guests": 1,
+    "status": "confirmed",
+    "notes": "Marco (Brazil) — thích nhạc sống, chơi guitar.",
+    "createdAt": "2026-06-04T07:50:00.000Z"
+  },
+  {
+    "id": "tour-010",
+    "tour_name": "Chợ nổi Cái Răng",
+    "date": "2026-06-06",
+    "time": "05:30",
+    "num_guests": 2,
+    "status": "confirmed",
+    "notes": "Michael và bạn gái Lisa (Canada). Thích chèo kayak.",
+    "createdAt": "2026-06-04T07:52:00.000Z"
+  }
+]

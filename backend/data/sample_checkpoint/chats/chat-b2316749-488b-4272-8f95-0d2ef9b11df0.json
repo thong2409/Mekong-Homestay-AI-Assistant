@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Có bao nhiêu tour Chợ nổi Cái Răng đã đặt tuần này?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ tuần này có 3 tour Chợ nổi Cái Răng đã đặt: ngày 04/06 cho John (2 khách), ngày 05/06 cho Maria (1 khách), và ngày 06/06 cho gia đình Ivanov (4 khách). Tổng 7 khách.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "query_result"
+    }
+  }
+]

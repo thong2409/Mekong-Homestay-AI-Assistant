@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "I heard some beautiful music by the river last night. What was that?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Đó là Đờn Ca Tài Tử (Southern Vietnamese folk music) — một loại hình âm nhạc dân gian Nam Bộ được UNESCO công nhận là di sản văn hóa phi vật thể. Nhạc công chơi đàn kìm, đàn tranh, đàn cò và ca sĩ hát những bài vọng cổ ngọt ngào.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Ở đây tối nào cũng có đờn ca tài tử bên bờ sông. Khách thích thì tối nay ra nghe tiếp.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "That is Don Ca Tai Tu — Southern Vietnamese folk music recognized by UNESCO as intangible cultural heritage. Musicians play traditional instruments like the two-stringed fiddle and zither while singers perform soulful melodies. They play every evening by the river — you can go again tonight!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "UNESCO heritage? That is incredible. I will definitely go again tonight.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách rất ấn tượng khi biết đây là di sản UNESCO và sẽ đi nghe lại tối nay ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

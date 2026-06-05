@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "The host mentioned \"Ca Tai Tuong\" at dinner last night. What kind of fish is that?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Cá Tai Tượng (giant gourami) là loài cá nước ngọt lớn, có thể nặng tới 7kg. Thịt cá dai, ngọt, thường được chiên xù hoặc nấu canh chua. Đây là đặc sản của vùng sông nước miền Tây.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Cá tai tượng chiên xù là món ngon nhất ở đây. Con cá to cỡ bàn tay, chiên giòn, ăn với mắm me.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Ca Tai Tuong is a giant gourami — a large freshwater fish that can grow up to 7 kg. The meat is firm and slightly sweet. The most popular preparation here is deep-fried whole with a crispy crust, served with tamarind dipping sauce. It is a signature dish of the Mekong Delta!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "A 7 kg fish? That is huge! I would love to try the deep-fried version for lunch.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách rất ngạc nhiên về kích thước cá và muốn ăn món cá tai tượng chiên xù cho bữa trưa ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

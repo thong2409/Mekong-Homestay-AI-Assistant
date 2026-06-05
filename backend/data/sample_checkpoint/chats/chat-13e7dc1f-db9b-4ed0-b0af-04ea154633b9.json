@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Liệt kê tất cả đặt món trong tuần này đi.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ tuần này có 4 đặt món đã xác nhận: ngày 04/06 — cá kho tộ (Pierre & Sophie, 2 người); ngày 05/06 — bánh xèo (Chiara, 2 người), lẩu chay + gỏi cuốn chay (Emma, 1 người); ngày 06/06 — canh chua cá lóc + gà kho gừng (nhóm Đức, 3 người). Tổng cộng 8 suất ăn trong tuần.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "query_result"
+    }
+  }
+]

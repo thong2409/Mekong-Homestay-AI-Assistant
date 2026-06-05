@@ -1,0 +1,28 @@
+[
+  [
+    "host",
+    "Đặt gỏi cuốn chay cho Emma trưa nay, 1 người.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hệ thống sẽ đặt gỏi cuốn chay ngày 04/06/2026 cho 1 người. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Ok.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã đặt gỏi cuốn chay cho Emma. Bếp sẽ dùng rau củ hữu cơ và đậu hũ tươi.",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

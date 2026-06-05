@@ -1,0 +1,38 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Đặt bánh kèo cho Chiara trưa mai.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Tôi hiểu là bạn muốn đặt BÁNH XÈO cho Chiara. Hệ thống sẽ tự động sửa \"kèo\" → \"xèo\". Hệ thống sẽ đặt bánh xèo ngày 05/06/2026 cho 1 người. Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Bánh xèo chứ bánh kèo là cái gì. Xác nhận đúng rồi.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã đặt bánh xèo cho Chiara ngày mai. Bếp sẽ dùng bột gạo xay tươi và tôm sú đất Cà Mau.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Lưu ý: khách này thích gặp gỡ người dân địa phương, muốn tham gia hoạt động cộng đồng.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ anh/chị muốn lưu ghi chú này cho khách nào ạ?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Olivia, cô sinh viên Thụy Điển đó.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Hệ thống sẽ lưu ghi chú cho Olivia: \"Thích gặp gỡ người dân địa phương, muốn tham gia hoạt động cộng đồng.\" Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-4-host",
+    "speaker": "host",
+    "displayText": "Xác nhận.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã lưu ghi chú cho khách Olivia. Gợi ý: mời khách tham gia lớp nấu ăn và đi chợ cùng chủ nhà vào sáng mai.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

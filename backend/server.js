@@ -7,6 +7,8 @@ import { summarizeRouter } from './routes/summarize.js';
 import { chatsRouter } from './routes/chats.js';
 import { operationsRouter } from './routes/operations.js';
 import { tourRouter } from './routes/tour.js';
+import { assistantRouter } from './routes/assistant.js';
+import { adminRouter } from './routes/admin.js';
 import { readJSON } from './store/jsonStore.js';
 
 const app = express();
@@ -22,6 +24,7 @@ app.use('/api/chats', chatsRouter);
 app.use('/api/actions/confirm', actionsRouter);
 app.use('/api/summarize', summarizeRouter);
 app.use('/api/tour', tourRouter);
+app.use('/api/assistant', assistantRouter);
 
 // Serve static data files (pricing config only — not runtime data)
 app.use('/api/data/config', express.static('data/config'));
@@ -40,6 +43,9 @@ app.get('/api/reminders', (_req, res) => {
 });
 
 app.use('/api', operationsRouter);
+
+// Admin routes
+app.use('/api/admin', adminRouter);
 
 // Health check
 app.get('/api/health', (_req, res) => {

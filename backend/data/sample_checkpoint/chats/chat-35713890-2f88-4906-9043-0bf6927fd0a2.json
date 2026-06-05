@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Mai có ai đặt món gì chưa?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ ngày mai có 3 đặt món: bánh xèo cho Chiara (2 người), lẩu chay và gỏi cuốn chay cho Emma (1 người), và canh chua + gà kho gừng cho nhóm Đức (3 người). Tổng 6 suất ăn.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "query_result"
+    }
+  }
+]

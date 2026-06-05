@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "Vietnamese iced coffee is the best I have ever had! Can you teach me how to make it?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Khách khen cà phê sữa đá Việt Nam ngon nhất và muốn học cách pha ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Cà phê sữa đá cần cà phê Robusta hạt to, pha bằng phin nhôm. Cho 2 muỗng sữa đặc vào ly, đặt phin lên, cho cà phê vào, nén nhẹ, chế nước sôi 96 độ. Đợi nhỏ giọt 5-7 phút. Khuấy đều rồi đổ ra ly đá.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "You need coarse-ground Vietnamese Robusta coffee and a traditional aluminum phin filter. Put 2 tablespoons of condensed milk in your glass, place the phin on top, add the coffee, press it lightly with the insert, and pour 96°C hot water over it. Wait 5-7 minutes for it to drip through, stir well, then pour over a full glass of ice. The host says he can show you step by step tomorrow morning!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "Amazing, I am writing this down! Is the Robusta coffee available to buy?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách rất thích và đang ghi chép công thức, hỏi có bán cà phê Robusta không ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

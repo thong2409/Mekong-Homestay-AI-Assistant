@@ -1,0 +1,38 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Lưu ý: David và Emily vừa cưới, đi tuần trăng mật. Chuẩn bị bất ngờ nhỏ cho họ tối mai.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Hệ thống sẽ lưu ghi chú: \"David & Emily tuần trăng mật. Chuẩn bị bất ngờ tối mai.\" Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Xác nhận. Làm bữa tối đặc biệt với nến và hoa.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã lưu ghi chú. Gợi ý: bữa tối lãng mạn bên bờ sông với nến và hoa tươi — nhà hàng có gói đặc biệt cho tuần trăng mật.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

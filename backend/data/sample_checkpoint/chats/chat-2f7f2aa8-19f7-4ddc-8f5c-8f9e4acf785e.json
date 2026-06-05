@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Bữa trưa sẽ dọn lúc 11:30. Hôm nay có lẩu mắm, cá kho tộ và rau luộc.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Lunch will be served at 11:30 AM. Today we have lau mam (fermented fish hotpot), caramelized fish in clay pot, and boiled vegetables.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-guest",
+    "speaker": "guest",
+    "displayText": "Fermented fish hotpot? That sounds very... adventurous! Is it very strong tasting?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Lẩu Mắm (fermented fish hotpot) là món lẩu đặc trưng miền Tây, nấu từ mắm cá linh hoặc mắm cá sặc, ăn kèm với cá tươi, tôm, mực, rau đồng và bún. Vị đậm đà, thơm mùi mắm nhưng không quá nồng — rất ngon và đặc biệt.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-host",
+    "speaker": "host",
+    "displayText": "Lẩu mắm ăn với bún, rau, cá tươi. Vị đậm đà, không tanh đâu. Món này là đặc sản miền Tây đó!",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Lau Mam is the Mekong Delta signature hotpot — it is made with fermented fish paste as the broth base, then you cook fresh fish, shrimp, squid, and wild herbs in it at the table. The taste is rich and savory, not overwhelmingly strong. It is considered the soul of Mekong cuisine!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-6-guest",
+    "speaker": "guest",
+    "displayText": "Alright, I am excited to try it! I love experiencing local food culture.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:03:00.000Z"
+  },
+  {
+    "id": "chat-sample-7-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách rất hào hứng muốn thử lẩu mắm và thích trải nghiệm văn hóa ẩm thực địa phương ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:03:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

@@ -6,16 +6,22 @@ import { readJSON, writeJSON } from '../store/jsonStore.js';
 
 const router = Router();
 
-// GET /api/chats — list all chats (metadata only)
-router.get('/', (_req, res) => {
-  const chats = readJSON('chats/index.json');
+// GET /api/chats — list all chats (metadata only), optional ?type= filter
+router.get('/', (req, res) => {
+  let chats = readJSON('chats/index.json');
+
+  // Filter by type if query param provided; fallback 'translation' for legacy data
+  if (req.query.type) {
+    chats = chats.filter((c) => (c.type || 'translation') === req.query.type);
+  }
+
   // Sort by lastMessageAt descending (newest first)
   const sorted = [...chats].sort((a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime());
   res.json(sorted);
 });
 
-// POST /api/chats — create new empty chat
-router.post('/', (_req, res) => {
+// POST /api/chats — create new empty chat, optional type in body
+router.post('/', (req, res) => {
   const id = uuidv4();
   const now = new Date().toISOString();
 
@@ -24,6 +30,7 @@ router.post('/', (_req, res) => {
     name: 'New Chat',
     createdAt: now,
     lastMessageAt: now,
+    type: req.body?.type || 'translation',
   };
 
   // Add to index
@@ -83,6 +90,44 @@ router.delete('/:id', (req, res) => {
   writeJSON('chats/index.json', filtered);
 
   res.status(204).end();
+});
+
+// PUT /api/chats/:id — update chat metadata (name, guest)
+router.put('/:id', (req, res) => {
+  const { id } = req.params;
+  const chats = readJSON('chats/index.json');
+  const idx = chats.findIndex((c) => c.id === id);
+
+  if (idx === -1) {
+    return res.status(404).json({ error: 'Chat not found' });
+  }
+
+  const chat = chats[idx];
+  const { name, guest } = req.body || {};
+
+  // Merge only provided fields
+  if (name !== undefined) {
+    chat.name = name;
+  }
+  if (guest !== undefined) {
+    chat.guest = {
+      name: guest.name ?? chat.guest?.name ?? '',
+      from: guest.from ?? chat.guest?.from ?? '',
+      trait: guest.trait ?? chat.guest?.trait ?? '',
+    };
+    // Remove empty guest if all fields blank
+    if (!chat.guest.name && !chat.guest.from && !chat.guest.trait) {
+      delete chat.guest;
+    }
+  }
+
+  // Update lastModifiedAt (preserve lastMessageAt for message-only tracking)
+  chat.lastModifiedAt = new Date().toISOString();
+
+  chats[idx] = chat;
+  writeJSON('chats/index.json', chats);
+
+  res.json(chat);
 });
 
 export { router as chatsRouter };

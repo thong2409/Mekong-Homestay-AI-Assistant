@@ -1,0 +1,15 @@
+[
+  [
+    "host",
+    "Có ai đặt lẩu mắm tuần này không?",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Dạ tuần này có 1 đặt món lẩu mắm: nhóm Singapore 4 người, ngày 05/06. Ngoài ra còn có lẩu chay cho Emma ngày 05/06 nhưng đó là lẩu chay riêng ạ.",
+    "vi",
+    {
+      "speech": "query_result"
+    }
+  ]
+]

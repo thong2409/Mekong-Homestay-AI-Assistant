@@ -1,0 +1,1202 @@
+[
+  {
+    "id": "a92afca0-b6b2-42e1-b628-0525f8d9c0c4",
+    "name": "Chào hỏi & giới thiệu",
+    "createdAt": "2026-06-04T20:22:30.925Z",
+    "lastMessageAt": "2026-06-04T20:22:30.925Z",
+    "type": "translation",
+    "guest": {
+      "name": "John",
+      "from": "Mỹ",
+      "trait": "thích chụp ảnh, đi cùng vợ"
+    }
+  },
+  {
+    "id": "21a1fe8f-8742-4574-93ca-22d6dbb59019",
+    "name": "Khách hỏi về thời tiết",
+    "createdAt": "2026-06-04T20:22:30.926Z",
+    "lastMessageAt": "2026-06-04T20:22:30.926Z",
+    "type": "translation",
+    "guest": {
+      "name": "Emma",
+      "from": "Anh",
+      "trait": "ăn chay, đi 1 mình"
+    }
+  },
+  {
+    "id": "6ef4bf63-a372-4e82-ab5e-83dd231827f1",
+    "name": "Khách hỏi đồ ăn sáng",
+    "createdAt": "2026-06-04T20:22:30.926Z",
+    "lastMessageAt": "2026-06-04T20:22:30.926Z",
+    "type": "translation",
+    "guest": {
+      "name": "Emma",
+      "from": "Anh",
+      "trait": "ăn chay, đi 1 mình"
+    }
+  },
+  {
+    "id": "c25b48c3-d9d7-4556-a53c-274d88f197a4",
+    "name": "Khách hỏi về chợ nổi Cái Răng",
+    "createdAt": "2026-06-04T20:22:30.926Z",
+    "lastMessageAt": "2026-06-04T20:22:30.926Z",
+    "type": "translation",
+    "guest": {
+      "name": "John",
+      "from": "Mỹ",
+      "trait": "thích chụp ảnh, đi cùng vợ"
+    }
+  },
+  {
+    "id": "16ec0f88-2954-41a0-86ba-1e9b64d4dfa3",
+    "name": "Chủ nhà hỏi khách về giấc ngủ",
+    "createdAt": "2026-06-04T20:22:30.926Z",
+    "lastMessageAt": "2026-06-04T20:22:30.926Z",
+    "type": "translation",
+    "guest": {
+      "name": "David & Emily",
+      "from": "New Zealand",
+      "trait": "nghỉ tuần trăng mật"
+    }
+  },
+  {
+    "id": "87c4b0d0-984c-4c0b-9538-fe1d79d2b1a1",
+    "name": "Khách hỏi về bánh xèo",
+    "createdAt": "2026-06-04T20:22:30.927Z",
+    "lastMessageAt": "2026-06-04T20:22:30.927Z",
+    "type": "translation",
+    "guest": {
+      "name": "Chiara",
+      "from": "Ý",
+      "trait": "thích nấu ăn, muốn học nấu món Việt"
+    }
+  },
+  {
+    "id": "ce53e2a7-87b8-4eef-b6a3-7ea141781dee",
+    "name": "Khách hỏi về Cải Lương",
+    "createdAt": "2026-06-04T20:22:30.927Z",
+    "lastMessageAt": "2026-06-04T20:22:30.927Z",
+    "type": "translation",
+    "guest": {
+      "name": "Michael",
+      "from": "Canada",
+      "trait": "thích chèo kayak, đi cùng bạn gái Lisa"
+    }
+  },
+  {
+    "id": "3d12e6cc-e417-4bcc-b27e-54f02e0021d4",
+    "name": "Hỏi về đờn ca tài tử",
+    "createdAt": "2026-06-04T20:22:30.927Z",
+    "lastMessageAt": "2026-06-04T20:22:30.927Z",
+    "type": "translation",
+    "guest": {
+      "name": "Marco",
+      "from": "Brazil",
+      "trait": "thích nhạc sống, chơi guitar"
+    }
+  },
+  {
+    "id": "c0b2986d-fb28-4121-b816-49750974500a",
+    "name": "Khách hỏi về trái cây miền Tây",
+    "createdAt": "2026-06-04T20:22:30.928Z",
+    "lastMessageAt": "2026-06-04T20:22:30.928Z",
+    "type": "translation",
+    "guest": {
+      "name": "Sarah",
+      "from": "Úc",
+      "trait": "dị ứng hải sản, đi backpack 1 mình"
+    }
+  },
+  {
+    "id": "0664b4b9-c0ff-4ab3-b503-b17667a7dbf6",
+    "name": "Khách hỏi về cá tai tượng",
+    "createdAt": "2026-06-04T20:22:30.928Z",
+    "lastMessageAt": "2026-06-04T20:22:30.928Z",
+    "type": "translation",
+    "guest": {
+      "name": "Emma",
+      "from": "Anh",
+      "trait": "ăn chay, đi 1 mình"
+    }
+  },
+  {
+    "id": "ed11ea60-be91-40c5-ac32-3a9c29dfe913",
+    "name": "Khách hỏi wifi",
+    "createdAt": "2026-06-04T20:22:30.929Z",
+    "lastMessageAt": "2026-06-04T20:22:30.929Z",
+    "type": "translation",
+    "guest": {
+      "name": "Chen Wei",
+      "from": "Trung Quốc",
+      "trait": "doanh nhân, thích trà, cần yên tĩnh làm việc"
+    }
+  },
+  {
+    "id": "3170d1b9-29d5-40cb-bec3-7bd3c4656cf3",
+    "name": "Khách hỏi đường ra chợ gần nhất",
+    "createdAt": "2026-06-04T20:22:30.929Z",
+    "lastMessageAt": "2026-06-04T20:22:30.929Z",
+    "type": "translation",
+    "guest": {
+      "name": "Sarah",
+      "from": "Úc",
+      "trait": "dị ứng hải sản, đi backpack 1 mình"
+    }
+  },
+  {
+    "id": "0a05a85c-37eb-4e9b-afe8-946604c3d2d8",
+    "name": "Khách hỏi giờ tàu xe",
+    "createdAt": "2026-06-04T20:22:30.930Z",
+    "lastMessageAt": "2026-06-04T20:22:30.930Z",
+    "type": "translation",
+    "guest": {
+      "name": "David & Emily",
+      "from": "New Zealand",
+      "trait": "nghỉ tuần trăng mật"
+    }
+  },
+  {
+    "id": "1c62001e-bef2-4830-9686-b9a2d61a8221",
+    "name": "Khách hỏi về an toàn khu vực",
+    "createdAt": "2026-06-04T20:22:30.930Z",
+    "lastMessageAt": "2026-06-04T20:22:30.930Z",
+    "type": "translation",
+    "guest": {
+      "name": "Olivia",
+      "from": "Thụy Điển",
+      "trait": "sinh viên, gap year, thích gặp gỡ dân địa phương"
+    }
+  },
+  {
+    "id": "5162e413-5717-4ac8-aef5-c4387a55feec",
+    "name": "Khách muốn thuê xe đạp",
+    "createdAt": "2026-06-04T20:22:30.930Z",
+    "lastMessageAt": "2026-06-04T20:22:30.930Z",
+    "type": "translation",
+    "guest": {
+      "name": "Nhóm backpacker",
+      "from": "Đức",
+      "trait": "3 bạn trẻ: Lukas, Anna, Felix, tiết kiệm"
+    }
+  },
+  {
+    "id": "f009c912-4ede-4928-bd80-0d4222976d3f",
+    "name": "Chủ nhà giới thiệu dịch vụ",
+    "createdAt": "2026-06-04T20:22:30.931Z",
+    "lastMessageAt": "2026-06-04T20:22:30.931Z",
+    "type": "translation",
+    "guest": {
+      "name": "Chiara",
+      "from": "Ý",
+      "trait": "thích nấu ăn, muốn học nấu món Việt"
+    }
+  },
+  {
+    "id": "2f7f2aa8-19f7-4ddc-8f5c-8f9e4acf785e",
+    "name": "Chủ nhà thông báo giờ ăn",
+    "createdAt": "2026-06-04T20:22:30.931Z",
+    "lastMessageAt": "2026-06-04T20:22:30.931Z",
+    "type": "translation",
+    "guest": {
+      "name": "Nhóm food tour",
+      "from": "Singapore",
+      "trait": "4 người bạn, đến chỉ để ăn đồ miền Tây"
+    }
+  },
+  {
+    "id": "f1bb358f-9a79-4246-b47a-18a286eae292",
+    "name": "Khách khen phòng ốc",
+    "createdAt": "2026-06-04T20:22:30.931Z",
+    "lastMessageAt": "2026-06-04T20:22:30.931Z",
+    "type": "translation",
+    "guest": {
+      "name": "Gia đình Tanaka",
+      "from": "Nhật",
+      "trait": "2 người lớn + 1 trẻ em, thích sạch sẽ"
+    }
+  },
+  {
+    "id": "0d44298e-6cd5-43e5-8ee2-bb1c7add86ff",
+    "name": "Khách cần giặt ủi",
+    "createdAt": "2026-06-04T20:22:30.931Z",
+    "lastMessageAt": "2026-06-04T20:22:30.931Z",
+    "type": "translation",
+    "guest": {
+      "name": "Gia đình Ivanov",
+      "from": "Nga",
+      "trait": "2 con nhỏ, cần giường phụ cho trẻ em"
+    }
+  },
+  {
+    "id": "79639615-d3e7-42b7-97f2-96d0c18e5b99",
+    "name": "Khách cần bác sĩ",
+    "createdAt": "2026-06-04T20:22:30.932Z",
+    "lastMessageAt": "2026-06-04T20:22:30.932Z",
+    "type": "translation",
+    "guest": {
+      "name": "Gia đình Ivanov",
+      "from": "Nga",
+      "trait": "2 con nhỏ, cần giường phụ cho trẻ em"
+    }
+  },
+  {
+    "id": "0387cc6c-fde2-4067-ab77-53f088d88722",
+    "name": "Khách hỏi chụp ảnh",
+    "createdAt": "2026-06-04T20:22:30.932Z",
+    "lastMessageAt": "2026-06-04T20:22:30.932Z",
+    "type": "translation",
+    "guest": {
+      "name": "Lee Minho",
+      "from": "Hàn Quốc",
+      "trait": "travel blogger, quay video nhiều"
+    }
+  },
+  {
+    "id": "a4f2fd6d-a3aa-4099-9e6b-628c8deb09e4",
+    "name": "Khách hỏi về Tết miền Tây",
+    "createdAt": "2026-06-04T20:22:30.932Z",
+    "lastMessageAt": "2026-06-04T20:22:30.932Z",
+    "type": "translation",
+    "guest": {
+      "name": "Pierre & Sophie",
+      "from": "Pháp",
+      "trait": "kỷ niệm 10 năm cưới, sành ẩm thực"
+    }
+  },
+  {
+    "id": "4b786c0b-673f-4f8d-854a-288a70151e5e",
+    "name": "Chủ nhà mời khách uống trà",
+    "createdAt": "2026-06-04T20:22:30.933Z",
+    "lastMessageAt": "2026-06-04T20:22:30.933Z",
+    "type": "translation",
+    "guest": {
+      "name": "Chen Wei",
+      "from": "Trung Quốc",
+      "trait": "doanh nhân, thích trà, cần yên tĩnh làm việc"
+    }
+  },
+  {
+    "id": "8f131591-6ee1-41e5-9c27-9173d1afd796",
+    "name": "Khách muốn đổi phòng",
+    "createdAt": "2026-06-04T20:22:30.933Z",
+    "lastMessageAt": "2026-06-04T20:22:30.933Z",
+    "type": "translation",
+    "guest": {
+      "name": "Ông bà Smith",
+      "from": "Mỹ",
+      "trait": "lớn tuổi, cần phòng tầng trệt, thích yên tĩnh"
+    }
+  },
+  {
+    "id": "2ddf8fff-37d5-4916-9fe7-4accd5b2541a",
+    "name": "Khách hỏi về địa điểm tham quan",
+    "createdAt": "2026-06-04T20:22:30.933Z",
+    "lastMessageAt": "2026-06-04T20:22:30.933Z",
+    "type": "translation",
+    "guest": {
+      "name": "Gia đình Tanaka",
+      "from": "Nhật",
+      "trait": "2 người lớn + 1 trẻ em, thích sạch sẽ"
+    }
+  },
+  {
+    "id": "bdce9a54-3c53-4277-8d15-a8a8e7ccab61",
+    "name": "Khách hỏi về cá lóc nướng",
+    "createdAt": "2026-06-04T20:22:30.934Z",
+    "lastMessageAt": "2026-06-04T20:22:30.934Z",
+    "type": "translation",
+    "guest": {
+      "name": "Nhóm food tour",
+      "from": "Singapore",
+      "trait": "4 người bạn, đến chỉ để ăn đồ miền Tây"
+    }
+  },
+  {
+    "id": "00ae69b2-5b01-44b4-8f02-4f2144b34725",
+    "name": "Host nhắn khách qua assistant",
+    "createdAt": "2026-06-04T20:22:30.934Z",
+    "lastMessageAt": "2026-06-04T20:22:30.934Z",
+    "type": "translation",
+    "guest": {
+      "name": "Maria",
+      "from": "Tây Ban Nha",
+      "trait": "dị ứng gluten, thích yoga"
+    }
+  },
+  {
+    "id": "c277b0d4-e322-4522-8d35-8610d295183c",
+    "name": "Khách hỏi về đom đóm",
+    "createdAt": "2026-06-04T20:22:30.934Z",
+    "lastMessageAt": "2026-06-04T20:22:30.934Z",
+    "type": "translation",
+    "guest": {
+      "name": "David & Emily",
+      "from": "New Zealand",
+      "trait": "nghỉ tuần trăng mật"
+    }
+  },
+  {
+    "id": "d8af15e7-bed1-46de-adab-9784011ef92a",
+    "name": "Khách hỏi mua quà lưu niệm",
+    "createdAt": "2026-06-04T20:22:30.935Z",
+    "lastMessageAt": "2026-06-04T20:22:30.935Z",
+    "type": "translation",
+    "guest": {
+      "name": "Ông bà Smith",
+      "from": "Mỹ",
+      "trait": "lớn tuổi, cần phòng tầng trệt, thích yên tĩnh"
+    }
+  },
+  {
+    "id": "36861b5d-a2ef-45a6-9667-4744b674eccb",
+    "name": "Khách hỏi cách pha cà phê sữa đá",
+    "createdAt": "2026-06-04T20:22:30.935Z",
+    "lastMessageAt": "2026-06-04T20:22:30.935Z",
+    "type": "translation",
+    "guest": {
+      "name": "Nhóm backpacker",
+      "from": "Đức",
+      "trait": "3 bạn trẻ: Lukas, Anna, Felix, tiết kiệm"
+    }
+  },
+  {
+    "id": "69d7a489-bd19-4f7f-b2a3-32dd152a90e2",
+    "name": "Trò chuyện về cuộc sống miền Tây",
+    "createdAt": "2026-06-04T20:22:30.935Z",
+    "lastMessageAt": "2026-06-04T20:22:30.935Z",
+    "type": "translation",
+    "guest": {
+      "name": "Chiara",
+      "from": "Ý",
+      "trait": "thích nấu ăn, muốn học nấu món Việt"
+    }
+  },
+  {
+    "id": "78903697-16c7-43ef-8a32-51b1e82afafd",
+    "name": "Đặt tour thuyền Chợ nổi Cái Răng",
+    "createdAt": "2026-06-04T20:22:30.936Z",
+    "lastMessageAt": "2026-06-04T20:22:30.936Z",
+    "type": "assistant",
+    "guest": {
+      "name": "John",
+      "from": "Mỹ",
+      "trait": "thích chụp ảnh, đi cùng vợ"
+    }
+  },
+  {
+    "id": "b37b6a5b-5274-4459-8935-b2324ccabbfa",
+    "name": "Đặt tour thuyền Cồn Sơn",
+    "createdAt": "2026-06-04T20:22:30.936Z",
+    "lastMessageAt": "2026-06-04T20:22:30.936Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Gia đình Tanaka",
+      "from": "Nhật",
+      "trait": "2 người lớn + 1 trẻ em, thích sạch sẽ"
+    }
+  },
+  {
+    "id": "244eb43d-54bd-47a7-a254-97f52e77bbd5",
+    "name": "Đặt tour sông nước buổi chiều",
+    "createdAt": "2026-06-04T20:22:30.936Z",
+    "lastMessageAt": "2026-06-04T20:22:30.936Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Pierre & Sophie",
+      "from": "Pháp",
+      "trait": "kỷ niệm 10 năm cưới, sành ẩm thực"
+    }
+  },
+  {
+    "id": "36f7def9-fa90-4f9b-a0db-afc84b90c2da",
+    "name": "Đặt tour buổi sáng sớm có hướng dẫn ảnh",
+    "createdAt": "2026-06-04T20:22:30.936Z",
+    "lastMessageAt": "2026-06-04T20:22:30.936Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Lee Minho",
+      "from": "Hàn Quốc",
+      "trait": "travel blogger, quay video nhiều"
+    }
+  },
+  {
+    "id": "8c976d7f-c5dd-4a5c-bc2d-79c7de92391e",
+    "name": "Đặt tour thuyền cho nhóm đông",
+    "createdAt": "2026-06-04T20:22:30.937Z",
+    "lastMessageAt": "2026-06-04T20:22:30.937Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Nhóm trekking",
+      "from": "Na Uy",
+      "trait": "4 người: Ole, Ingrid, Magnus, Astrid"
+    }
+  },
+  {
+    "id": "4b97fbf8-ee72-47cd-b93c-98badacb19c1",
+    "name": "Đặt thêm tour thứ hai cho cùng khách",
+    "createdAt": "2026-06-04T20:22:30.937Z",
+    "lastMessageAt": "2026-06-04T20:22:30.937Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Sarah",
+      "from": "Úc",
+      "trait": "dị ứng hải sản, đi backpack 1 mình"
+    }
+  },
+  {
+    "id": "bff4ca6b-db1a-40ae-994a-3250e2d9f29d",
+    "name": "Đặt tour cuối tuần cho khách đi nhóm",
+    "createdAt": "2026-06-04T20:22:30.937Z",
+    "lastMessageAt": "2026-06-04T20:22:30.937Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Nhóm food tour",
+      "from": "Singapore",
+      "trait": "4 người bạn, đến chỉ để ăn đồ miền Tây"
+    }
+  },
+  {
+    "id": "ae3116bc-455f-4d59-b7b3-75d9f5894368",
+    "name": "Đặt phòng đôi cho khách John",
+    "createdAt": "2026-06-04T20:22:30.937Z",
+    "lastMessageAt": "2026-06-04T20:22:30.937Z",
+    "type": "assistant",
+    "guest": {
+      "name": "John",
+      "from": "Mỹ",
+      "trait": "thích chụp ảnh, đi cùng vợ"
+    }
+  },
+  {
+    "id": "b9f614b3-c14e-46de-80fe-4d0fe82356e7",
+    "name": "Đặt phòng gia đình",
+    "createdAt": "2026-06-04T20:22:30.938Z",
+    "lastMessageAt": "2026-06-04T20:22:30.938Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Ahmed",
+      "from": "UAE",
+      "trait": "gia đình 5 người, cần phòng rộng"
+    }
+  },
+  {
+    "id": "477ab192-f918-49c4-af50-5886d887a509",
+    "name": "Đặt phòng đơn cho khách đi 1 mình",
+    "createdAt": "2026-06-04T20:22:30.938Z",
+    "lastMessageAt": "2026-06-04T20:22:30.938Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Sarah",
+      "from": "Úc",
+      "trait": "dị ứng hải sản, đi backpack 1 mình"
+    }
+  },
+  {
+    "id": "f3bc4373-84fb-4f9c-a089-a323d70f3f05",
+    "name": "Đặt phòng tầng trệt cho khách lớn tuổi",
+    "createdAt": "2026-06-04T20:22:30.938Z",
+    "lastMessageAt": "2026-06-04T20:22:30.938Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Ông bà Smith",
+      "from": "Mỹ",
+      "trait": "lớn tuổi, cần phòng tầng trệt, thích yên tĩnh"
+    }
+  },
+  {
+    "id": "4b9ec200-3021-4ab0-a06c-6645d00ac2ef",
+    "name": "Đặt phòng cho tuần trăng mật",
+    "createdAt": "2026-06-04T20:22:30.938Z",
+    "lastMessageAt": "2026-06-04T20:22:30.938Z",
+    "type": "assistant",
+    "guest": {
+      "name": "David & Emily",
+      "from": "New Zealand",
+      "trait": "nghỉ tuần trăng mật"
+    }
+  },
+  {
+    "id": "ee8a9b89-7ba8-42be-b801-90e805dee461",
+    "name": "Đặt phòng cho khách doanh nhân",
+    "createdAt": "2026-06-04T20:22:30.939Z",
+    "lastMessageAt": "2026-06-04T20:22:30.939Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Chen Wei",
+      "from": "Trung Quốc",
+      "trait": "doanh nhân, thích trà, cần yên tĩnh làm việc"
+    }
+  },
+  {
+    "id": "98d5b299-26a8-4534-870d-5a1188cd60f2",
+    "name": "Đặt tour chợ nổi Cái Răng",
+    "createdAt": "2026-06-04T20:22:30.939Z",
+    "lastMessageAt": "2026-06-04T20:22:30.939Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Maria",
+      "from": "Tây Ban Nha",
+      "trait": "dị ứng gluten, thích yoga"
+    }
+  },
+  {
+    "id": "c62638be-572d-4828-ba9c-a9aa51cd587d",
+    "name": "Đặt tour Chợ nổi Phong Điền",
+    "createdAt": "2026-06-04T20:22:30.939Z",
+    "lastMessageAt": "2026-06-04T20:22:30.939Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Emma",
+      "from": "Anh",
+      "trait": "ăn chay, đi 1 mình"
+    }
+  },
+  {
+    "id": "2d249541-ac99-4bf6-9ac2-f99a2352c705",
+    "name": "Đặt tour chợ nổi cho cả gia đình",
+    "createdAt": "2026-06-04T20:22:30.940Z",
+    "lastMessageAt": "2026-06-04T20:22:30.940Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Gia đình Ivanov",
+      "from": "Nga",
+      "trait": "2 con nhỏ, cần giường phụ cho trẻ em"
+    }
+  },
+  {
+    "id": "46161cea-d2a6-42e0-a8fb-9222d0da0c7b",
+    "name": "Đặt bữa trưa bánh xèo cho khách",
+    "createdAt": "2026-06-04T20:22:30.940Z",
+    "lastMessageAt": "2026-06-04T20:22:30.940Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Chiara",
+      "from": "Ý",
+      "trait": "thích nấu ăn, muốn học nấu món Việt"
+    }
+  },
+  {
+    "id": "d0e9b689-389f-4d33-a258-cfddb2415861",
+    "name": "Đặt cá kho tộ cho khách sành ăn",
+    "createdAt": "2026-06-04T20:22:30.940Z",
+    "lastMessageAt": "2026-06-04T20:22:30.940Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Pierre & Sophie",
+      "from": "Pháp",
+      "trait": "kỷ niệm 10 năm cưới, sành ẩm thực"
+    }
+  },
+  {
+    "id": "eb4d0159-6114-4c19-a95e-d2094b20d06a",
+    "name": "Đặt bữa trưa cho nhóm đông",
+    "createdAt": "2026-06-04T20:22:30.940Z",
+    "lastMessageAt": "2026-06-04T20:22:30.940Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Nhóm backpacker",
+      "from": "Đức",
+      "trait": "3 bạn trẻ: Lukas, Anna, Felix, tiết kiệm"
+    }
+  },
+  {
+    "id": "29e90959-0a5a-46c2-8f73-4367cc4755ba",
+    "name": "Đặt đồ chay cho khách",
+    "createdAt": "2026-06-04T20:22:30.941Z",
+    "lastMessageAt": "2026-06-04T20:22:30.941Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Emma",
+      "from": "Anh",
+      "trait": "ăn chay, đi 1 mình"
+    }
+  },
+  {
+    "id": "5e1b7365-de50-47b7-9212-e4576698e1f6",
+    "name": "Ghi chú dị ứng hải sản",
+    "createdAt": "2026-06-04T20:22:30.941Z",
+    "lastMessageAt": "2026-06-04T20:22:30.941Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Sarah",
+      "from": "Úc",
+      "trait": "dị ứng hải sản, đi backpack 1 mình"
+    }
+  },
+  {
+    "id": "d212f706-fef1-4096-9fc8-040d70c9f4dd",
+    "name": "Ghi chú sở thích ăn chay",
+    "createdAt": "2026-06-04T20:22:30.941Z",
+    "lastMessageAt": "2026-06-04T20:22:30.941Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Emma",
+      "from": "Anh",
+      "trait": "ăn chay, đi 1 mình"
+    }
+  },
+  {
+    "id": "ac973c5b-8253-4d82-b271-1d494a5805e8",
+    "name": "Ghi chú kỷ niệm cưới",
+    "createdAt": "2026-06-04T20:22:30.941Z",
+    "lastMessageAt": "2026-06-04T20:22:30.941Z",
+    "type": "assistant",
+    "guest": {
+      "name": "David & Emily",
+      "from": "New Zealand",
+      "trait": "nghỉ tuần trăng mật"
+    }
+  },
+  {
+    "id": "aa7b08c7-fa7b-4df0-a517-d0016b4f0534",
+    "name": "Ghi chú khách thích yên tĩnh",
+    "createdAt": "2026-06-04T20:22:30.942Z",
+    "lastMessageAt": "2026-06-04T20:22:30.942Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Ông bà Smith",
+      "from": "Mỹ",
+      "trait": "lớn tuổi, cần phòng tầng trệt, thích yên tĩnh"
+    }
+  },
+  {
+    "id": "f2eebd9a-0d15-4651-b916-23efbd214b3f",
+    "name": "Nhắc đón khách sân bay",
+    "createdAt": "2026-06-04T20:22:30.942Z",
+    "lastMessageAt": "2026-06-04T20:22:30.942Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Lee Minho",
+      "from": "Hàn Quốc",
+      "trait": "travel blogger, quay video nhiều"
+    }
+  },
+  {
+    "id": "ee3c1914-aa2b-4627-9125-cf7072c0eead",
+    "name": "Nhắc chuẩn bị bữa sáng cho khách",
+    "createdAt": "2026-06-04T20:22:30.942Z",
+    "lastMessageAt": "2026-06-04T20:22:30.942Z",
+    "type": "assistant",
+    "guest": {
+      "name": "John",
+      "from": "Mỹ",
+      "trait": "thích chụp ảnh, đi cùng vợ"
+    }
+  },
+  {
+    "id": "2dcd9e3c-2725-425e-9f27-bba8d9c13618",
+    "name": "Nhắc gọi xe cho khách",
+    "createdAt": "2026-06-04T20:22:30.943Z",
+    "lastMessageAt": "2026-06-04T20:22:30.943Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Gia đình Ivanov",
+      "from": "Nga",
+      "trait": "2 con nhỏ, cần giường phụ cho trẻ em"
+    }
+  },
+  {
+    "id": "732ffee3-7942-4f29-8c1c-7b909255ca66",
+    "name": "Nhắc dọn phòng mới",
+    "createdAt": "2026-06-04T20:22:30.943Z",
+    "lastMessageAt": "2026-06-04T20:22:30.943Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Ahmed",
+      "from": "UAE",
+      "trait": "gia đình 5 người, cần phòng rộng"
+    }
+  },
+  {
+    "id": "e4c3445e-664a-423f-879b-a6ea155012d3",
+    "name": "Tra cứu đặt phòng hôm nay",
+    "createdAt": "2026-06-04T20:22:30.943Z",
+    "lastMessageAt": "2026-06-04T20:22:30.943Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Pierre & Sophie",
+      "from": "Pháp",
+      "trait": "kỷ niệm 10 năm cưới, sành ẩm thực"
+    }
+  },
+  {
+    "id": "f49830d2-e392-43e4-b8ec-7b96c1606694",
+    "name": "Tra cứu phòng theo tên khách",
+    "createdAt": "2026-06-04T20:22:30.943Z",
+    "lastMessageAt": "2026-06-04T20:22:30.943Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Ahmed",
+      "from": "UAE",
+      "trait": "gia đình 5 người, cần phòng rộng"
+    }
+  },
+  {
+    "id": "ba02c11b-d9c5-44d6-874a-f7cd55b78383",
+    "name": "Tra cứu phòng trống",
+    "createdAt": "2026-06-04T20:22:30.944Z",
+    "lastMessageAt": "2026-06-04T20:22:30.944Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Maria",
+      "from": "Tây Ban Nha",
+      "trait": "dị ứng gluten, thích yoga"
+    }
+  },
+  {
+    "id": "bb1affa4-8a91-476a-bf32-70048c95e00e",
+    "name": "Tra cứu đặt phòng đã hủy",
+    "createdAt": "2026-06-04T20:22:30.944Z",
+    "lastMessageAt": "2026-06-04T20:22:30.944Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Lee Minho",
+      "from": "Hàn Quốc",
+      "trait": "travel blogger, quay video nhiều"
+    }
+  },
+  {
+    "id": "c8267bbe-9557-494c-b904-bbdba8d0c6ee",
+    "name": "Tra cứu khách sắp trả phòng",
+    "createdAt": "2026-06-04T20:22:30.944Z",
+    "lastMessageAt": "2026-06-04T20:22:30.944Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Gia đình Tanaka",
+      "from": "Nhật",
+      "trait": "2 người lớn + 1 trẻ em, thích sạch sẽ"
+    }
+  },
+  {
+    "id": "f4d371c2-8829-4317-9e45-217ed080b1b3",
+    "name": "Tra cứu tour đã đặt hôm nay",
+    "createdAt": "2026-06-04T20:22:30.945Z",
+    "lastMessageAt": "2026-06-04T20:22:30.945Z",
+    "type": "assistant",
+    "guest": {
+      "name": "John",
+      "from": "Mỹ",
+      "trait": "thích chụp ảnh, đi cùng vợ"
+    }
+  },
+  {
+    "id": "b2316749-488b-4272-8f95-0d2ef9b11df0",
+    "name": "Tra cứu tour theo chợ nổi",
+    "createdAt": "2026-06-04T20:22:30.945Z",
+    "lastMessageAt": "2026-06-04T20:22:30.945Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Michael",
+      "from": "Canada",
+      "trait": "thích chèo kayak, đi cùng bạn gái Lisa"
+    }
+  },
+  {
+    "id": "ea193f12-e7cf-49d1-8465-de1e92ca5304",
+    "name": "Tra cứu tour ngày mai",
+    "createdAt": "2026-06-04T20:22:30.945Z",
+    "lastMessageAt": "2026-06-04T20:22:30.945Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Ông bà Smith",
+      "from": "Mỹ",
+      "trait": "lớn tuổi, cần phòng tầng trệt, thích yên tĩnh"
+    }
+  },
+  {
+    "id": "51bc103c-b362-4622-b577-d0024081e75b",
+    "name": "Tra cứu tour Chợ nổi Phong Điền",
+    "createdAt": "2026-06-04T20:22:30.945Z",
+    "lastMessageAt": "2026-06-04T20:22:30.945Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Emma",
+      "from": "Anh",
+      "trait": "ăn chay, đi 1 mình"
+    }
+  },
+  {
+    "id": "0d242e60-809c-482c-8796-2752fc26042f",
+    "name": "Tra cứu đặt món hôm nay",
+    "createdAt": "2026-06-04T20:22:30.946Z",
+    "lastMessageAt": "2026-06-04T20:22:30.946Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Sarah",
+      "from": "Úc",
+      "trait": "dị ứng hải sản, đi backpack 1 mình"
+    }
+  },
+  {
+    "id": "ba5fe7d9-580e-4de3-9f5d-c42d0f2f4634",
+    "name": "Tra cứu món theo tên khách",
+    "createdAt": "2026-06-04T20:22:30.946Z",
+    "lastMessageAt": "2026-06-04T20:22:30.946Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Chiara",
+      "from": "Ý",
+      "trait": "thích nấu ăn, muốn học nấu món Việt"
+    }
+  },
+  {
+    "id": "35713890-2f88-4906-9043-0bf6927fd0a2",
+    "name": "Tra cứu đặt món ngày mai",
+    "createdAt": "2026-06-04T20:22:30.947Z",
+    "lastMessageAt": "2026-06-04T20:22:30.947Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Nhóm backpacker",
+      "from": "Đức",
+      "trait": "3 bạn trẻ: Lukas, Anna, Felix, tiết kiệm"
+    }
+  },
+  {
+    "id": "13e7dc1f-db9b-4ed0-b0af-04ea154633b9",
+    "name": "Tra cứu tất cả đặt món",
+    "createdAt": "2026-06-04T20:22:30.947Z",
+    "lastMessageAt": "2026-06-04T20:22:30.947Z",
+    "type": "assistant",
+    "guest": {
+      "name": "David & Emily",
+      "from": "New Zealand",
+      "trait": "nghỉ tuần trăng mật"
+    }
+  },
+  {
+    "id": "346fff69-b611-4f94-b6c9-aadba9aa3c85",
+    "name": "Thiếu ngày đặt tour",
+    "createdAt": "2026-06-04T20:22:30.948Z",
+    "lastMessageAt": "2026-06-04T20:22:30.948Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Michael",
+      "from": "Canada",
+      "trait": "thích chèo kayak, đi cùng bạn gái Lisa"
+    }
+  },
+  {
+    "id": "3bd0f41c-7a0b-47cc-906f-5835bcfe374d",
+    "name": "Thiếu loại phòng",
+    "createdAt": "2026-06-04T20:22:30.948Z",
+    "lastMessageAt": "2026-06-04T20:22:30.948Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Nhóm trekking",
+      "from": "Na Uy",
+      "trait": "4 người: Ole, Ingrid, Magnus, Astrid"
+    }
+  },
+  {
+    "id": "6cabf008-c627-4aa5-a0ef-34b9f04200c3",
+    "name": "Thiếu tên món ăn",
+    "createdAt": "2026-06-04T20:22:30.948Z",
+    "lastMessageAt": "2026-06-04T20:22:30.948Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Nhóm food tour",
+      "from": "Singapore",
+      "trait": "4 người bạn, đến chỉ để ăn đồ miền Tây"
+    }
+  },
+  {
+    "id": "fc1ba5d5-810c-433d-91e5-faca13af72e0",
+    "name": "Thiếu thời gian nhắc nhở",
+    "createdAt": "2026-06-04T20:22:30.949Z",
+    "lastMessageAt": "2026-06-04T20:22:30.949Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Pierre & Sophie",
+      "from": "Pháp",
+      "trait": "kỷ niệm 10 năm cưới, sành ẩm thực"
+    }
+  },
+  {
+    "id": "0ce07a2b-102a-49a2-8e92-ec597c8a81cc",
+    "name": "Thiếu tên khách cho ghi chú",
+    "createdAt": "2026-06-04T20:22:30.949Z",
+    "lastMessageAt": "2026-06-04T20:22:30.949Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Olivia",
+      "from": "Thụy Điển",
+      "trait": "sinh viên, gap year, thích gặp gỡ dân địa phương"
+    }
+  },
+  {
+    "id": "a1ce2afa-2460-4a56-9581-93a08cbb8da2",
+    "name": "Thiếu số lượng khách",
+    "createdAt": "2026-06-04T20:22:30.949Z",
+    "lastMessageAt": "2026-06-04T20:22:30.949Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Marco",
+      "from": "Brazil",
+      "trait": "thích nhạc sống, chơi guitar"
+    }
+  },
+  {
+    "id": "86cbb24f-3534-4308-9a87-c3c108a59911",
+    "name": "STT sai: \"đặt ghe\" thành \"đặt nghe\"",
+    "createdAt": "2026-06-04T20:22:30.949Z",
+    "lastMessageAt": "2026-06-04T20:22:30.949Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Hannah",
+      "from": "Ireland",
+      "trait": "viết sách du lịch, ở dài ngày"
+    }
+  },
+  {
+    "id": "e27ec25b-992e-4766-b94e-0c7cb5c82a66",
+    "name": "STT sai: \"phòng đơn\" thành \"phòng đơm\"",
+    "createdAt": "2026-06-04T20:22:30.950Z",
+    "lastMessageAt": "2026-06-04T20:22:30.950Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Hannah",
+      "from": "Ireland",
+      "trait": "viết sách du lịch, ở dài ngày"
+    }
+  },
+  {
+    "id": "fb8192b9-f3da-46af-9711-5e13ce08f2c5",
+    "name": "STT sai: \"bánh xèo\" thành \"bánh kèo\"",
+    "createdAt": "2026-06-04T20:22:30.950Z",
+    "lastMessageAt": "2026-06-04T20:22:30.950Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Chiara",
+      "from": "Ý",
+      "trait": "thích nấu ăn, muốn học nấu món Việt"
+    }
+  },
+  {
+    "id": "048f91c0-5885-4d92-98b5-3cab2b2a7845",
+    "name": "STT sai: \"Cái Răng\" thành \"Cái Rang\"",
+    "createdAt": "2026-06-04T20:22:30.950Z",
+    "lastMessageAt": "2026-06-04T20:22:30.950Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Pierre & Sophie",
+      "from": "Pháp",
+      "trait": "kỷ niệm 10 năm cưới, sành ẩm thực"
+    }
+  },
+  {
+    "id": "222c43fe-9882-4492-92ed-90ec427d1814",
+    "name": "Hủy đặt phòng",
+    "createdAt": "2026-06-04T20:22:30.950Z",
+    "lastMessageAt": "2026-06-04T20:22:30.950Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Maria",
+      "from": "Tây Ban Nha",
+      "trait": "dị ứng gluten, thích yoga"
+    }
+  },
+  {
+    "id": "f702f3ea-761e-4b07-b5c5-29f8b6d6ba93",
+    "name": "Hủy tour chợ nổi",
+    "createdAt": "2026-06-04T20:22:30.951Z",
+    "lastMessageAt": "2026-06-04T20:22:30.951Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Michael",
+      "from": "Canada",
+      "trait": "thích chèo kayak, đi cùng bạn gái Lisa"
+    }
+  },
+  {
+    "id": "5df1e9db-585b-41cc-bbbf-a5a6bb232e62",
+    "name": "Hủy đặt món trưa",
+    "createdAt": "2026-06-04T20:22:30.951Z",
+    "lastMessageAt": "2026-06-04T20:22:30.951Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Nhóm backpacker",
+      "from": "Đức",
+      "trait": "3 bạn trẻ: Lukas, Anna, Felix, tiết kiệm"
+    }
+  },
+  {
+    "id": "eadb755e-6e9e-4e5d-9efc-20a805a81cb4",
+    "name": "Ghi chú dị ứng gluten",
+    "createdAt": "2026-06-04T20:22:30.951Z",
+    "lastMessageAt": "2026-06-04T20:22:30.951Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Maria",
+      "from": "Tây Ban Nha",
+      "trait": "dị ứng gluten, thích yoga"
+    }
+  },
+  {
+    "id": "69e8a28e-8914-4d2a-a4f8-562b2e13a881",
+    "name": "Đặt tour Cồn Sơn cuối tuần",
+    "createdAt": "2026-06-04T20:22:30.951Z",
+    "lastMessageAt": "2026-06-04T20:22:30.951Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Olivia",
+      "from": "Thụy Điển",
+      "trait": "sinh viên, gap year, thích gặp gỡ dân địa phương"
+    }
+  },
+  {
+    "id": "9682b321-80e8-4288-8de3-76eebd32ab37",
+    "name": "Đặt phòng cho khách Hàn Quốc",
+    "createdAt": "2026-06-04T20:22:30.952Z",
+    "lastMessageAt": "2026-06-04T20:22:30.952Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Lee Minho",
+      "from": "Hàn Quốc",
+      "trait": "travel blogger, quay video nhiều"
+    }
+  },
+  {
+    "id": "b02d6f01-434b-45fe-bc45-f31571b23f34",
+    "name": "Đặt gỏi cuốn cho khách ăn chay",
+    "createdAt": "2026-06-04T20:22:30.952Z",
+    "lastMessageAt": "2026-06-04T20:22:30.952Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Emma",
+      "from": "Anh",
+      "trait": "ăn chay, đi 1 mình"
+    }
+  },
+  {
+    "id": "06abc097-263c-4100-97ce-daffd34e02d6",
+    "name": "Đặt nhắc tưới cây",
+    "createdAt": "2026-06-04T20:22:30.953Z",
+    "lastMessageAt": "2026-06-04T20:22:30.953Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Chen Wei",
+      "from": "Trung Quốc",
+      "trait": "doanh nhân, thích trà, cần yên tĩnh làm việc"
+    }
+  },
+  {
+    "id": "48635ddb-ed75-4f94-828b-cb8c157a376f",
+    "name": "Host kể chuyện văn hóa địa phương",
+    "createdAt": "2026-06-04T20:22:30.953Z",
+    "lastMessageAt": "2026-06-04T20:22:30.953Z",
+    "type": "translation",
+    "guest": {
+      "name": "Hannah",
+      "from": "Ireland",
+      "trait": "viết sách du lịch, ở dài ngày"
+    }
+  },
+  {
+    "id": "55cc75ac-a1b9-4ed1-84a7-8c897787e1a5",
+    "name": "Khách muốn câu cá trên sông",
+    "createdAt": "2026-06-04T20:22:30.953Z",
+    "lastMessageAt": "2026-06-04T20:22:30.953Z",
+    "type": "translation",
+    "guest": {
+      "name": "Michael",
+      "from": "Canada",
+      "trait": "thích chèo kayak, đi cùng bạn gái Lisa"
+    }
+  },
+  {
+    "id": "503d34eb-295c-4be5-b171-dbc0789d9b45",
+    "name": "Đặt lẩu mắm cho nhóm khách",
+    "createdAt": "2026-06-04T20:22:30.953Z",
+    "lastMessageAt": "2026-06-04T20:22:30.953Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Nhóm food tour",
+      "from": "Singapore",
+      "trait": "4 người bạn, đến chỉ để ăn đồ miền Tây"
+    }
+  },
+  {
+    "id": "2744c32d-bcd4-4d07-9099-7de25d03c9cf",
+    "name": "Đặt nhắc thanh toán tiền điện",
+    "createdAt": "2026-06-04T20:22:30.954Z",
+    "lastMessageAt": "2026-06-04T20:22:30.954Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Marco",
+      "from": "Brazil",
+      "trait": "thích nhạc sống, chơi guitar"
+    }
+  },
+  {
+    "id": "bc7cddf8-6da1-4d40-a985-3cccbd68d1f0",
+    "name": "Khách hỏi về mùa nước nổi",
+    "createdAt": "2026-06-04T20:22:30.954Z",
+    "lastMessageAt": "2026-06-04T20:22:30.954Z",
+    "type": "translation",
+    "guest": {
+      "name": "Olivia",
+      "from": "Thụy Điển",
+      "trait": "sinh viên, gap year, thích gặp gỡ dân địa phương"
+    }
+  },
+  {
+    "id": "5f7c1e05-3965-4ed1-bba8-9cde689859e4",
+    "name": "Đặt phòng đôi cho khách Ý",
+    "createdAt": "2026-06-04T20:22:30.954Z",
+    "lastMessageAt": "2026-06-04T20:22:30.954Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Chiara",
+      "from": "Ý",
+      "trait": "thích nấu ăn, muốn học nấu món Việt"
+    }
+  },
+  {
+    "id": "308c8c26-b142-4585-99ed-d168ade4057e",
+    "name": "Query tours khách Pháp",
+    "createdAt": "2026-06-04T20:22:30.954Z",
+    "lastMessageAt": "2026-06-04T20:22:30.954Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Pierre & Sophie",
+      "from": "Pháp",
+      "trait": "kỷ niệm 10 năm cưới, sành ẩm thực"
+    }
+  },
+  {
+    "id": "817d731e-d7a1-4346-a4b9-0a33573ac3cc",
+    "name": "Khách hỏi cách làm bánh tét",
+    "createdAt": "2026-06-04T20:22:30.955Z",
+    "lastMessageAt": "2026-06-04T20:22:30.955Z",
+    "type": "translation",
+    "guest": {
+      "name": "Chiara",
+      "from": "Ý",
+      "trait": "thích nấu ăn, muốn học nấu món Việt"
+    }
+  },
+  {
+    "id": "ecd05d18-5ed9-46b0-b98a-486c6cb61f38",
+    "name": "Đặt combo tour cho khách Brazil",
+    "createdAt": "2026-06-04T20:22:30.955Z",
+    "lastMessageAt": "2026-06-04T20:22:30.955Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Marco",
+      "from": "Brazil",
+      "trait": "thích nhạc sống, chơi guitar"
+    }
+  },
+  {
+    "id": "fc0d5058-a701-4027-8996-b10fc5f42828",
+    "name": "Query đặt món theo tên món",
+    "createdAt": "2026-06-04T20:22:30.955Z",
+    "lastMessageAt": "2026-06-04T20:22:30.955Z",
+    "type": "assistant",
+    "guest": {
+      "name": "Nhóm food tour",
+      "from": "Singapore",
+      "trait": "4 người bạn, đến chỉ để ăn đồ miền Tây"
+    }
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Đặt phòng đơm cho Hannah, nhận hôm nay trả ngày 10.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Tôi hiểu là bạn muốn đặt PHÒNG ĐƠN cho Hannah. Hệ thống sẽ tự động sửa \"đơm\" → \"đơn\". Hệ thống sẽ đặt phòng đơn cho Hannah nhận 04/06/2026 trả 10/06/2026. Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Ừ phòng đơn, đúng rồi. Xác nhận đi.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã đặt phòng đơn cho Hannah. Nhận phòng hôm nay, trả phòng 10/06/2026. Phòng số 3, view sông, có bàn viết — rất phù hợp cho khách ở dài ngày.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

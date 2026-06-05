@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "Last night I saw people grilling fish wrapped in straw by the river. What dish is that?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Đó là món Cá Lóc Nướng Trui — cá lóc (snakehead fish) được nướng nguyên con trong rơm, không đánh vảy, để da cháy xém còn thịt bên trong vẫn ngọt mềm. Đây là món ăn dân dã đặc trưng của miền Tây.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Cá lóc nướng trui là món ruột của dân miền Tây. Nướng rơm cho thơm, chấm mắm me hoặc muối ớt chanh.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "That is Ca Loc Nuong Trui — whole snakehead fish grilled inside burning straw without scaling. The skin chars and smokes while the meat stays juicy and sweet. You peel off the charred skin, then dip the white meat in tamarind sauce or chili-lime salt. It is the quintessential Mekong Delta rustic dish!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "Grilled in straw?! We absolutely have to try that tonight!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách rất bất ngờ với cách nướng cá trong rơm và nhất định muốn ăn tối nay ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

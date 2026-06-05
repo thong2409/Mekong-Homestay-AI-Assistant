@@ -1,0 +1,41 @@
+[
+  [
+    "host",
+    "Marco muốn đi tour 2 ngày: sáng mai chợ nổi Cái Răng, chiều mai Cồn Sơn. Đặt 2 tour cho ảnh.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hệ thống sẽ đặt tour Chợ nổi Cái Răng lúc 05:00 ngày 05/06/2026 cho 1 khách. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Ok.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã đặt tour Chợ nổi Cái Răng. Hệ thống sẽ đặt tiếp tour Cồn Sơn lúc 14:00 ngày 05/06/2026 cho 1 khách. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Xác nhận luôn.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã đặt cả 2 tour cho Marco: sáng Chợ nổi Cái Răng 5:00, chiều Cồn Sơn 14:00, ngày 05/06/2026.",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

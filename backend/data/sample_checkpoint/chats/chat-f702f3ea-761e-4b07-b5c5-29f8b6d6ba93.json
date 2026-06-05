@@ -1,0 +1,28 @@
+[
+  [
+    "host",
+    "Hủy tour Chợ nổi Cái Răng của Michael, mã MT-003. Khách bị say nắng.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hủy tour #MT-003. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Ok hủy đi.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã hủy tour Chợ nổi Cái Răng của Michael. Hy vọng khách mau khỏe! Có cần tôi gợi ý hoạt động trong nhà cho khách không ạ?",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

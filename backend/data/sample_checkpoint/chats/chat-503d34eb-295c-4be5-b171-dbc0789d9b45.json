@@ -1,0 +1,28 @@
+[
+  [
+    "host",
+    "Đặt lẩu mắm cho nhóm Singapore 4 người, trưa mai.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hệ thống sẽ đặt lẩu mắm ngày 05/06/2026 cho 4 người. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Xác nhận.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã đặt lẩu mắm cho nhóm Singapore ngày mai. Bếp sẽ chuẩn bị mắm cá linh nguyên chất và hải sản tươi từ chợ sáng.",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

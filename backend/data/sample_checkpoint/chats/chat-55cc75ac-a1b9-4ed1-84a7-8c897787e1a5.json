@@ -1,0 +1,54 @@
+[
+  [
+    "guest",
+    "I noticed people fishing along the river. Is it possible for guests to try fishing?",
+    "en"
+  ],
+  [
+    "assistant",
+    "Khách thấy người ta câu cá bên sông và hỏi có được thử câu cá không ạ.",
+    "vi",
+    {
+      "speech": "message"
+    }
+  ],
+  [
+    "host",
+    "Được chứ. Tôi có cần câu, mồi câu sẵn. Chỗ cầu tàu sau nhà câu được cá rô, cá lóc. Chiều mát là cá lên nhiều nhất.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Absolutely! The host has fishing rods and bait ready. You can catch snakehead fish and climbing perch right from the dock behind the house. Late afternoon is the best time when the fish are most active.",
+    "en",
+    {
+      "speech": "message"
+    }
+  ],
+  [
+    "guest",
+    "That sounds perfect for this afternoon! Do we need a license or anything?",
+    "en"
+  ],
+  [
+    "assistant",
+    "Dạ khách rất thích và định đi câu chiều nay, hỏi có cần giấy phép không ạ.",
+    "vi",
+    {
+      "speech": "message"
+    }
+  ],
+  [
+    "host",
+    "Không cần giấy phép gì đâu. Câu được cá thì đem lên tôi nướng cho ăn liền.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "No license needed! And if you catch any fish, the host will grill them for you right away — talk about fresh!",
+    "en",
+    {
+      "speech": "message"
+    }
+  ]
+]

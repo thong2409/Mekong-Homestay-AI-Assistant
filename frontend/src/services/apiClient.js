@@ -43,6 +43,31 @@ export function sendChatMessageWithSkipCorrection(speaker, text, conversationCon
   });
 }
 
+export function sendAssistantMessage(speaker, text, conversationContext = [], chatId = null) {
+  return request('/assistant', {
+    method: 'POST',
+    body: JSON.stringify({
+      speaker,
+      text,
+      conversationContext,
+      ...(chatId ? { chatId } : {}),
+    }),
+  });
+}
+
+export function sendAssistantMessageWithSkipCorrection(speaker, text, conversationContext = [], chatId = null) {
+  return request('/assistant', {
+    method: 'POST',
+    body: JSON.stringify({
+      speaker,
+      text,
+      conversationContext,
+      skip_correction: true,
+      ...(chatId ? { chatId } : {}),
+    }),
+  });
+}
+
 export function confirmAction(toolName, args, chatId) {
   return request('/actions/confirm', {
     method: 'POST',
@@ -73,12 +98,16 @@ export function fetchLunchOrders() {
   return request('/lunch_orders');
 }
 
-export function fetchChats() {
-  return request('/chats');
+export function fetchChats(type) {
+  const query = type ? `?type=${encodeURIComponent(type)}` : '';
+  return request(`/chats${query}`);
 }
 
-export function createChat() {
-  return request('/chats', { method: 'POST' });
+export function createChat(type) {
+  return request('/chats', {
+    method: 'POST',
+    body: JSON.stringify(type ? { type } : {}),
+  });
 }
 
 export function fetchChatMessages(chatId) {
@@ -93,6 +122,13 @@ export function deleteChat(chatId) {
       throw new Error(`Delete failed with status ${res.status}`);
     }
     // 204 No Content — return nothing
+  });
+}
+
+export function updateChat(chatId, data) {
+  return request(`/chats/${encodeURIComponent(chatId)}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
   });
 }
 
@@ -237,5 +273,12 @@ export function endTourSession(sessionId, tourName) {
   return request('/tour/end', {
     method: 'POST',
     body: JSON.stringify({ sessionId, tourName }),
+  });
+}
+
+// Admin
+export function resetSampleData() {
+  return request('/admin/reset-sample-data', {
+    method: 'POST',
   });
 }

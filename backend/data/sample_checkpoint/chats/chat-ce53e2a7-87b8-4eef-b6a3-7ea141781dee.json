@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "Someone mentioned \"Cai Luong\" at dinner. What kind of music is that?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Cải Lương (Vietnamese reformed theater) là loại hình nghệ thuật sân khấu truyền thống Nam Bộ, kết hợp giữa ca hát, diễn xuất và nhạc cụ dân tộc. Ra đời đầu thế kỷ 20, Cải Lương thường kể các câu chuyện lịch sử, tình yêu và gia đình bằng tiếng Việt.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Cải Lương là nhạc kịch miền Nam, như opera vậy. Tối nay có suất diễn ở làng bên.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Cai Luong is Southern Vietnamese reformed theater — think of it like a folk opera. It blends singing, acting, and traditional instruments to tell stories about history, love, and family. There is actually a performance tonight in the next village!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "I would love to see that tonight! How do I get there?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách rất thích và muốn đi xem Cải Lương tối nay, hỏi đường đi ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

@@ -1,0 +1,41 @@
+[
+  [
+    "host",
+    "Nhắc tôi sáng ngày 10 đi đóng tiền điện.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Dạ anh/chị muốn đặt lời nhắc lúc mấy giờ sáng ngày 10 ạ?",
+    "vi",
+    {
+      "speech": "message"
+    }
+  ],
+  [
+    "host",
+    "8 giờ sáng.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hệ thống sẽ đặt lời nhắc: \"Đi đóng tiền điện\" lúc 08:00 ngày 10/06/2026. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Ok.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã đặt lời nhắc thành công.",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

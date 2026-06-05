@@ -83,28 +83,6 @@ export const TOOLS = [
   {
     type: 'function',
     function: {
-      name: 'translate_menu',
-      description: 'Dịch và giải thích món ăn địa phương cho khách quốc tế.',
-      parameters: {
-        type: 'object',
-        properties: {
-          dish_name: {
-            type: 'string',
-            description: 'Tên món ăn cần giải thích',
-          },
-          detail_level: {
-            type: 'string',
-            enum: ['short', 'detailed'],
-            description: 'Mức độ chi tiết: short (1-2 câu) hoặc detailed (đầy đủ). Mặc định short.',
-          },
-        },
-        required: ['dish_name'],
-      },
-    },
-  },
-  {
-    type: 'function',
-    function: {
       name: 'book_room',
       description: 'Đặt phòng lưu trú cho khách tại homestay. Dùng khi chủ nhà yêu cầu đặt phòng.',
       parameters: {

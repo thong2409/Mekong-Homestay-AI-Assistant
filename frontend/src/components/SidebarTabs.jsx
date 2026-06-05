@@ -1,7 +1,8 @@
 export default function SidebarTabs({ activeTab, onTabChange }) {
   const tabs = [
     { key: 'chats', icon: '💬', label: 'Chats' },
-    { key: 'operations', icon: '⚙️', label: 'Vận hành' },
+    { key: 'config', icon: '⚙️', label: 'Cấu hình' },
+    { key: 'operations', icon: '🏨', label: 'Vận hành' },
     { key: 'calendar', icon: '📅', label: 'Lịch' },
     { key: 'tour', icon: '🚣', label: 'Tour Sông Nước' },
   ];

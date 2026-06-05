@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "I saw a sign saying \"Banh Xeo.\" What is that exactly?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Bánh Xèo (Vietnamese crispy pancake) là món bánh làm từ bột gạo pha nước cốt dừa, đổ mỏng trên chảo lớn, nhân tôm thịt và giá đỗ. Ăn kèm rau sống và nước mắm chua ngọt. Đây là đặc sản miền Tây rất nổi tiếng.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Bánh xèo là bánh bột gạo, nhân tôm thịt, ăn với rau. Ngon lắm!",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Banh Xeo is a Vietnamese crispy rice-flour pancake with coconut milk, filled with shrimp, pork, and bean sprouts. You wrap pieces in fresh herbs and lettuce, then dip in sweet-sour fish sauce. It is a famous Mekong Delta specialty!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "Wow, that sounds delicious! Can I try making it myself?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách khen ngon và muốn thử tự làm bánh xèo ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

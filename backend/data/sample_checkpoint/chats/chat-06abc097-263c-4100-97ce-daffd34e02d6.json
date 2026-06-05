@@ -1,0 +1,28 @@
+[
+  [
+    "host",
+    "Nhắc tôi 6 giờ chiều nay tưới mấy chậu mai trước sân.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hệ thống sẽ đặt lời nhắc: \"Tưới mấy chậu mai trước sân\" lúc 18:00 hôm nay. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Ừ, xác nhận.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã đặt lời nhắc lúc 18:00 hôm nay. Bạn sẽ nhận popup thông báo.",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

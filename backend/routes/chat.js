@@ -1,7 +1,5 @@
 import { Router } from 'express';
-import { TOOLS } from '../tools/definitions.js';
-import { buildMainAgentSystemPrompt } from '../prompts/mainAgent.js';
-import { generateConfirmationText, executeAction } from '../handlers/toolExecutor.js';
+import { buildTranslatorAgentSystemPrompt } from '../prompts/translatorAgent.js';
 import { v4 as uuidv4 } from 'uuid';
 import { readJSON, writeJSON, appendToChatHistory } from '../store/jsonStore.js';
 import { getLLMClient, getModel } from '../llm.js';
@@ -187,26 +185,20 @@ async function translateGuestMessage(llm, conversationContext, text) {
   return responseText;
 }
 
-async function requestMainAgentCompletion(llm, messages, temperature = 0.3) {
+async function requestTranslatorCompletion(llm, messages) {
   return llm.chat.completions.create({
     model: getModel(),
     messages,
-    tools: TOOLS,
-    tool_choice: 'auto',
-    temperature,
+    temperature: 0.3,
   });
 }
 
-function hasToolCalls(message) {
-  return message?.tool_calls && message.tool_calls.length > 0;
-}
-
-async function requestMainAgentCompletionWithHostGuard(llm, messages, text) {
-  let completion = await requestMainAgentCompletion(llm, messages);
+async function requestTranslatorCompletionWithHostGuard(llm, messages, text) {
+  let completion = await requestTranslatorCompletion(llm, messages);
   let message = completion.choices[0]?.message;
 
-  if (!hasToolCalls(message) && isInvalidHostAssistantResponse(message?.content)) {
-    completion = await requestMainAgentCompletion(llm, [
+  if (isInvalidHostAssistantResponse(message?.content)) {
+    completion = await requestTranslatorCompletion(llm, [
       ...messages,
       { role: 'assistant', content: message?.content || '' },
       {
@@ -215,13 +207,13 @@ async function requestMainAgentCompletionWithHostGuard(llm, messages, text) {
 [Host]: ${text}
 
 If the host asks you to ask, tell, or say something to the guest, translate it into English only for the guest.
-If the host is managing a booking and required information is missing, ask one short Vietnamese clarification only for the host.
+If the host is asking about missing information, ask one short Vietnamese clarification only for the host.
 Do not include both Vietnamese and English. Do not include labels, markdown, bullets, or duplicate versions.`,
       },
-    ], 0.2);
+    ]);
 
     message = completion.choices[0]?.message;
-    if (!hasToolCalls(message) && isInvalidHostAssistantResponse(message?.content)) {
+    if (isInvalidHostAssistantResponse(message?.content)) {
       throw new Error('Host assistant response failed guardrails');
     }
   }
@@ -274,6 +266,7 @@ function ensureChat(chatId, text) {
     name: cleanName && !hasEncodingIssues(cleanName) ? cleanName : 'New Chat',
     createdAt: now,
     lastMessageAt: now,
+    type: 'translation',
   };
   chats.push(newChat);
   writeJSON('chats/index.json', chats);
@@ -368,142 +361,16 @@ router.post('/', async (req, res) => {
 
     // Build messages with system prompt + recent context
     const messages = buildChatMessages({
-      systemPrompt: buildMainAgentSystemPrompt(),
+      systemPrompt: buildTranslatorAgentSystemPrompt(),
       conversationContext,
       speaker,
       text: textForLLM,
     });
 
-    const completion = await requestMainAgentCompletionWithHostGuard(llm, messages, textForLLM);
+    const completion = await requestTranslatorCompletionWithHostGuard(llm, messages, textForLLM);
 
     const choice = completion.choices[0];
     const message = choice.message;
-
-    // Case 1: LLM calls a function
-    if (message.tool_calls && message.tool_calls.length > 0) {
-      const toolCall = message.tool_calls[0];
-      const fnName = toolCall.function.name;
-      const fnArgs = JSON.parse(toolCall.function.arguments);
-
-      // Save user message to chat history
-      const now = new Date().toISOString();
-      const userChatMsg = {
-        id: `chat-${Date.now()}-user`,
-        speaker,
-        displayText: text,
-        language: speaker === 'host' ? 'vi' : 'en',
-        timestamp: now,
-      };
-
-      // translate_menu goes directly (no confirmation needed — it's informational)
-      if (fnName === 'translate_menu') {
-        const secondCompletion = await llm.chat.completions.create({
-          model: getModel(),
-          messages: [
-            { role: 'system', content: buildMainAgentSystemPrompt() },
-            {
-              role: 'user',
-              content: `Giải thích món "${fnArgs.dish_name}" cho khách nước ngoài bằng tiếng Anh. ${fnArgs.detail_level === 'detailed' ? 'Giải thích chi tiết.' : 'Ngắn gọn 1-2 câu.'}`,
-            },
-          ],
-          temperature: 0.5,
-        });
-        const speech = speechForAssistantResponse({ language: 'en', mode: 'menu_explanation' });
-        const assistantChatMsg = {
-          id: `chat-${Date.now()}-asst`,
-          speaker: 'assistant',
-          displayText: secondCompletion.choices[0].message.content,
-          language: 'en',
-          speech,
-          timestamp: now,
-        };
-        appendToChatHistory(`chats/chat-${chatId}.json`, [userChatMsg, assistantChatMsg]);
-        touchChat(chatId);
-        return res.json({
-          type: 'message',
-          speaker: 'assistant',
-          text: secondCompletion.choices[0].message.content,
-          language: 'en',
-          speech,
-          ...(correctionResult ? { correction_metadata: buildCorrectionMetadata(correctionResult) } : {}),
-        });
-      }
-
-      // Query tools: execute read-only query, feed result back to LLM for natural language response
-      if (['list_rooms', 'list_market_tours', 'list_lunch_orders'].includes(fnName)) {
-        const queryResult = executeAction(fnName, fnArgs);
-
-        const secondCompletion = await llm.chat.completions.create({
-          model: getModel(),
-          messages: [
-            ...buildChatMessages({
-              systemPrompt: buildMainAgentSystemPrompt(),
-              conversationContext,
-              speaker,
-              text: textForLLM,
-            }),
-            {
-              role: 'assistant',
-              content: null,
-              tool_calls: [
-                {
-                  id: message.tool_calls[0].id,
-                  type: 'function',
-                  function: {
-                    name: fnName,
-                    arguments: JSON.stringify(fnArgs),
-                  },
-                },
-              ],
-            },
-            {
-              role: 'tool',
-              tool_call_id: message.tool_calls[0].id,
-              content: JSON.stringify(queryResult.data),
-            },
-          ],
-          temperature: 0.5,
-        });
-
-        const responseText = secondCompletion.choices[0].message.content || '';
-        const speech = speechForAssistantResponse({ language: 'vi', mode: 'query_result' });
-        const assistantChatMsg = {
-          id: `chat-${Date.now()}-asst`,
-          speaker: 'assistant',
-          displayText: responseText,
-          language: 'vi',
-          speech,
-          timestamp: now,
-        };
-        // Save both messages atomically after LLM succeeds (same pattern as translate_menu)
-        appendToChatHistory(`chats/chat-${chatId}.json`, [userChatMsg, assistantChatMsg]);
-        touchChat(chatId);
-        return res.json({
-          type: 'message',
-          speaker: 'assistant',
-          text: responseText,
-          language: 'vi',
-          speech,
-          ...(correctionResult ? { correction_metadata: buildCorrectionMetadata(correctionResult) } : {}),
-        });
-      }
-
-      // All other tools require confirmation
-      appendToChatHistory(`chats/chat-${chatId}.json`, [userChatMsg]);
-      touchChat(chatId);
-      const confirmationText = generateConfirmationText(fnName, fnArgs);
-      const speech = speechForAssistantResponse({ language: 'vi', mode: 'confirmation' });
-      return res.json({
-        type: 'pending_action',
-        action: {
-          toolName: fnName,
-          arguments: fnArgs,
-          confirmationText,
-          speech,
-        },
-        ...(correctionResult ? { correction_metadata: buildCorrectionMetadata(correctionResult) } : {}),
-      });
-    }
 
     // Save user message to chat history
     const now = new Date().toISOString();
@@ -515,7 +382,7 @@ router.post('/', async (req, res) => {
       timestamp: now,
     };
 
-    // Case 2: Normal text response (translation or clarification)
+    // Text response (translation or cultural explanation)
     const responseText = message.content || '';
 
     const fallbackLanguage = speaker === 'host' ? 'en' : 'vi';

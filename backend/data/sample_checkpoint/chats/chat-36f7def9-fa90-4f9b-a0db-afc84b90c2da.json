@@ -1,0 +1,38 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Đặt tour chợ nổi sáng sớm mai, 4:30 sáng cho Lee Minho. Khách này thích chụp ảnh nên cần hướng dẫn viên biết điểm đẹp.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Hệ thống sẽ đặt tour Chợ nổi Cái Răng lúc 04:30 ngày 05/06/2026 cho 1 khách. Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Xác nhận. Nhớ dặn hướng dẫn viên dẫn đi chỗ nào đẹp để chụp ảnh.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã đặt tour Chợ nổi Cái Răng thành công. Ghi chú: hướng dẫn viên sẽ ưu tiên các điểm chụp ảnh đẹp, phù hợp cho travel blogger.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

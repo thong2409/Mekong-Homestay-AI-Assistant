@@ -1,0 +1,54 @@
+[
+  [
+    "host",
+    "Ngày xưa ở đây toàn là rừng tràm với kênh rạch. Ông bà tôi vô đây khai hoang, đắp đất làm nhà, trồng cây ăn trái.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Long ago this area was all cajeput forest and canals. The host's grandparents came here to clear the land, build a house on raised ground, and plant fruit orchards.",
+    "en",
+    {
+      "speech": "message"
+    }
+  ],
+  [
+    "guest",
+    "That is an incredible family history. So this homestay has been in your family for generations?",
+    "en"
+  ],
+  [
+    "assistant",
+    "Dạ khách rất ấn tượng với lịch sử gia đình và hỏi homestay này đã qua mấy đời ạ.",
+    "vi",
+    {
+      "speech": "message"
+    }
+  ],
+  [
+    "host",
+    "Ba đời rồi. Từ ông bà, tới ba mẹ, giờ tới tôi. Đất này là máu xương của gia đình.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Three generations — from the grandparents, to the parents, and now the current host. This land is the blood and bones of the family.",
+    "en",
+    {
+      "speech": "message"
+    }
+  ],
+  [
+    "guest",
+    "That is beautiful. I can feel the love and history in every corner of this place.",
+    "en"
+  ],
+  [
+    "assistant",
+    "Dạ khách nói có thể cảm nhận được tình yêu và lịch sử trong từng góc của homestay này ạ.",
+    "vi",
+    {
+      "speech": "message"
+    }
+  ]
+]
