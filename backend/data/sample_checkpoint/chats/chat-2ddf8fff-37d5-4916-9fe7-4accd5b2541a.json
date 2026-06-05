@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "Besides the floating market, what other attractions are worth visiting nearby?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Khách hỏi ngoài chợ nổi ra còn điểm tham quan nào đáng đi gần đây không ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Có vườn cò Bằng Lăng, Cồn Sơn, chùa Ông, và nhà cổ Bình Thủy. Mỗi nơi cách 5-10km.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "There is Bang Lang Stork Garden, Con Son Islet, Ong Temple, and the Binh Thuy ancient house. Each is about 5 to 10 km from here.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "Con Son islet sounds interesting! What can we do there?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách thích Cồn Sơn và hỏi có thể làm gì ở đó ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-6-host",
+    "speaker": "host",
+    "displayText": "Cồn Sơn có vườn trái cây, nuôi cá bè, làm bánh dân gian, và đi ghe nhỏ qua rạch. Vui lắm!",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:03:00.000Z"
+  },
+  {
+    "id": "chat-sample-7-assistant",
+    "speaker": "assistant",
+    "displayText": "Con Son islet has fruit orchards, fish cage farms, traditional cake-making workshops, and small boat rides through the canals. It is a really fun half-day trip!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:03:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  }
+]

@@ -1,0 +1,28 @@
+[
+  [
+    "host",
+    "Ghi chú: Maria dị ứng gluten, không ăn được bánh mì, mì, bún làm từ bột mì.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hệ thống sẽ lưu ghi chú: \"Maria dị ứng gluten. Không ăn bánh mì, mì, bún từ bột mì.\" Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Ok.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã lưu ghi chú cho khách Maria. Lưu ý: bún gạo và bánh tráng gạo vẫn an toàn cho khách.",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

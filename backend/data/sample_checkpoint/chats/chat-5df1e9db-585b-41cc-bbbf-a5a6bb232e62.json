@@ -1,0 +1,28 @@
+[
+  [
+    "host",
+    "Hủy đặt món canh chua của nhóm Đức, mã LO-002. Tụi nó đổi ý muốn đi ăn ngoài.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hủy đặt món #LO-002. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Xác nhận.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã hủy đặt món canh chua của nhóm Đức.",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

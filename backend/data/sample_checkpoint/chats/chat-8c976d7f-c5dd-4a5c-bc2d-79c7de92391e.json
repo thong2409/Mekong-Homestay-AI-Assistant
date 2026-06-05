@@ -1,0 +1,38 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Nhóm Na Uy 4 người muốn đi tour thuyền ngày kia, 6 giờ sáng. Đặt tour Chợ nổi Phong Điền.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Hệ thống sẽ đặt tour Chợ nổi Phong Điền lúc 06:00 ngày 06/06/2026 cho 4 khách. Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Đặt luôn đi.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã đặt tour Chợ nổi Phong Điền thành công cho 4 khách. Chợ nổi Phong Điền nhỏ hơn nhưng nguyên sơ và ít du khách hơn Cái Răng, rất phù hợp cho nhóm thích trải nghiệm chân thực.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

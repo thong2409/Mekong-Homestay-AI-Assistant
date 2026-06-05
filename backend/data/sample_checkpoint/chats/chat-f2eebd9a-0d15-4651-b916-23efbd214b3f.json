@@ -1,0 +1,38 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Nhắc tôi 2 giờ chiều mai ra sân bay đón khách Lee Minho.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Hệ thống sẽ đặt lời nhắc: \"Ra sân bay đón khách Lee Minho\" lúc 14:00 ngày 05/06/2026. Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Ok.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã đặt lời nhắc thành công. Bạn sẽ nhận được thông báo popup lúc 13:30 ngày mai để chuẩn bị.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

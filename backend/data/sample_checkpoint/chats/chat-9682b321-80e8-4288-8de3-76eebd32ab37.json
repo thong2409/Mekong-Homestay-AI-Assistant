@@ -1,0 +1,28 @@
+[
+  [
+    "host",
+    "Đặt phòng đơn cho Lee Minho, nhận hôm nay trả ngày 6. Cho phòng có view đẹp để quay video.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hệ thống sẽ đặt phòng đơn cho Lee Minho nhận 04/06/2026 trả 06/06/2026. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Ok.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã đặt phòng đơn cho Lee Minho. Phòng số 9, view sông toàn cảnh, ban công rộng — lý tưởng cho quay video!",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

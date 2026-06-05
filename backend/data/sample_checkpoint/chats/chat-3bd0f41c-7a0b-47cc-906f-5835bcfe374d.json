@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Đặt phòng cho nhóm Na Uy 4 người đi.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ nhóm Na Uy 4 người, anh/chị muốn đặt loại phòng nào ạ? Có phòng đôi (2 phòng, mỗi phòng 2 người) hoặc phòng gia đình (1 phòng lớn cho 4 người).",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "2 phòng đôi đi, họ là bạn mà, cho họ phòng gần nhau.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Hệ thống sẽ đặt 2 phòng đôi cho nhóm Na Uy. Anh/chị cho biết ngày nhận và trả phòng ạ?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-host",
+    "speaker": "host",
+    "displayText": "Nhận hôm nay, trả ngày 8.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Hệ thống sẽ đặt 2 phòng đôi cho nhóm Na Uy nhận 04/06/2026 trả 08/06/2026. Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-6-host",
+    "speaker": "host",
+    "displayText": "Xác nhận.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:03:00.000Z"
+  },
+  {
+    "id": "chat-sample-7-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã đặt 2 phòng đôi (phòng 6 và 7, cạnh nhau) cho nhóm Na Uy. Nhận hôm nay, trả 08/06.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:03:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

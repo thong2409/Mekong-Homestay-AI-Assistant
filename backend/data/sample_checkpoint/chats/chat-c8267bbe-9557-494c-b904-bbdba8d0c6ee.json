@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Ngày mai có khách nào trả phòng không?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ ngày mai (05/06) có 2 khách trả phòng: Sarah (phòng đơn, trả 06/06 — à nhầm, 06 là ngày kia) và Chen Wei (phòng đơn, trả 06/06). Ngày 05/06 không có khách trả phòng ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "query_result"
+    }
+  }
+]

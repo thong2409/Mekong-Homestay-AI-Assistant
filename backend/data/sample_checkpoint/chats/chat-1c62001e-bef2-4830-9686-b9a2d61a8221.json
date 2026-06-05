@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "Is this area safe to walk around at night? I like taking evening strolls.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Khách hỏi khu vực này có an toàn để đi dạo buổi tối không ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Rất an toàn. Hàng xóm thân thiện, có đèn đường. Nhưng đừng đi quá xa bờ sông vì tối không có lan can.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "This area is very safe — friendly neighbors and street lights all along the road. Just do not walk too close to the riverbank at night since there are no guardrails.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "Thank you for the advice. I will stay on the main road.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách cảm ơn và sẽ đi trên đường chính ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

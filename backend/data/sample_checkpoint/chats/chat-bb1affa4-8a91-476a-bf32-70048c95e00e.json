@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Kiểm tra xem có đặt phòng nào bị hủy tuần này không?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ trong tuần này có 1 đặt phòng đã hủy: phòng đôi của khách Maria (ban đầu đặt 03/06-05/06, đã hủy ngày 02/06). Còn lại tất cả đều confirmed.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "query_result"
+    }
+  }
+]

@@ -1,0 +1,28 @@
+[
+  [
+    "host",
+    "Đặt phòng đôi cho Chiara, nhận hôm nay trả ngày 7.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hệ thống sẽ đặt phòng đôi cho Chiara nhận 04/06/2026 trả 07/06/2026. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Xác nhận.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã đặt phòng đôi cho Chiara. Phòng số 4, gần khu bếp để tiện cho lớp nấu ăn.",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

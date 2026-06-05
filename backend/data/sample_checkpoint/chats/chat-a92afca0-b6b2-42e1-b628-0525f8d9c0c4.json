@@ -1,0 +1,38 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Chào quý khách, chào mừng đến với homestay của chúng tôi!",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Welcome to our homestay!",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-guest",
+    "speaker": "guest",
+    "displayText": "Thank you! The place looks beautiful. How long has this homestay been here?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Cảm ơn quý khách! Homestay của chúng tôi đã hoạt động được 5 năm rồi ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

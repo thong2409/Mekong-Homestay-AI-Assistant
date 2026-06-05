@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chat-sample-0-guest",
+    "speaker": "guest",
+    "displayText": "My child has a mild fever. Is there a clinic or pharmacy nearby?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Khách nói con bị sốt nhẹ và hỏi có phòng khám hay nhà thuốc gần đây không ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Có nhà thuốc cách 1km, tôi chở khách đi ngay. Cũng có phòng khám cách 3km nếu cần bác sĩ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "There is a pharmacy 1 km away — the host can drive you there right now. There is also a clinic 3 km away if your child needs to see a doctor.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-guest",
+    "speaker": "guest",
+    "displayText": "Thank you so much. The pharmacy should be enough for now — just some children's fever medicine.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách cảm ơn, nói nhà thuốc là đủ, chỉ cần thuốc hạ sốt cho trẻ em ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-6-host",
+    "speaker": "host",
+    "displayText": "Tôi chạy xe máy chở khách đi mua thuốc ngay bây giờ. 5 phút tới.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:03:00.000Z"
+  },
+  {
+    "id": "chat-sample-7-assistant",
+    "speaker": "assistant",
+    "displayText": "I will take you on the motorbike to get the medicine right now. I will be there in 5 minutes.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:03:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  }
+]

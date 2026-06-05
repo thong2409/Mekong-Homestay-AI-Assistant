@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Trưa nay có những món gì đã được đặt?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ trưa nay có 2 đặt món: cá kho tộ cho Pierre & Sophie (2 người) và gỏi cuốn chay + lẩu chay cho Emma (1 người).",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "query_result"
+    }
+  }
+]

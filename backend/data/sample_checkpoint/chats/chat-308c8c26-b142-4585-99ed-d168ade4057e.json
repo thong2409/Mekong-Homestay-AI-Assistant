@@ -1,0 +1,15 @@
+[
+  [
+    "host",
+    "Kiểm tra coi Pierre và Sophie đã đặt những tour nào rồi?",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Dạ Pierre & Sophie đã đặt 2 tour: Tour sông nước ngày 05/06 lúc 15:00 (2 khách) và Chợ nổi Cái Răng ngày 06/06 lúc 5:30 (2 khách). Cả 2 tour đều confirmed.",
+    "vi",
+    {
+      "speech": "query_result"
+    }
+  ]
+]

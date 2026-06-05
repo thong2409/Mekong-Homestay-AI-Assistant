@@ -1,0 +1,58 @@
+[
+  {
+    "id": "rem-001",
+    "task": "Ra sân bay đón khách Lee Minho",
+    "time": "2026-06-05T14:00",
+    "channel": "popup",
+    "status": "active",
+    "createdAt": "2026-06-04T08:50:00.000Z"
+  },
+  {
+    "id": "rem-002",
+    "task": "Chuẩn bị đồ ăn sáng cho khách đi tour sớm",
+    "time": "2026-06-05T05:30",
+    "channel": "voice",
+    "status": "active",
+    "createdAt": "2026-06-04T08:52:00.000Z"
+  },
+  {
+    "id": "rem-003",
+    "task": "Gọi taxi cho gia đình Ivanov ra bến xe",
+    "time": "2026-06-06T09:30",
+    "channel": "popup",
+    "status": "active",
+    "createdAt": "2026-06-04T08:55:00.000Z"
+  },
+  {
+    "id": "rem-004",
+    "task": "Dọn phòng số 5 cho khách mới",
+    "time": "2026-06-04T15:00",
+    "channel": "popup",
+    "status": "active",
+    "createdAt": "2026-06-04T08:58:00.000Z"
+  },
+  {
+    "id": "rem-005",
+    "task": "Tưới mấy chậu mai trước sân",
+    "time": "2026-06-04T18:00",
+    "channel": "popup",
+    "status": "active",
+    "createdAt": "2026-06-04T09:00:00.000Z"
+  },
+  {
+    "id": "rem-006",
+    "task": "Gọi điện xác nhận tour ngày mai cho khách",
+    "time": "2026-06-05T08:00",
+    "channel": "popup",
+    "status": "active",
+    "createdAt": "2026-06-04T09:02:00.000Z"
+  },
+  {
+    "id": "rem-007",
+    "task": "Đi đóng tiền điện",
+    "time": "2026-06-10T08:00",
+    "channel": "popup",
+    "status": "active",
+    "createdAt": "2026-06-04T09:05:00.000Z"
+  }
+]

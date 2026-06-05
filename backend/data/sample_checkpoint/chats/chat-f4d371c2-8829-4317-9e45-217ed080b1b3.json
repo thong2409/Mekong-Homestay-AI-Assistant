@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Hôm nay có những tour nào đã đặt?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ hôm nay có 2 tour: Chợ nổi Cái Răng lúc 5:00 cho John (2 khách) và Tour sông nước lúc 8:00 cho nhóm Singapore (4 khách). Tổng cộng 6 khách đi tour hôm nay.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "query_result"
+    }
+  }
+]

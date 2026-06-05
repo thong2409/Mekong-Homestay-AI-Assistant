@@ -1,0 +1,56 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Đặt tour chợ nổi cho Michael và Lisa.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ anh/chị muốn đặt tour chợ nổi nào (Cái Răng hay Phong Điền) và vào ngày nào ạ?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Chợ nổi Cái Răng, sáng ngày kia.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ đã rõ: tour Chợ nổi Cái Răng cho Michael và Lisa, sáng ngày 06/06. Hệ thống sẽ đặt lúc 5:00 sáng. Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-4-host",
+    "speaker": "host",
+    "displayText": "Ok, 5:30 đi, sớm quá sợ khách chưa dậy.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã đặt tour Chợ nổi Cái Răng lúc 05:30 ngày 06/06/2026 cho 2 khách Michael và Lisa.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

@@ -1,0 +1,38 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Đặt tour chợ nổi Cái Rang cho Pierre và Sophie, sáng ngày kia, 5:30.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Tôi hiểu là bạn muốn đặt tour Chợ nổi CÁI RĂNG. Hệ thống sẽ tự động sửa \"Cái Rang\" → \"Cái Răng\". Hệ thống sẽ đặt tour Chợ nổi Cái Răng lúc 05:30 ngày 06/06/2026 cho 2 khách. Xác nhận?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "confirmation"
+    }
+  },
+  {
+    "id": "chat-sample-2-host",
+    "speaker": "host",
+    "displayText": "Đúng Cái Răng. Ok đặt đi.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "✅ Đã đặt tour Chợ nổi Cái Răng cho Pierre & Sophie. Tour riêng cho 2 người, có hướng dẫn viên nói tiếng Anh.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "action_result"
+    }
+  }
+]

@@ -1,0 +1,41 @@
+[
+  [
+    "guest",
+    "I saw a large green cylindrical cake at the market. What is that and how is it made?",
+    "en"
+  ],
+  [
+    "assistant",
+    "Đó là Bánh Tét — loại bánh truyền thống miền Tây làm từ nếp, đậu xanh và thịt heo, gói trong lá chuối rồi luộc 8-10 tiếng. Bánh có hình trụ dài, thường được làm vào dịp Tết. Ở miền Tây còn có bánh tét lá cẩm màu tím rất đẹp.",
+    "vi",
+    {
+      "speech": "message"
+    }
+  ],
+  [
+    "host",
+    "Bánh tét gói bằng lá chuối, trong có nếp, đậu xanh, thịt ba rọi. Luộc cả đêm mới chín. Tết nhà nào cũng có.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "That is Banh Tet — a traditional Mekong Delta sticky rice cake. It is made from glutinous rice, mung bean paste, and pork belly, all wrapped in banana leaves into a cylinder shape and boiled for 8-10 hours. It is a must-have during Tet holiday. There is also a purple version made with magenta plant leaves — absolutely stunning!",
+    "en",
+    {
+      "speech": "message"
+    }
+  ],
+  [
+    "guest",
+    "8 to 10 hours of boiling! That is incredible dedication. I would love to learn how to wrap one.",
+    "en"
+  ],
+  [
+    "assistant",
+    "Dạ khách rất ấn tượng với thời gian luộc bánh 8-10 tiếng và muốn học cách gói bánh tét ạ.",
+    "vi",
+    {
+      "speech": "message"
+    }
+  ]
+]

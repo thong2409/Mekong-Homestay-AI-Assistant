@@ -8,6 +8,7 @@ import { chatsRouter } from './routes/chats.js';
 import { operationsRouter } from './routes/operations.js';
 import { tourRouter } from './routes/tour.js';
 import { assistantRouter } from './routes/assistant.js';
+import { adminRouter } from './routes/admin.js';
 import { readJSON } from './store/jsonStore.js';
 
 const app = express();
@@ -42,6 +43,9 @@ app.get('/api/reminders', (_req, res) => {
 });
 
 app.use('/api', operationsRouter);
+
+// Admin routes
+app.use('/api/admin', adminRouter);
 
 // Health check
 app.get('/api/health', (_req, res) => {

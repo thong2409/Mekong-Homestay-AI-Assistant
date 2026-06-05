@@ -1,1 +1,62 @@
-[]
+[
+  {
+    "id": "lunch-001",
+    "guest_name": "Pierre & Sophie",
+    "date": "2026-06-04",
+    "dish": "cá kho tộ",
+    "num_people": 2,
+    "status": "confirmed",
+    "notes": "Dùng cá lóc đồng kho tộ truyền thống. Khách Pháp sành ẩm thực.",
+    "createdAt": "2026-06-04T08:15:00.000Z"
+  },
+  {
+    "id": "lunch-002",
+    "guest_name": "Emma",
+    "date": "2026-06-04",
+    "dish": "gỏi cuốn chay",
+    "num_people": 1,
+    "status": "confirmed",
+    "notes": "Rau củ hữu cơ và đậu hũ tươi. Khách ăn chay Anh.",
+    "createdAt": "2026-06-04T08:18:00.000Z"
+  },
+  {
+    "id": "lunch-003",
+    "guest_name": "Chiara",
+    "date": "2026-06-05",
+    "dish": "bánh xèo",
+    "num_people": 2,
+    "status": "confirmed",
+    "notes": "Bột gạo xay tươi, tôm sú đất Cà Mau. Khách Ý thích nấu ăn.",
+    "createdAt": "2026-06-04T08:20:00.000Z"
+  },
+  {
+    "id": "lunch-004",
+    "guest_name": "Emma",
+    "date": "2026-06-05",
+    "dish": "lẩu chay, gỏi cuốn chay",
+    "num_people": 1,
+    "status": "confirmed",
+    "notes": "Nấm tươi và rau củ hữu cơ từ vườn nhà.",
+    "createdAt": "2026-06-04T08:22:00.000Z"
+  },
+  {
+    "id": "lunch-005",
+    "guest_name": "Nhóm Đức (Lukas, Anna, Felix)",
+    "date": "2026-06-06",
+    "dish": "canh chua cá lóc, gà kho gừng",
+    "num_people": 3,
+    "status": "confirmed",
+    "notes": "Nhóm backpacker Đức 3 người, tiết kiệm.",
+    "createdAt": "2026-06-04T08:25:00.000Z"
+  },
+  {
+    "id": "lunch-006",
+    "guest_name": "Nhóm Singapore",
+    "date": "2026-06-05",
+    "dish": "lẩu mắm",
+    "num_people": 4,
+    "status": "confirmed",
+    "notes": "Mắm cá linh nguyên chất, hải sản tươi từ chợ sáng. Đặc sản miền Tây.",
+    "createdAt": "2026-06-04T08:28:00.000Z"
+  }
+]

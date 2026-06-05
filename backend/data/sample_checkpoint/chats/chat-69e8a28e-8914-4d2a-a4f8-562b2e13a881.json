@@ -1,0 +1,28 @@
+[
+  [
+    "host",
+    "Đặt tour Cồn Sơn cho Olivia, thứ Bảy tuần này, 8 giờ sáng, 1 người.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "Hệ thống sẽ đặt tour Cồn Sơn lúc 08:00 ngày 07/06/2026 cho 1 khách. Xác nhận?",
+    "vi",
+    {
+      "speech": "confirmation"
+    }
+  ],
+  [
+    "host",
+    "Xác nhận.",
+    "vi"
+  ],
+  [
+    "assistant",
+    "✅ Đã đặt tour Cồn Sơn cho Olivia. Tour bao gồm tham quan vườn trái cây, làm bánh dân gian và đi ghe nhỏ qua rạch.",
+    "vi",
+    {
+      "speech": "action_result"
+    }
+  ]
+]

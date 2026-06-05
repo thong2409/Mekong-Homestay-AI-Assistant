@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Mời quý khách uống trà sen. Trà này do nhà tôi tự ướp đó.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Please enjoy some lotus tea. This tea is scented in-house by our family.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-guest",
+    "speaker": "guest",
+    "displayText": "Homemade lotus tea? That is so special! It smells wonderful. How do you make it?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách rất thích trà sen tự làm, khen thơm và hỏi cách làm ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-host",
+    "speaker": "host",
+    "displayText": "Lấy trà xanh Thái Nguyên, ướp với nhụy sen tươi hái ở đầm sen sau nhà. Ủ 3 ngày cho thấm hương.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "We use green tea from Thai Nguyen province and scent it with fresh lotus stamens from the lotus pond behind the house. The tea is infused for three days to absorb the fragrance completely.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-6-guest",
+    "speaker": "guest",
+    "displayText": "Three days! The care and patience really shows in the taste. May I buy some to take home?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:03:00.000Z"
+  },
+  {
+    "id": "chat-sample-7-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách ấn tượng với công phu 3 ngày ướp trà và muốn mua một ít mang về ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:03:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Ngày mai có tour nào không?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ ngày mai (05/06) có 3 tour: Chợ nổi Cái Răng lúc 5:30 (Maria, 1 khách), Tour sông nước lúc 15:00 (Pierre & Sophie, 2 khách), và Cồn Sơn lúc 14:00 (Sarah, 1 khách). Tổng 4 khách đi tour ngày mai.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "query_result"
+    }
+  }
+]

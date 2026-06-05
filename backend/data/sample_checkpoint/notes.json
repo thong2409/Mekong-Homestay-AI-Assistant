@@ -1,0 +1,51 @@
+[
+  {
+    "id": "note-001",
+    "guest_id": "Sarah",
+    "category": "di_ung",
+    "content": "Sarah dị ứng hải sản nặng. Tuyệt đối không cho tôm, cua, mực vào đồ ăn.",
+    "createdAt": "2026-06-04T08:30:00.000Z"
+  },
+  {
+    "id": "note-002",
+    "guest_id": "Emma",
+    "category": "so_thich",
+    "content": "Emma ăn chay (lacto-ovo), không ăn thịt cá, nhưng ăn được trứng sữa.",
+    "createdAt": "2026-06-04T08:32:00.000Z"
+  },
+  {
+    "id": "note-003",
+    "guest_id": "David & Emily",
+    "category": "yeu_cau_dac_biet",
+    "content": "Tuần trăng mật. Chuẩn bị bữa tối lãng mạn bên bờ sông với nến và hoa tươi tối 05/06.",
+    "createdAt": "2026-06-04T08:35:00.000Z"
+  },
+  {
+    "id": "note-004",
+    "guest_id": "Ông bà Smith",
+    "category": "yeu_cau_dac_biet",
+    "content": "Lớn tuổi, cần yên tĩnh, tránh phòng gần khu nhà hàng. Không thích ồn ào.",
+    "createdAt": "2026-06-04T08:38:00.000Z"
+  },
+  {
+    "id": "note-005",
+    "guest_id": "Maria",
+    "category": "di_ung",
+    "content": "Maria dị ứng gluten. Không ăn bánh mì, mì, bún từ bột mì. Bún gạo và bánh tráng gạo an toàn.",
+    "createdAt": "2026-06-04T08:40:00.000Z"
+  },
+  {
+    "id": "note-006",
+    "guest_id": "Olivia",
+    "category": "so_thich",
+    "content": "Thích gặp gỡ người dân địa phương, muốn tham gia hoạt động cộng đồng. Gợi ý: lớp nấu ăn và đi chợ cùng chủ nhà.",
+    "createdAt": "2026-06-04T08:42:00.000Z"
+  },
+  {
+    "id": "note-007",
+    "guest_id": "Lee Minho",
+    "category": "khac",
+    "content": "Travel blogger Hàn Quốc, quay video nhiều. Ưu tiên phòng view đẹp, hướng dẫn viên biết điểm chụp ảnh.",
+    "createdAt": "2026-06-04T08:45:00.000Z"
+  }
+]

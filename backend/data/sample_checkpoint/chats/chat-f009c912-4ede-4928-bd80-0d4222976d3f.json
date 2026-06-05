@@ -1,0 +1,74 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Bên mình có tour chợ nổi, tour sông nước, lớp nấu ăn và massage. Khách thích gì?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "We offer floating market tours, river tours, cooking classes, and massage. What would you like to try?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-2-guest",
+    "speaker": "guest",
+    "displayText": "The cooking class sounds wonderful! What dishes do you teach?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:01:00.000Z"
+  },
+  {
+    "id": "chat-sample-3-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách thích lớp nấu ăn và hỏi dạy những món gì ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:01:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-4-host",
+    "speaker": "host",
+    "displayText": "Dạy bánh xèo, gỏi cuốn, cá kho tộ, canh chua. Học 3 tiếng, bao nguyên liệu, giá 300 ngàn.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:02:00.000Z"
+  },
+  {
+    "id": "chat-sample-5-assistant",
+    "speaker": "assistant",
+    "displayText": "We teach banh xeo (crispy pancake), fresh spring rolls, caramelized fish in clay pot, and sour soup. It is a 3-hour class with all ingredients included, priced at 300,000 VND per person.",
+    "language": "en",
+    "timestamp": "2026-06-04T07:02:30.000Z",
+    "speech": {
+      "language": "en",
+      "mode": "message"
+    }
+  },
+  {
+    "id": "chat-sample-6-guest",
+    "speaker": "guest",
+    "displayText": "I am in! Can I book the cooking class for tomorrow afternoon?",
+    "language": "en",
+    "timestamp": "2026-06-04T07:03:00.000Z"
+  },
+  {
+    "id": "chat-sample-7-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ khách rất thích và muốn đặt lớp nấu ăn cho chiều mai ạ.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:03:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "message"
+    }
+  }
+]

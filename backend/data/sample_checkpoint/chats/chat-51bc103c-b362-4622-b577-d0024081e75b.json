@@ -1,0 +1,20 @@
+[
+  {
+    "id": "chat-sample-0-host",
+    "speaker": "host",
+    "displayText": "Có tour Chợ nổi Phong Điền nào sắp tới không?",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:00.000Z"
+  },
+  {
+    "id": "chat-sample-1-assistant",
+    "speaker": "assistant",
+    "displayText": "Dạ có 2 tour Chợ nổi Phong Điền sắp tới: ngày 05/06 cho nhóm Na Uy (4 khách) lúc 6:00, và ngày 06/06 cho Emma (1 khách) lúc 6:00.",
+    "language": "vi",
+    "timestamp": "2026-06-04T07:00:30.000Z",
+    "speech": {
+      "language": "vi",
+      "mode": "query_result"
+    }
+  }
+]
