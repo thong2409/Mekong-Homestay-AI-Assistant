@@ -1,139 +1,100 @@
 import { Router } from 'express';
-import { v4 as uuidv4 } from 'uuid';
-import { readJSON, writeJSON } from '../store/jsonStore.js';
+import {
+  listRooms, createRoom, updateRoom, deleteRoom,
+  listMarketTours, createMarketTour, updateMarketTour, deleteMarketTour,
+  listLunchOrders, createLunchOrder, updateLunchOrder, deleteLunchOrder,
+} from '../store/dbStore.js';
 
 const router = Router();
 
 // --- Rooms ---
 
-router.get('/rooms', (_req, res) => {
-  res.json(readJSON('rooms.json'));
+router.get('/rooms', async (_req, res) => {
+  res.json(await listRooms());
 });
 
-router.post('/rooms', (req, res) => {
+router.post('/rooms', async (req, res) => {
   const { guest_name, room_type, check_in, check_out } = req.body;
   if (!guest_name || !room_type) {
     return res.status(400).json({ error: 'guest_name and room_type are required' });
   }
-  const data = readJSON('rooms.json');
-  const item = {
-    id: uuidv4(),
-    guest_name,
-    room_type,
-    check_in: check_in || '',
-    check_out: check_out || '',
-    status: 'confirmed',
-    createdAt: new Date().toISOString(),
-  };
-  data.push(item);
-  writeJSON('rooms.json', data);
+  const item = await createRoom(req.body);
   res.status(201).json(item);
 });
 
-router.put('/rooms/:id', (req, res) => {
-  const data = readJSON('rooms.json');
-  const idx = data.findIndex((item) => item.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: 'Room not found' });
-  data[idx] = { ...data[idx], ...req.body, id: data[idx].id };
-  writeJSON('rooms.json', data);
-  res.json(data[idx]);
+router.put('/rooms/:id', async (req, res) => {
+  const updated = await updateRoom(req.params.id, req.body);
+  if (!updated) return res.status(404).json({ error: 'Room not found' });
+  res.json(updated);
 });
 
-router.delete('/rooms/:id', (req, res) => {
-  const data = readJSON('rooms.json');
-  const idx = data.findIndex((item) => item.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: 'Room not found' });
-  data.splice(idx, 1);
-  writeJSON('rooms.json', data);
-  res.status(204).send();
+router.delete('/rooms/:id', async (req, res) => {
+  try {
+    await deleteRoom(req.params.id);
+    res.status(204).send();
+  } catch {
+    res.status(404).json({ error: 'Room not found' });
+  }
 });
 
 // --- Market Tours ---
 
-router.get('/market_tours', (_req, res) => {
-  res.json(readJSON('market_tours.json'));
+router.get('/market_tours', async (_req, res) => {
+  res.json(await listMarketTours());
 });
 
-router.post('/market_tours', (req, res) => {
-  const { market_name, date, time, num_guests } = req.body;
+router.post('/market_tours', async (req, res) => {
+  const { market_name } = req.body;
   if (!market_name) {
     return res.status(400).json({ error: 'market_name is required' });
   }
-  const data = readJSON('market_tours.json');
-  const item = {
-    id: uuidv4(),
-    market_name,
-    date: date || '',
-    time: time || '',
-    num_guests: num_guests ?? undefined,
-    status: 'confirmed',
-    createdAt: new Date().toISOString(),
-  };
-  data.push(item);
-  writeJSON('market_tours.json', data);
+  const item = await createMarketTour(req.body);
   res.status(201).json(item);
 });
 
-router.put('/market_tours/:id', (req, res) => {
-  const data = readJSON('market_tours.json');
-  const idx = data.findIndex((item) => item.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: 'Market tour not found' });
-  data[idx] = { ...data[idx], ...req.body, id: data[idx].id };
-  writeJSON('market_tours.json', data);
-  res.json(data[idx]);
+router.put('/market_tours/:id', async (req, res) => {
+  const updated = await updateMarketTour(req.params.id, req.body);
+  if (!updated) return res.status(404).json({ error: 'Market tour not found' });
+  res.json(updated);
 });
 
-router.delete('/market_tours/:id', (req, res) => {
-  const data = readJSON('market_tours.json');
-  const idx = data.findIndex((item) => item.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: 'Market tour not found' });
-  data.splice(idx, 1);
-  writeJSON('market_tours.json', data);
-  res.status(204).send();
+router.delete('/market_tours/:id', async (req, res) => {
+  try {
+    await deleteMarketTour(req.params.id);
+    res.status(204).send();
+  } catch {
+    res.status(404).json({ error: 'Market tour not found' });
+  }
 });
 
 // --- Lunch Orders ---
 
-router.get('/lunch_orders', (_req, res) => {
-  res.json(readJSON('lunch_orders.json'));
+router.get('/lunch_orders', async (_req, res) => {
+  res.json(await listLunchOrders());
 });
 
-router.post('/lunch_orders', (req, res) => {
-  const { guest_name, date, dish, num_people } = req.body;
+router.post('/lunch_orders', async (req, res) => {
+  const { guest_name, dish } = req.body;
   if (!guest_name || !dish) {
     return res.status(400).json({ error: 'guest_name and dish are required' });
   }
-  const data = readJSON('lunch_orders.json');
-  const item = {
-    id: uuidv4(),
-    guest_name,
-    date: date || '',
-    dish,
-    num_people: num_people ?? undefined,
-    status: 'confirmed',
-    createdAt: new Date().toISOString(),
-  };
-  data.push(item);
-  writeJSON('lunch_orders.json', data);
+  const item = await createLunchOrder(req.body);
   res.status(201).json(item);
 });
 
-router.put('/lunch_orders/:id', (req, res) => {
-  const data = readJSON('lunch_orders.json');
-  const idx = data.findIndex((item) => item.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: 'Lunch order not found' });
-  data[idx] = { ...data[idx], ...req.body, id: data[idx].id };
-  writeJSON('lunch_orders.json', data);
-  res.json(data[idx]);
+router.put('/lunch_orders/:id', async (req, res) => {
+  const updated = await updateLunchOrder(req.params.id, req.body);
+  if (!updated) return res.status(404).json({ error: 'Lunch order not found' });
+  res.json(updated);
 });
 
-router.delete('/lunch_orders/:id', (req, res) => {
-  const data = readJSON('lunch_orders.json');
-  const idx = data.findIndex((item) => item.id === req.params.id);
-  if (idx === -1) return res.status(404).json({ error: 'Lunch order not found' });
-  data.splice(idx, 1);
-  writeJSON('lunch_orders.json', data);
-  res.status(204).send();
+router.delete('/lunch_orders/:id', async (req, res) => {
+  try {
+    await deleteLunchOrder(req.params.id);
+    res.status(204).send();
+  } catch {
+    res.status(404).json({ error: 'Lunch order not found' });
+  }
 });
 
 export { router as operationsRouter };
