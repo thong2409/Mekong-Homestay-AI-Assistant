@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 
 export default function ChatConfigPanel({ chat, onUpdateChat }) {
   const [name, setName] = useState('');
@@ -8,6 +8,14 @@ export default function ChatConfigPanel({ chat, onUpdateChat }) {
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState(null);
+  const savedTimerRef = useRef(null);
+
+  // Cleanup saved timer on unmount
+  useEffect(() => {
+    return () => {
+      if (savedTimerRef.current) clearTimeout(savedTimerRef.current);
+    };
+  }, []);
 
   // Sync local state when active chat changes
   useEffect(() => {
@@ -50,7 +58,7 @@ export default function ChatConfigPanel({ chat, onUpdateChat }) {
 
       await onUpdateChat(chat.id, data);
       setSaved(true);
-      setTimeout(() => setSaved(false), 2000);
+      savedTimerRef.current = setTimeout(() => setSaved(false), 2000);
     } catch (err) {
       setError(err.message);
     } finally {
