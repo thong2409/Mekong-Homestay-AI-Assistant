@@ -7,6 +7,7 @@ export { reminders } from './reminders.js';
 export { rooms } from './rooms.js';
 export { marketTours } from './market_tours.js';
 export { lunchOrders } from './lunch_orders.js';
+export { customers } from './customers.js';
 export { tourSessions } from './tour_sessions.js';
 export { tourNotes } from './tour_notes.js';
 export { tourTemplates } from './tour_templates.js';
