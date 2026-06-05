@@ -39,10 +39,10 @@ const COLUMNS = {
   ],
   customers: [
     { key: 'name', label: 'Tên' },
-    { key: 'birth_year', label: 'Năm sinh' },
+    { key: 'birthYear', label: 'Năm sinh' },
     { key: 'nationality', label: 'Quốc tịch' },
     { key: 'phone', label: 'SĐT' },
-    { key: 'id_number', label: 'CCCD/Hộ chiếu' },
+    { key: 'idNumber', label: 'CCCD/Hộ chiếu' },
   ],
 };
 
