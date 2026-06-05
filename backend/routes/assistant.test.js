@@ -3,9 +3,11 @@ import express from 'express';
 
 const mocks = vi.hoisted(() => ({
   createCompletion: vi.fn(),
-  readJSON: vi.fn(),
-  writeJSON: vi.fn(),
-  appendToChatHistory: vi.fn(),
+  getConversation: vi.fn(),
+  createConversation: vi.fn(),
+  updateConversation: vi.fn(),
+  touchConversation: vi.fn(),
+  appendMessages: vi.fn(),
 }));
 
 vi.mock('../llm.js', () => ({
@@ -19,10 +21,12 @@ vi.mock('../llm.js', () => ({
   }),
 }));
 
-vi.mock('../store/jsonStore.js', () => ({
-  readJSON: mocks.readJSON,
-  writeJSON: mocks.writeJSON,
-  appendToChatHistory: mocks.appendToChatHistory,
+vi.mock('../store/dbStore.js', () => ({
+  getConversation: mocks.getConversation,
+  createConversation: mocks.createConversation,
+  updateConversation: mocks.updateConversation,
+  touchConversation: mocks.touchConversation,
+  appendMessages: mocks.appendMessages,
 }));
 
 let server;
@@ -48,16 +52,16 @@ afterAll(() => {
 
 beforeEach(() => {
   mocks.createCompletion.mockReset();
-  mocks.readJSON.mockReset();
-  mocks.writeJSON.mockReset();
-  mocks.appendToChatHistory.mockReset();
+  mocks.getConversation.mockReset();
+  mocks.createConversation.mockReset();
+  mocks.updateConversation.mockReset();
+  mocks.touchConversation.mockReset();
+  mocks.appendMessages.mockReset();
 
-  mocks.readJSON.mockImplementation((relativePath) => {
-    if (relativePath === 'chats/index.json') {
-      return [];
-    }
-    return [];
-  });
+  mocks.getConversation.mockResolvedValue(null);
+  mocks.createConversation.mockResolvedValue({ id: 'test-chat-id' });
+  mocks.touchConversation.mockResolvedValue();
+  mocks.appendMessages.mockResolvedValue();
 });
 
 describe('POST /api/assistant', () => {

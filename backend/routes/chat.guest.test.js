@@ -3,9 +3,11 @@ import express from 'express';
 
 const mocks = vi.hoisted(() => ({
   createCompletion: vi.fn(),
-  readJSON: vi.fn(),
-  writeJSON: vi.fn(),
-  appendToChatHistory: vi.fn(),
+  getConversation: vi.fn(),
+  createConversation: vi.fn(),
+  updateConversation: vi.fn(),
+  touchConversation: vi.fn(),
+  appendMessages: vi.fn(),
 }));
 
 vi.mock('../llm.js', () => ({
@@ -19,10 +21,12 @@ vi.mock('../llm.js', () => ({
   }),
 }));
 
-vi.mock('../store/jsonStore.js', () => ({
-  readJSON: mocks.readJSON,
-  writeJSON: mocks.writeJSON,
-  appendToChatHistory: mocks.appendToChatHistory,
+vi.mock('../store/dbStore.js', () => ({
+  getConversation: mocks.getConversation,
+  createConversation: mocks.createConversation,
+  updateConversation: mocks.updateConversation,
+  touchConversation: mocks.touchConversation,
+  appendMessages: mocks.appendMessages,
 }));
 
 let server;
@@ -57,16 +61,16 @@ afterAll(() => {
 
 beforeEach(() => {
   mocks.createCompletion.mockReset();
-  mocks.readJSON.mockReset();
-  mocks.writeJSON.mockReset();
-  mocks.appendToChatHistory.mockReset();
+  mocks.getConversation.mockReset();
+  mocks.createConversation.mockReset();
+  mocks.updateConversation.mockReset();
+  mocks.touchConversation.mockReset();
+  mocks.appendMessages.mockReset();
 
-  mocks.readJSON.mockImplementation((relativePath) => {
-    if (relativePath === 'chats/index.json') {
-      return [];
-    }
-    return [];
-  });
+  mocks.getConversation.mockResolvedValue(null);
+  mocks.createConversation.mockResolvedValue({ id: 'test-chat-id' });
+  mocks.touchConversation.mockResolvedValue();
+  mocks.appendMessages.mockResolvedValue();
 });
 
 describe('POST /api/chat guest translation routing', () => {
@@ -129,7 +133,7 @@ I'd be happy to help book lunch for tomorrow! Could you please tell me your name
       },
     });
 
-    const savedMessages = mocks.appendToChatHistory.mock.calls[0][1];
+    const savedMessages = mocks.appendMessages.mock.calls[0][1];
     expect(savedMessages[1]).toMatchObject({
       speaker: 'assistant',
       displayText: responseText,
@@ -177,7 +181,7 @@ I'd be happy to help book lunch for tomorrow! Could you please tell me your name
       },
     });
 
-    const savedMessages = mocks.appendToChatHistory.mock.calls[0][1];
+    const savedMessages = mocks.appendMessages.mock.calls[0][1];
     expect(savedMessages[1]).toMatchObject({
       speaker: 'system',
       displayText: clarificationText,
@@ -257,8 +261,8 @@ Hello! I'd be happy to help you book a room! What type of room would you like?`,
       ])
     );
 
-    expect(mocks.appendToChatHistory).toHaveBeenCalledTimes(1);
-    const savedMessages = mocks.appendToChatHistory.mock.calls[0][1];
+    expect(mocks.appendMessages).toHaveBeenCalledTimes(1);
+    const savedMessages = mocks.appendMessages.mock.calls[0][1];
     expect(savedMessages).toHaveLength(2);
     expect(savedMessages[0]).toMatchObject({
       speaker: 'guest',
@@ -325,7 +329,7 @@ I'd be happy to help book lunch for tomorrow! Could you please tell me: 1. **You
     expect(retryMessages.at(-1).content).toContain('Retry');
     expect(retryMessages.at(-1).content).toContain('[Host]: hỏi khách tên của khách và món khách ăn');
 
-    const savedMessages = mocks.appendToChatHistory.mock.calls[0][1];
+    const savedMessages = mocks.appendMessages.mock.calls[0][1];
     expect(savedMessages[1]).toMatchObject({
       speaker: 'assistant',
       displayText: 'Could you please tell me your name and what dish you would like to have?',
