@@ -98,6 +98,10 @@ export function fetchLunchOrders() {
   return request('/lunch_orders');
 }
 
+export function fetchCustomers() {
+  return request('/customers');
+}
+
 export function fetchChats(type) {
   const query = type ? `?type=${encodeURIComponent(type)}` : '';
   return request(`/chats${query}`);
@@ -206,6 +210,34 @@ export function updateLunchOrder(id, data) {
 
 export function deleteLunchOrder(id) {
   return fetch(apiUrl(`/lunch_orders/${encodeURIComponent(id)}`), {
+    method: 'DELETE',
+  }).then((res) => {
+    if (!res.ok) {
+      return res.json().then((body) => {
+        throw new Error(body.error || `Delete failed with status ${res.status}`);
+      });
+    }
+  });
+}
+
+// --- Customers CRUD ---
+
+export function createCustomer(data) {
+  return request('/customers', {
+    method: 'POST',
+    body: JSON.stringify(data),
+  });
+}
+
+export function updateCustomer(id, data) {
+  return request(`/customers/${encodeURIComponent(id)}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteCustomer(id) {
+  return fetch(apiUrl(`/customers/${encodeURIComponent(id)}`), {
     method: 'DELETE',
   }).then((res) => {
     if (!res.ok) {
