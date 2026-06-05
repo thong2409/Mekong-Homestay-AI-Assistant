@@ -188,8 +188,13 @@ export default function App() {
   }, [activeChatId]);
 
   const handleUpdateChat = useCallback(async (chatId, data) => {
-    const updated = await updateChat(chatId, data);
-    setChats((prev) => prev.map((c) => (c.id === chatId ? updated : c)));
+    try {
+      const updated = await updateChat(chatId, data);
+      if (!updated) return;
+      setChats((prev) => prev.map((c) => (c.id === chatId ? updated : c)));
+    } catch (err) {
+      setError(`Lỗi cập nhật chat: ${err.message}`);
+    }
   }, []);
 
   // Float chat management
