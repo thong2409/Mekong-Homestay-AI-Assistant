@@ -7,5 +7,6 @@ export const rooms = pgTable('rooms', {
   checkIn: text('check_in'),
   checkOut: text('check_out'),
   status: text('status').default('confirmed'),
+  customerId: uuid('customer_id'),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull(),
 });
