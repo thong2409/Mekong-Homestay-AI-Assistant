@@ -5,12 +5,14 @@ import {
   createRoom, updateRoom, deleteRoom,
   createMarketTour, updateMarketTour, deleteMarketTour,
   createLunchOrder, updateLunchOrder, deleteLunchOrder,
+  createCustomer, updateCustomer, deleteCustomer,
 } from '../services/apiClient';
 
 const SUB_TABS = [
   { key: 'rooms', label: '🏠 Phòng' },
   { key: 'market_tours', label: '🚤 Chợ nổi' },
   { key: 'lunch_orders', label: '🍜 Bữa trưa' },
+  { key: 'customers', label: '👤 Khách hàng' },
 ];
 
 const COLUMNS = {
@@ -35,6 +37,13 @@ const COLUMNS = {
     { key: 'num_people', label: 'Số người' },
     { key: 'status', label: 'Trạng thái' },
   ],
+  customers: [
+    { key: 'name', label: 'Tên' },
+    { key: 'birth_year', label: 'Năm sinh' },
+    { key: 'nationality', label: 'Quốc tịch' },
+    { key: 'phone', label: 'SĐT' },
+    { key: 'id_number', label: 'CCCD/Hộ chiếu' },
+  ],
 };
 
 const FORM_FIELDS = {
@@ -56,20 +65,28 @@ const FORM_FIELDS = {
     { key: 'date', label: 'Ngày', placeholder: 'VD: 2026-06-20' },
     { key: 'num_people', label: 'Số người', type: 'number', placeholder: 'VD: 2' },
   ],
+  customers: [
+    { key: 'name', label: 'Tên khách', required: true, placeholder: 'VD: Nguyễn Văn A' },
+    { key: 'birth_year', label: 'Năm sinh', placeholder: 'VD: 1990' },
+    { key: 'nationality', label: 'Quốc tịch', placeholder: 'VD: Việt Nam' },
+    { key: 'phone', label: 'SĐT', placeholder: 'VD: 0912345678' },
+    { key: 'id_number', label: 'CCCD/Hộ chiếu', placeholder: 'VD: 123456789' },
+  ],
 };
 
 const API = {
   rooms: { create: createRoom, update: updateRoom, delete: deleteRoom },
   market_tours: { create: createMarketTour, update: updateMarketTour, delete: deleteMarketTour },
   lunch_orders: { create: createLunchOrder, update: updateLunchOrder, delete: deleteLunchOrder },
+  customers: { create: createCustomer, update: updateCustomer, delete: deleteCustomer },
 };
 
-export default function OperationsView({ rooms, marketTours, lunchOrders, onDataChange, onError }) {
+export default function OperationsView({ rooms, marketTours, lunchOrders, customers, onDataChange, onError }) {
   const [activeSubTab, setActiveSubTab] = useState('rooms');
   const [modalOpen, setModalOpen] = useState(false);
   const [editingItem, setEditingItem] = useState(null);
 
-  const dataByTab = { rooms, market_tours: marketTours, lunch_orders: lunchOrders };
+  const dataByTab = { rooms, market_tours: marketTours, lunch_orders: lunchOrders, customers };
   const currentData = dataByTab[activeSubTab];
   const currentColumns = COLUMNS[activeSubTab];
   const currentFields = FORM_FIELDS[activeSubTab];
