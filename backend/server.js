@@ -9,7 +9,7 @@ import { operationsRouter } from './routes/operations.js';
 import { tourRouter } from './routes/tour.js';
 import { assistantRouter } from './routes/assistant.js';
 import { adminRouter } from './routes/admin.js';
-import { readJSON } from './store/jsonStore.js';
+import { listTours, listNotes, listReminders } from './store/dbStore.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -30,16 +30,31 @@ app.use('/api/assistant', assistantRouter);
 app.use('/api/data/config', express.static('data/config'));
 
 // GET endpoints for persisted data (so frontend can reload on refresh)
-app.get('/api/tours', (_req, res) => {
-  res.json(readJSON('tours.json'));
+app.get('/api/tours', async (_req, res) => {
+  try {
+    res.json(await listTours());
+  } catch (err) {
+    console.error('Error reading tours:', err);
+    res.status(500).json({ error: 'Không thể đọc dữ liệu tours.' });
+  }
 });
 
-app.get('/api/notes', (_req, res) => {
-  res.json(readJSON('notes.json'));
+app.get('/api/notes', async (_req, res) => {
+  try {
+    res.json(await listNotes());
+  } catch (err) {
+    console.error('Error reading notes:', err);
+    res.status(500).json({ error: 'Không thể đọc dữ liệu notes.' });
+  }
 });
 
-app.get('/api/reminders', (_req, res) => {
-  res.json(readJSON('reminders.json'));
+app.get('/api/reminders', async (_req, res) => {
+  try {
+    res.json(await listReminders());
+  } catch (err) {
+    console.error('Error reading reminders:', err);
+    res.status(500).json({ error: 'Không thể đọc dữ liệu reminders.' });
+  }
 });
 
 app.use('/api', operationsRouter);
