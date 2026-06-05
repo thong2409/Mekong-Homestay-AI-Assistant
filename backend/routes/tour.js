@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { TOUR_TOOLS } from '../tools/tourDefinitions.js';
 import { buildTourSystemPrompt } from '../prompts/tourMode.js';
 import { generateTourConfirmationText, executeTourAction } from '../handlers/tourExecutor.js';
-import { readJSON, writeJSON } from '../store/jsonStore.js';
+import { listTourSessions, getTourSession, createTourSession, updateTourSession, listTourTemplates, listTourNotes, createTourNote } from '../store/dbStore.js';
 import { getLLMClient, getModel } from '../llm.js';
 import { correctTranscript, containsVietnameseChars } from '../handlers/corrector.js';
 
@@ -19,52 +19,23 @@ function speakerLabel(role) {
   return labels[role] || role || 'Unknown';
 }
 
-function ensureTourSession(sessionId, tourName) {
+async function ensureTourSession(sessionId, _tourName) {
   if (sessionId) {
-    const sessions = readJSON('tour_sessions.json');
-    const existing = sessions.find((s) => s.id === sessionId);
-    if (existing) return existing;
+    return await getTourSession(sessionId);
   }
   return null;
 }
 
-function createTourSession(tourName, tourTemplateId) {
-  const now = new Date().toISOString();
-  const id = `tour_session_${Date.now()}`;
-  const session = {
-    id,
-    tour_template_id: tourTemplateId || '',
-    tour_name: tourName,
-    current_stop: 'welcome',
-    num_guests: undefined,
-    language: 'en',
-    status: 'active',
-    started_at: now,
-    ended_at: null,
-    messages: [],
-    notes: [],
-  };
-  const sessions = readJSON('tour_sessions.json');
-  sessions.push(session);
-  writeJSON('tour_sessions.json', sessions);
-  return session;
+async function addMessageToSession(sessionId, message) {
+  const session = await getTourSession(sessionId);
+  if (!session) return;
+  const messages = [...(session.messages || []), message];
+  await updateTourSession(sessionId, { messages });
 }
 
-function addMessageToSession(sessionId, message) {
-  const sessions = readJSON('tour_sessions.json');
-  const idx = sessions.findIndex((s) => s.id === sessionId);
-  if (idx === -1) return;
-  sessions[idx].messages.push(message);
-  writeJSON('tour_sessions.json', sessions);
-}
-
-function updateSessionStop(sessionId, currentStop) {
+async function updateSessionStop(sessionId, currentStop) {
   if (!sessionId || !currentStop) return;
-  const sessions = readJSON('tour_sessions.json');
-  const idx = sessions.findIndex((s) => s.id === sessionId);
-  if (idx === -1) return;
-  sessions[idx].current_stop = currentStop;
-  writeJSON('tour_sessions.json', sessions);
+  await updateTourSession(sessionId, { currentStop });
 }
 
 const router = Router();
@@ -82,19 +53,23 @@ router.post('/chat', async (req, res) => {
     }
 
     // Ensure session exists or create one
-    let session = sessionId ? ensureTourSession(sessionId, tourName) : null;
+    let session = sessionId ? await ensureTourSession(sessionId, tourName) : null;
     if (!session) {
       // Try to match a template, or create a generic session
-      const templates = readJSON('tour_templates.json');
+      const templates = await listTourTemplates();
       const template = (tourName && templates.find((t) => t.name === tourName)) || null;
-      session = createTourSession(tourName || 'Chưa chọn tour', template?.id || '');
+      session = await createTourSession({
+        id: `tour_session_${Date.now()}`,
+        tourName: tourName || 'Chưa chọn tour',
+        tourTemplateId: template?.id || '',
+      });
     }
 
     const activeSessionId = session?.id || sessionId;
 
     // Update current stop if provided
     if (activeSessionId && currentStop) {
-      updateSessionStop(activeSessionId, currentStop);
+      await updateSessionStop(activeSessionId, currentStop);
     }
 
     // --- AI Correction Gate ---
@@ -155,7 +130,7 @@ router.post('/chat', async (req, res) => {
     };
 
     if (activeSessionId) {
-      addMessageToSession(activeSessionId, userMsg);
+      await addMessageToSession(activeSessionId, userMsg);
     }
 
     // Case 1: LLM calls a function
@@ -189,7 +164,7 @@ router.post('/chat', async (req, res) => {
     };
 
     if (activeSessionId) {
-      addMessageToSession(activeSessionId, assistantMsg);
+      await addMessageToSession(activeSessionId, assistantMsg);
     }
 
     res.json({
@@ -311,7 +286,7 @@ router.post('/notes', async (req, res) => {
       return res.status(400).json({ error: 'note_type and content are required' });
     }
 
-    const result = executeTourAction('log_tour_note', { note_type, content, guest_id }, sessionId);
+    const result = await executeTourAction('log_tour_note', { note_type, content, guest_id }, sessionId);
 
     if (result.success) {
       return res.json(result);
@@ -324,14 +299,13 @@ router.post('/notes', async (req, res) => {
 });
 
 // GET /api/tour/templates — Return tour templates
-router.get('/templates', (_req, res) => {
-  res.json(readJSON('tour_templates.json'));
+router.get('/templates', async (_req, res) => {
+  res.json(await listTourTemplates());
 });
 
 // GET /api/tour/sessions/:id — Get full session
-router.get('/sessions/:id', (req, res) => {
-  const sessions = readJSON('tour_sessions.json');
-  const session = sessions.find((s) => s.id === req.params.id);
+router.get('/sessions/:id', async (req, res) => {
+  const session = await getTourSession(req.params.id);
   if (!session) {
     return res.status(404).json({ error: 'Không tìm thấy tour session.' });
   }
@@ -341,43 +315,44 @@ router.get('/sessions/:id', (req, res) => {
 // POST /api/tour/end — End session + generate summary
 router.post('/end', async (req, res) => {
   try {
-    const { sessionId, tourName } = req.body;
+    const { sessionId } = req.body;
 
     if (!sessionId) {
       return res.status(400).json({ error: 'sessionId is required' });
     }
 
     // Find and end the session
-    const sessions = readJSON('tour_sessions.json');
-    const idx = sessions.findIndex((s) => s.id === sessionId);
-    if (idx === -1) {
+    const session = await getTourSession(sessionId);
+    if (!session) {
       return res.status(404).json({ error: 'Không tìm thấy tour session.' });
     }
 
-    sessions[idx].status = 'completed';
-    sessions[idx].ended_at = new Date().toISOString();
-    writeJSON('tour_sessions.json', sessions);
+    await updateTourSession(sessionId, {
+      status: 'completed',
+      endedAt: new Date().toISOString(),
+    });
 
-    const session = sessions[idx];
+    // Re-read the updated session
+    const updatedSession = await getTourSession(sessionId);
 
     // Get notes for this session
-    const allNotes = readJSON('tour_notes.json');
-    const sessionNotes = allNotes.filter((n) => n.tour_session_id === sessionId);
+    const allNotes = await listTourNotes();
+    const sessionNotes = allNotes.filter((n) => n.tourSessionId === sessionId);
 
     // Generate summary via LLM
     const llm = getLLMClient();
-    const systemPrompt = buildTourSystemPrompt(session.tour_name, 'Kết thúc tour');
+    const systemPrompt = buildTourSystemPrompt(updatedSession.tourName, 'Kết thúc tour');
 
     const summaryPrompt = `Tạo tổng kết ngắn gọn cho tour vừa kết thúc bằng tiếng Việt.
 
 Thông tin tour:
-- Tour: ${session.tour_name}
-- Bắt đầu: ${session.started_at}
-- Kết thúc: ${session.ended_at}
-- Số khách: ${session.num_guests || 'không rõ'}
+- Tour: ${updatedSession.tourName}
+- Bắt đầu: ${updatedSession.startedAt}
+- Kết thúc: ${updatedSession.endedAt}
+- Số khách: ${updatedSession.numGuests || 'không rõ'}
 
 Tin nhắn trong tour:
-${session.messages.map((m) => `[${m.speaker}]: ${m.displayText}`).join('\n')}
+${(updatedSession.messages || []).map((m) => `[${m.speaker}]: ${m.displayText}`).join('\n')}
 
 Ghi chú tour:
 ${sessionNotes.map((n) => `- [${n.type}] ${n.content}`).join('\n')}
@@ -401,9 +376,9 @@ Ngắn gọn, dạng gạch đầu dòng.`;
 
     res.json({
       success: true,
-      message: `Đã kết thúc tour ${session.tour_name}`,
+      message: `Đã kết thúc tour ${updatedSession.tourName}`,
       summary: completion.choices[0].message.content || '',
-      session,
+      session: updatedSession,
     });
   } catch (error) {
     console.error('Tour end error:', error.message);

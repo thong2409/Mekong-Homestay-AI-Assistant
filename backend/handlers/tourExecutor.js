@@ -1,5 +1,5 @@
 import { v4 as uuidv4 } from 'uuid';
-import { readJSON, writeJSON } from '../store/jsonStore.js';
+import { createTourSession, updateTourSession, createTourNote, getTourSession } from '../store/dbStore.js';
 
 export function generateTourConfirmationText(toolName, args) {
   switch (toolName) {
@@ -12,72 +12,52 @@ export function generateTourConfirmationText(toolName, args) {
   }
 }
 
-export function executeTourAction(toolName, args, sessionId) {
+export async function executeTourAction(toolName, args, sessionId) {
   const now = new Date().toISOString();
 
   switch (toolName) {
     case 'start_tour_session': {
       const id = `tour_session_${Date.now()}`;
-      const session = {
+      const session = await createTourSession({
         id,
-        tour_template_id: args.tour_template_id || '',
-        tour_name: args.tour_name,
-        current_stop: 'welcome',
-        num_guests: args.num_guests || undefined,
+        tourTemplateId: args.tour_template_id || '',
+        tourName: args.tour_name,
+        currentStop: 'welcome',
+        numGuests: args.num_guests || undefined,
         language: args.language || 'en',
         status: 'active',
-        started_at: now,
-        ended_at: null,
-        messages: [],
-        notes: [],
-      };
-      const sessions = readJSON('tour_sessions.json');
-      sessions.push(session);
-      writeJSON('tour_sessions.json', sessions);
+        startedAt: now,
+      });
       return { success: true, savedItem: session, message: `Đã bắt đầu tour ${args.tour_name}` };
     }
 
     case 'log_tour_note': {
-      const id = uuidv4();
-      const note = {
-        id,
-        tour_session_id: sessionId,
+      const note = await createTourNote({
+        id: uuidv4(),
+        tourSessionId: sessionId,
         type: args.note_type,
         content: args.content,
-        guest_id: args.guest_id || undefined,
-        created_at: now,
-      };
-      const notes = readJSON('tour_notes.json');
-      notes.push(note);
-      writeJSON('tour_notes.json', notes);
-
-      // Also add note ref to session
+        guestId: args.guest_id || undefined,
+        createdAt: now,
+      });
+      // Also append note to session
       if (sessionId) {
-        const sessions = readJSON('tour_sessions.json');
-        const session = sessions.find((s) => s.id === sessionId);
+        const session = await getTourSession(sessionId);
         if (session) {
-          session.notes.push(note.id);
-          writeJSON('tour_sessions.json', sessions);
+          const notes = [...(session.notes || []), note.id];
+          await updateTourSession(sessionId, { notes });
         }
       }
-
       return { success: true, savedItem: note, message: 'Đã lưu ghi chú tour' };
     }
 
     case 'end_tour_session': {
-      const sessions = readJSON('tour_sessions.json');
-      const idx = sessions.findIndex((s) => s.id === args.tour_id);
-      if (idx === -1) {
+      const session = await getTourSession(args.tour_id);
+      if (!session) {
         return { success: false, error: `Không tìm thấy tour với mã ${args.tour_id}` };
       }
-      sessions[idx].status = 'completed';
-      sessions[idx].ended_at = now;
-      writeJSON('tour_sessions.json', sessions);
-      return {
-        success: true,
-        savedItem: sessions[idx],
-        message: `Đã kết thúc tour ${sessions[idx].tour_name}`,
-      };
+      await updateTourSession(args.tour_id, { status: 'completed', endedAt: now });
+      return { success: true, savedItem: { ...session, status: 'completed', ended_at: now }, message: `Đã kết thúc tour ${session.tour_name}` };
     }
 
     default:
