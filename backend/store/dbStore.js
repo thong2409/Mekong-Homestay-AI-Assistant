@@ -1,0 +1,439 @@
+import { eq, and, desc } from 'drizzle-orm';
+import { v4 as uuidv4 } from 'uuid';
+import { db } from '../db/index.js';
+import {
+  guests,
+  conversations,
+  messages,
+  tours,
+  notes,
+  reminders,
+  rooms,
+  marketTours,
+  lunchOrders,
+  tourSessions,
+  tourNotes,
+  tourTemplates,
+} from '../db/schema/index.js';
+
+// ---- Guests ----
+
+export async function upsertGuest(guestName, checkinDate, checkoutDate, extra = {}) {
+  if (!guestName || !checkinDate || !checkoutDate) return null;
+  const existing = await db.select()
+    .from(guests)
+    .where(and(
+      eq(guests.guestName, guestName),
+      eq(guests.checkinDate, checkinDate),
+      eq(guests.checkoutDate, checkoutDate),
+    ));
+  if (existing.length > 0) {
+    await db.update(guests)
+      .set({ ...extra, updatedAt: new Date() })
+      .where(and(
+        eq(guests.guestName, guestName),
+        eq(guests.checkinDate, checkinDate),
+        eq(guests.checkoutDate, checkoutDate),
+      ));
+    return existing[0];
+  }
+  const inserted = await db.insert(guests).values({
+    guestName,
+    checkinDate,
+    checkoutDate,
+    from: extra.from || null,
+    trait: extra.trait || null,
+  }).returning();
+  return inserted[0];
+}
+
+// ---- Conversations ----
+
+export async function listConversations(type = null) {
+  let query = db.select().from(conversations).orderBy(desc(conversations.lastMessageAt));
+  if (type) {
+    query = query.where(eq(conversations.type, type));
+  }
+  return query;
+}
+
+export async function getConversation(id) {
+  const rows = await db.select().from(conversations).where(eq(conversations.id, id));
+  return rows[0] || null;
+}
+
+export async function createConversation(overrides = {}) {
+  const now = new Date().toISOString();
+  const id = overrides.id || uuidv4();
+  const chat = {
+    id,
+    name: overrides.name || 'New Chat',
+    type: overrides.type || 'translation',
+    language: overrides.language || null,
+    status: overrides.status || 'active',
+    guestName: overrides.guestName || null,
+    checkinDate: overrides.checkinDate || null,
+    checkoutDate: overrides.checkoutDate || null,
+    createdAt: overrides.createdAt || now,
+    lastMessageAt: overrides.lastMessageAt || now,
+    updatedAt: now,
+  };
+  await db.insert(conversations).values(chat);
+  return chat;
+}
+
+export async function updateConversation(id, data) {
+  const now = new Date().toISOString();
+  const dbData = { updatedAt: now };
+  if (data.name !== undefined) dbData.name = data.name;
+  if (data.type !== undefined) dbData.type = data.type;
+  if (data.language !== undefined) dbData.language = data.language;
+  if (data.status !== undefined) dbData.status = data.status;
+  if (data.guestName !== undefined) dbData.guestName = data.guestName;
+  if (data.checkinDate !== undefined) dbData.checkinDate = data.checkinDate;
+  if (data.checkoutDate !== undefined) dbData.checkoutDate = data.checkoutDate;
+  if (data.lastMessageAt !== undefined) dbData.lastMessageAt = data.lastMessageAt;
+
+  const rows = await db.update(conversations)
+    .set(dbData)
+    .where(eq(conversations.id, id))
+    .returning();
+  return rows[0] || null;
+}
+
+export async function deleteConversation(id) {
+  await db.delete(conversations).where(eq(conversations.id, id));
+}
+
+export async function touchConversation(id) {
+  const now = new Date().toISOString();
+  await db.update(conversations)
+    .set({ lastMessageAt: now, updatedAt: now })
+    .where(eq(conversations.id, id));
+}
+
+// ---- Messages ----
+
+export async function listMessages(conversationId) {
+  return db.select()
+    .from(messages)
+    .where(eq(messages.conversationId, conversationId))
+    .orderBy(messages.sequenceIndex);
+}
+
+export async function appendMessages(conversationId, newMessages) {
+  if (!Array.isArray(newMessages) || newMessages.length === 0) return [];
+
+  const existing = await db.select({ idx: messages.sequenceIndex })
+    .from(messages)
+    .where(eq(messages.conversationId, conversationId))
+    .orderBy(desc(messages.sequenceIndex))
+    .limit(1);
+  let nextSeq = existing.length > 0 ? existing[0].idx + 1 : 0;
+
+  const rows = newMessages.map((m) => ({
+    id: m.id || `chat-${Date.now()}-${nextSeq}`,
+    conversationId,
+    sequenceIndex: nextSeq++,
+    speaker: m.speaker,
+    displayText: m.displayText,
+    language: m.language || null,
+    timestamp: m.timestamp || new Date().toISOString(),
+    speech: m.speech || null,
+    toolName: m.toolName || null,
+    arguments: m.arguments || null,
+    status: m.status || null,
+    result: m.result || null,
+    parentMessageId: m.parentMessageId || null,
+    metadata: m.metadata || {},
+  }));
+
+  await db.insert(messages).values(rows);
+
+  // FIFO cap at 200
+  const total = await db.select({ count: messages.id })
+    .from(messages)
+    .where(eq(messages.conversationId, conversationId));
+  const count = total.length;
+  if (count > 200) {
+    const oldest = await db.select({ id: messages.id })
+      .from(messages)
+      .where(eq(messages.conversationId, conversationId))
+      .orderBy(messages.sequenceIndex)
+      .limit(count - 200);
+    for (const row of oldest) {
+      await db.delete(messages).where(eq(messages.id, row.id));
+    }
+  }
+
+  return rows;
+}
+
+export async function getMessagesWithoutEmbedding() {
+  return db.select()
+    .from(messages)
+    .where(eq(messages.embedding, null));
+}
+
+export async function countMessagesWithoutEmbedding() {
+  const result = await getMessagesWithoutEmbedding();
+  return result.length;
+}
+
+// ---- Tours ----
+
+export async function listTours() {
+  return db.select().from(tours).orderBy(desc(tours.createdAt));
+}
+
+export async function createTour(data) {
+  const tour = {
+    id: data.id || uuidv4(),
+    tourName: data.tourName || data.tour_name,
+    date: data.date || null,
+    time: data.time || null,
+    numGuests: data.numGuests || data.num_guests || null,
+    status: data.status || 'pending',
+    createdAt: data.createdAt || new Date().toISOString(),
+  };
+  await db.insert(tours).values(tour);
+  return tour;
+}
+
+// ---- Notes ----
+
+export async function listNotes() {
+  return db.select().from(notes).orderBy(desc(notes.createdAt));
+}
+
+export async function createNote(data) {
+  const note = {
+    id: data.id || uuidv4(),
+    guestId: data.guestId || data.guest_id || null,
+    category: data.category || null,
+    content: data.content,
+    createdAt: data.createdAt || new Date().toISOString(),
+  };
+  await db.insert(notes).values(note);
+  return note;
+}
+
+// ---- Reminders ----
+
+export async function listReminders() {
+  return db.select().from(reminders).orderBy(desc(reminders.createdAt));
+}
+
+export async function createReminder(data) {
+  const reminder = {
+    id: data.id || uuidv4(),
+    task: data.task,
+    time: data.time || null,
+    channel: data.channel || 'popup',
+    status: data.status || 'active',
+    createdAt: data.createdAt || new Date().toISOString(),
+  };
+  await db.insert(reminders).values(reminder);
+  return reminder;
+}
+
+// ---- Rooms ----
+
+export async function listRooms() {
+  return db.select().from(rooms).orderBy(desc(rooms.createdAt));
+}
+
+export async function createRoom(data) {
+  const room = {
+    id: data.id || uuidv4(),
+    guestName: data.guestName || data.guest_name,
+    roomType: data.roomType || data.room_type,
+    checkIn: data.checkIn || data.check_in || null,
+    checkOut: data.checkOut || data.check_out || null,
+    status: data.status || 'confirmed',
+    createdAt: data.createdAt || new Date().toISOString(),
+  };
+  await db.insert(rooms).values(room);
+  return room;
+}
+
+export async function updateRoom(id, data) {
+  const dbData = {};
+  if (data.guestName !== undefined) dbData.guestName = data.guestName;
+  if (data.roomType !== undefined) dbData.roomType = data.roomType;
+  if (data.checkIn !== undefined) dbData.checkIn = data.checkIn;
+  if (data.checkOut !== undefined) dbData.checkOut = data.checkOut;
+  if (data.status !== undefined) dbData.status = data.status;
+  const rows = await db.update(rooms).set(dbData).where(eq(rooms.id, id)).returning();
+  return rows[0] || null;
+}
+
+export async function deleteRoom(id) {
+  await db.delete(rooms).where(eq(rooms.id, id));
+}
+
+// ---- Market Tours ----
+
+export async function listMarketTours() {
+  return db.select().from(marketTours).orderBy(desc(marketTours.createdAt));
+}
+
+export async function createMarketTour(data) {
+  const mt = {
+    id: data.id || uuidv4(),
+    marketName: data.marketName || data.market_name,
+    date: data.date || null,
+    time: data.time || null,
+    numGuests: data.numGuests || data.num_guests || null,
+    status: data.status || 'confirmed',
+    createdAt: data.createdAt || new Date().toISOString(),
+  };
+  await db.insert(marketTours).values(mt);
+  return mt;
+}
+
+export async function updateMarketTour(id, data) {
+  const dbData = {};
+  if (data.marketName !== undefined) dbData.marketName = data.marketName;
+  if (data.date !== undefined) dbData.date = data.date;
+  if (data.time !== undefined) dbData.time = data.time;
+  if (data.numGuests !== undefined) dbData.numGuests = data.numGuests;
+  if (data.status !== undefined) dbData.status = data.status;
+  const rows = await db.update(marketTours).set(dbData).where(eq(marketTours.id, id)).returning();
+  return rows[0] || null;
+}
+
+export async function deleteMarketTour(id) {
+  await db.delete(marketTours).where(eq(marketTours.id, id));
+}
+
+// ---- Lunch Orders ----
+
+export async function listLunchOrders() {
+  return db.select().from(lunchOrders).orderBy(desc(lunchOrders.createdAt));
+}
+
+export async function createLunchOrder(data) {
+  const lo = {
+    id: data.id || uuidv4(),
+    guestName: data.guestName || data.guest_name,
+    date: data.date || null,
+    dish: data.dish,
+    numPeople: data.numPeople || data.num_people || null,
+    status: data.status || 'confirmed',
+    createdAt: data.createdAt || new Date().toISOString(),
+  };
+  await db.insert(lunchOrders).values(lo);
+  return lo;
+}
+
+export async function updateLunchOrder(id, data) {
+  const dbData = {};
+  if (data.guestName !== undefined) dbData.guestName = data.guestName;
+  if (data.date !== undefined) dbData.date = data.date;
+  if (data.dish !== undefined) dbData.dish = data.dish;
+  if (data.numPeople !== undefined) dbData.numPeople = data.numPeople;
+  if (data.status !== undefined) dbData.status = data.status;
+  const rows = await db.update(lunchOrders).set(dbData).where(eq(lunchOrders.id, id)).returning();
+  return rows[0] || null;
+}
+
+export async function deleteLunchOrder(id) {
+  await db.delete(lunchOrders).where(eq(lunchOrders.id, id));
+}
+
+// ---- Tour Sessions ----
+
+export async function listTourSessions() {
+  return db.select().from(tourSessions).orderBy(desc(tourSessions.startedAt));
+}
+
+export async function getTourSession(id) {
+  const rows = await db.select().from(tourSessions).where(eq(tourSessions.id, id));
+  return rows[0] || null;
+}
+
+export async function createTourSession(data) {
+  await db.insert(tourSessions).values({
+    id: data.id,
+    tourTemplateId: data.tourTemplateId || data.tour_template_id || '',
+    tourName: data.tourName || data.tour_name,
+    currentStop: data.currentStop || data.current_stop || 'welcome',
+    numGuests: data.numGuests || data.num_guests || null,
+    language: data.language || 'en',
+    status: data.status || 'active',
+    startedAt: data.startedAt || data.started_at,
+    endedAt: data.endedAt || data.ended_at || null,
+    messages: data.messages || [],
+    notes: data.notes || [],
+  });
+  return data;
+}
+
+export async function updateTourSession(id, data) {
+  const dbData = {};
+  if (data.currentStop !== undefined) dbData.currentStop = data.currentStop;
+  if (data.current_stop !== undefined) dbData.currentStop = data.current_stop;
+  if (data.status !== undefined) dbData.status = data.status;
+  if (data.endedAt !== undefined) dbData.endedAt = data.endedAt;
+  if (data.ended_at !== undefined) dbData.endedAt = data.ended_at;
+  if (data.messages !== undefined) dbData.messages = data.messages;
+  if (data.notes !== undefined) dbData.notes = data.notes;
+  if (data.numGuests !== undefined) dbData.numGuests = data.numGuests;
+  if (data.num_guests !== undefined) dbData.numGuests = data.num_guests;
+  await db.update(tourSessions).set(dbData).where(eq(tourSessions.id, id));
+}
+
+// ---- Tour Notes ----
+
+export async function listTourNotes() {
+  return db.select().from(tourNotes).orderBy(desc(tourNotes.createdAt));
+}
+
+export async function createTourNote(data) {
+  const note = {
+    id: data.id || uuidv4(),
+    tourSessionId: data.tourSessionId || data.tour_session_id || null,
+    type: data.type || data.note_type || null,
+    content: data.content,
+    guestId: data.guestId || data.guest_id || null,
+    createdAt: data.createdAt || new Date().toISOString(),
+  };
+  await db.insert(tourNotes).values(note);
+  return note;
+}
+
+// ---- Tour Templates ----
+
+export async function listTourTemplates() {
+  return db.select().from(tourTemplates);
+}
+
+// ---- Bulk seed / reset (for admin) ----
+
+export async function seedAll({ tours: tData, notes: nData, reminders: rData, rooms: rmData, marketTours: mtData, lunchOrders: loData }) {
+  await db.delete(messages);
+  await db.delete(conversations);
+  await db.delete(tours);
+  await db.delete(notes);
+  await db.delete(reminders);
+  await db.delete(rooms);
+  await db.delete(marketTours);
+  await db.delete(lunchOrders);
+
+  for (const t of (tData || [])) await createTour(t);
+  for (const n of (nData || [])) await createNote(n);
+  for (const r of (rData || [])) await createReminder(r);
+  for (const r of (rmData || [])) await createRoom(r);
+  for (const m of (mtData || [])) await createMarketTour(m);
+  for (const l of (loData || [])) await createLunchOrder(l);
+
+  return {
+    tours: tData?.length || 0,
+    notes: nData?.length || 0,
+    reminders: rData?.length || 0,
+    rooms: rmData?.length || 0,
+    marketTours: mtData?.length || 0,
+    lunchOrders: loData?.length || 0,
+  };
+}
