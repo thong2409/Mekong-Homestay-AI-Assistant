@@ -1,8 +1,10 @@
 import { useState } from 'react';
 
-export default function Header({ onOpenDiary, onResetSampleData }) {
+export default function Header({ onOpenDiary, onResetSampleData, onEmbedChats }) {
   const [resetConfirm, setResetConfirm] = useState(false);
   const [resetting, setResetting] = useState(false);
+  const [embedding, setEmbedding] = useState(false);
+  const [embedResult, setEmbedResult] = useState(null);
 
   async function handleReset() {
     if (!resetConfirm) {
@@ -16,6 +18,20 @@ export default function Header({ onOpenDiary, onResetSampleData }) {
       await onResetSampleData();
     } finally {
       setResetting(false);
+    }
+  }
+
+  async function handleEmbed() {
+    setEmbedding(true);
+    setEmbedResult(null);
+    try {
+      const result = await onEmbedChats();
+      setEmbedResult(result);
+      setTimeout(() => setEmbedResult(null), 5000);
+    } catch (err) {
+      setEmbedResult({ error: err.message });
+    } finally {
+      setEmbedding(false);
     }
   }
 
@@ -40,12 +56,26 @@ export default function Header({ onOpenDiary, onResetSampleData }) {
           {resetting ? '⏳' : resetConfirm ? '⚠️ Xác nhận reset?' : '🔄 Mẫu'}
         </button>
         <button
+          onClick={handleEmbed}
+          disabled={embedding}
+          className="flex items-center gap-1 px-3 py-2 rounded-xl text-sm font-medium transition-colors min-h-[48px] min-w-[48px] bg-purple-100 text-purple-700 hover:bg-purple-200"
+          aria-label="Embed chats"
+          title="Tạo vector embedding cho tất cả messages chưa được embed"
+        >
+          {embedding ? '⏳' : '🧠 Embed'}
+        </button>
+        <button
           onClick={onOpenDiary}
           className="flex items-center gap-2 px-4 py-2 bg-amber-200 text-amber-900 rounded-xl text-lg font-semibold hover:bg-amber-300 transition-colors min-h-[48px] min-w-[48px]"
           aria-label="Sổ Nhật Ký"
         >
           📒 Sổ Nhật Ký
         </button>
+        {embedResult && (
+          <span className={`text-xs ml-2 ${embedResult.error ? 'text-red-500' : 'text-green-600'}`}>
+            {embedResult.error || embedResult.message || `Total: ${embedResult.total}`}
+          </span>
+        )}
       </div>
     </header>
   );

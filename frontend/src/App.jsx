@@ -12,7 +12,7 @@ import BigCalendar from './components/BigCalendar';
 import TourModeView from './components/TourModeView';
 import FloatingChat from './components/FloatingChat';
 import { useSpeech } from './hooks/useSpeech';
-import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, updateChat, fetchRooms, fetchMarketTours, fetchLunchOrders, resetSampleData } from './services/apiClient';
+import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, updateChat, fetchRooms, fetchMarketTours, fetchLunchOrders, resetSampleData, embedChats } from './services/apiClient';
 
 let messageIdCounter = 0;
 function nextId() {
@@ -1111,7 +1111,7 @@ export default function App() {
       />
 
       <div className="flex flex-col flex-1 min-w-0">
-        <Header onOpenDiary={() => setDiaryOpen(true)} onResetSampleData={handleResetSampleData} />
+        <Header onOpenDiary={() => setDiaryOpen(true)} onResetSampleData={handleResetSampleData} onEmbedChats={embedChats} />
 
         {activeTab === 'chats' ? (
           <>
