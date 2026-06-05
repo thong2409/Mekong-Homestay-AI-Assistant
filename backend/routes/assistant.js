@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { TOOLS } from '../tools/definitions.js';
 import { buildAssistantAgentSystemPrompt } from '../prompts/assistantAgent.js';
 import { generateConfirmationText, executeAction } from '../handlers/toolExecutor.js';
-import { readJSON, writeJSON, appendToChatHistory } from '../store/jsonStore.js';
+import { getConversation, createConversation, updateConversation, touchConversation, appendMessages } from '../store/dbStore.js';
 import { getLLMClient, getModel } from '../llm.js';
 import { correctTranscript, containsVietnameseChars } from '../handlers/corrector.js';
 import { speechForAssistantResponse } from '../speech.js';
@@ -73,54 +73,37 @@ function hasToolCalls(message) {
 
 // ---- Chat management ----
 
-function ensureChat(chatId, text) {
-  const chats = readJSON('chats/index.json');
+async function ensureChat(chatId, text) {
   const now = new Date().toISOString();
 
   if (chatId) {
-    const existing = chats.find((c) => c.id === chatId);
+    const existing = await getConversation(chatId);
     if (existing) {
-      let dirty = false;
+      const updates = {};
       if (existing.name === 'New Chat' && text && text.trim()) {
         const clean = text.trim().slice(0, 40);
-        existing.name = clean;
-        dirty = true;
+        updates.name = clean;
       }
-      // Ensure assistant chats are correctly typed (backward compat + pre-create fix)
       if (!existing.type || existing.type !== 'assistant') {
-        existing.type = 'assistant';
-        dirty = true;
+        updates.type = 'assistant';
       }
-      if (dirty) {
-        writeJSON('chats/index.json', chats);
+      if (Object.keys(updates).length > 0) {
+        const updated = await updateConversation(chatId, updates);
+        return updated;
       }
       return existing;
     }
     console.warn(`Chat ${chatId} not found, creating new chat`);
   }
 
-  const id = uuidv4();
-  const cleanName = text && text.trim() ? text.trim().slice(0, 40) : '';
-  const newChat = {
-    id,
-    name: cleanName || 'New Chat',
-    createdAt: now,
-    lastMessageAt: now,
+  return createConversation({
+    name: text && text.trim() ? text.trim().slice(0, 40) : 'New Chat',
     type: 'assistant',
-  };
-  chats.push(newChat);
-  writeJSON('chats/index.json', chats);
-  writeJSON(`chats/chat-${id}.json`, []);
-  return newChat;
+  });
 }
 
-function touchChat(chatId) {
-  const chats = readJSON('chats/index.json');
-  const idx = chats.findIndex((c) => c.id === chatId);
-  if (idx !== -1) {
-    chats[idx].lastMessageAt = new Date().toISOString();
-    writeJSON('chats/index.json', chats);
-  }
+async function touchChat(chatId) {
+  await touchConversation(chatId);
 }
 
 // ---- LLM call ----
@@ -175,7 +158,7 @@ router.post('/', async (req, res) => {
 
     // ---- Chat management ----
     let { chatId } = req.body;
-    const chat = ensureChat(chatId, textForLLM);
+    const chat = await ensureChat(chatId, textForLLM);
     chatId = chat.id;
 
     const llm = getLLMClient();
@@ -252,8 +235,8 @@ router.post('/', async (req, res) => {
           speech,
           timestamp: now,
         };
-        appendToChatHistory(`chats/chat-${chatId}.json`, [userChatMsg, assistantChatMsg]);
-        touchChat(chatId);
+        await appendMessages(chatId, [userChatMsg, assistantChatMsg]);
+        await touchChat(chatId);
         return res.json({
           type: 'message',
           speaker: 'assistant',
@@ -265,8 +248,8 @@ router.post('/', async (req, res) => {
       }
 
       // All other tools require confirmation
-      appendToChatHistory(`chats/chat-${chatId}.json`, [userChatMsg]);
-      touchChat(chatId);
+      await appendMessages(chatId, [userChatMsg]);
+      await touchChat(chatId);
       const confirmationText = generateConfirmationText(fnName, fnArgs);
       const speech = speechForAssistantResponse({ language: 'vi', mode: 'confirmation' });
       return res.json({
@@ -295,8 +278,8 @@ router.post('/', async (req, res) => {
         speech,
         timestamp: now,
       };
-      appendToChatHistory(`chats/chat-${chatId}.json`, [userChatMsg, sysChatMsg]);
-      touchChat(chatId);
+      await appendMessages(chatId, [userChatMsg, sysChatMsg]);
+      await touchChat(chatId);
       return res.json({
         type: 'clarification',
         text: responseText,
@@ -315,8 +298,8 @@ router.post('/', async (req, res) => {
       speech,
       timestamp: now,
     };
-    appendToChatHistory(`chats/chat-${chatId}.json`, [userChatMsg, assistantChatMsg]);
-    touchChat(chatId);
+    await appendMessages(chatId, [userChatMsg, assistantChatMsg]);
+    await touchChat(chatId);
     res.json({
       type: 'message',
       speaker: 'assistant',
