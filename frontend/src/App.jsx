@@ -12,7 +12,7 @@ import BigCalendar from './components/BigCalendar';
 import TourModeView from './components/TourModeView';
 import FloatingChat from './components/FloatingChat';
 import { useSpeech } from './hooks/useSpeech';
-import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, fetchRooms, fetchMarketTours, fetchLunchOrders } from './services/apiClient';
+import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, updateChat, fetchRooms, fetchMarketTours, fetchLunchOrders, resetSampleData } from './services/apiClient';
 
 let messageIdCounter = 0;
 function nextId() {
@@ -186,6 +186,11 @@ export default function App() {
       setError(`Lỗi xóa chat: ${err.message}`);
     }
   }, [activeChatId]);
+
+  const handleUpdateChat = useCallback(async (chatId, data) => {
+    const updated = await updateChat(chatId, data);
+    setChats((prev) => prev.map((c) => (c.id === chatId ? updated : c)));
+  }, []);
 
   // Float chat management
   const handleFloatCreateChat = useCallback(async () => {
@@ -1053,6 +1058,40 @@ export default function App() {
     }
   }, [currentSpeaker, startRecording, clearTranscript]);
 
+  const handleResetSampleData = useCallback(async () => {
+    setError(null);
+    try {
+      const result = await resetSampleData();
+      // Reload all data
+      const [toursRes, notesRes, remindersRes, chatsRes] = await Promise.all([
+        fetch(apiUrl('/tours')),
+        fetch(apiUrl('/notes')),
+        fetch(apiUrl('/reminders')),
+        fetchChats('translation'),
+      ]);
+      fetchRooms().then(setRooms).catch(() => {});
+      fetchMarketTours().then(setMarketTours).catch(() => {});
+      fetchLunchOrders().then(setLunchOrders).catch(() => {});
+
+      if (toursRes.ok) setTours(await toursRes.json());
+      if (notesRes.ok) setNotes(await notesRes.json());
+      if (remindersRes.ok) setReminders(await remindersRes.json());
+
+      if (chatsRes && chatsRes.length > 0) {
+        setChats(chatsRes);
+        setActiveChatId(chatsRes[0].id);
+        const msgs = await fetchChatMessages(chatsRes[0].id);
+        setMessagesByChat((prev) => ({ ...prev, [chatsRes[0].id]: msgs }));
+      }
+
+      // Also reset float chat
+      setFloatChatId(null);
+      setFloatMessages([]);
+    } catch (err) {
+      setError(`Lỗi reset dữ liệu: ${err.message}`);
+    }
+  }, []);
+
   return (
     <div className="flex h-screen max-w-5xl mx-auto bg-gray-50">
       <Sidebar
@@ -1063,10 +1102,11 @@ export default function App() {
         onSelectChat={handleSelectChat}
         onCreateChat={handleCreateChat}
         onDeleteChat={handleDeleteChat}
+        onUpdateChat={handleUpdateChat}
       />
 
       <div className="flex flex-col flex-1 min-w-0">
-        <Header onOpenDiary={() => setDiaryOpen(true)} />
+        <Header onOpenDiary={() => setDiaryOpen(true)} onResetSampleData={handleResetSampleData} />
 
         {activeTab === 'chats' ? (
           <>
