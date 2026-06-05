@@ -1,133 +1,104 @@
 import { Router } from 'express';
-import { v4 as uuidv4 } from 'uuid';
-import fs from 'fs';
-import path from 'path';
-import { readJSON, writeJSON } from '../store/jsonStore.js';
+import { listConversations, getConversation, createConversation, deleteConversation, updateConversation, listMessages, upsertGuest } from '../store/dbStore.js';
 
 const router = Router();
 
 // GET /api/chats — list all chats (metadata only), optional ?type= filter
-router.get('/', (req, res) => {
-  let chats = readJSON('chats/index.json');
-
-  // Filter by type if query param provided; fallback 'translation' for legacy data
-  if (req.query.type) {
-    chats = chats.filter((c) => (c.type || 'translation') === req.query.type);
+router.get('/', async (req, res) => {
+  try {
+    let chats = await listConversations(req.query.type || null);
+    res.json(chats);
+  } catch (err) {
+    console.error('Error listing chats:', err);
+    res.status(500).json({ error: 'Không thể đọc danh sách chat.' });
   }
-
-  // Sort by lastMessageAt descending (newest first)
-  const sorted = [...chats].sort((a, b) => new Date(b.lastMessageAt).getTime() - new Date(a.lastMessageAt).getTime());
-  res.json(sorted);
 });
 
-// POST /api/chats — create new empty chat, optional type in body
-router.post('/', (req, res) => {
-  const id = uuidv4();
-  const now = new Date().toISOString();
-
-  const chat = {
-    id,
-    name: 'New Chat',
-    createdAt: now,
-    lastMessageAt: now,
-    type: req.body?.type || 'translation',
-  };
-
-  // Add to index
-  const chats = readJSON('chats/index.json');
-  chats.push(chat);
-  writeJSON('chats/index.json', chats);
-
-  // Create empty messages file
-  writeJSON(`chats/chat-${id}.json`, []);
-
-  res.status(201).json(chat);
+// POST /api/chats — create new empty chat
+router.post('/', async (req, res) => {
+  try {
+    const chat = await createConversation({
+      type: req.body?.type || 'translation',
+    });
+    res.status(201).json(chat);
+  } catch (err) {
+    console.error('Error creating chat:', err);
+    res.status(500).json({ error: 'Không thể tạo chat mới.' });
+  }
 });
 
 // GET /api/chats/:id — get messages for a specific chat
-router.get('/:id', (req, res) => {
-  const { id } = req.params;
-
-  // Verify chat exists in index
-  const chats = readJSON('chats/index.json');
-  const chat = chats.find((c) => c.id === id);
-  if (!chat) {
-    return res.status(404).json({ error: 'Chat not found' });
-  }
-
-  // Verify messages file exists on disk
-  const messagesPath = `chats/chat-${id}.json`;
-  const fullPath = path.join(process.cwd(), 'data', messagesPath);
-  if (!fs.existsSync(fullPath)) {
-    return res.status(404).json({ error: 'Chat messages not found' });
-  }
-
-  // Read messages file
-  const messages = readJSON(messagesPath);
-  res.json(messages);
-});
-
-// DELETE /api/chats/:id — delete a chat and its messages
-router.delete('/:id', (req, res) => {
-  const { id } = req.params;
-
-  // Remove from index
-  const chats = readJSON('chats/index.json');
-  const filtered = chats.filter((c) => c.id !== id);
-
-  if (filtered.length === chats.length) {
-    // Chat not in index — idempotent success
-    return res.status(204).end();
-  }
-
-  // Delete messages file and its .bak before updating index — if deletion fails,
-  // the index is left intact so no orphaned entries (I1).
-  const messagesPath = `chats/chat-${id}.json`;
-  const fullPath = path.join(process.cwd(), 'data', messagesPath);
-  try { fs.unlinkSync(fullPath); } catch (err) { if (err.code !== 'ENOENT') console.warn('Failed to delete chat file:', err.message); }
-  try { fs.unlinkSync(fullPath + '.bak'); } catch (err) { if (err.code !== 'ENOENT') console.warn('Failed to delete chat file:', err.message); }
-
-  writeJSON('chats/index.json', filtered);
-
-  res.status(204).end();
-});
-
-// PUT /api/chats/:id — update chat metadata (name, guest)
-router.put('/:id', (req, res) => {
-  const { id } = req.params;
-  const chats = readJSON('chats/index.json');
-  const idx = chats.findIndex((c) => c.id === id);
-
-  if (idx === -1) {
-    return res.status(404).json({ error: 'Chat not found' });
-  }
-
-  const chat = chats[idx];
-  const { name, guest } = req.body || {};
-
-  // Merge only provided fields
-  if (name !== undefined) {
-    chat.name = name;
-  }
-  if (guest !== undefined) {
-    chat.guest = {
-      name: guest.name ?? chat.guest?.name ?? '',
-      from: guest.from ?? chat.guest?.from ?? '',
-      trait: guest.trait ?? chat.guest?.trait ?? '',
-    };
-    // Remove empty guest if all fields blank
-    if (!chat.guest.name && !chat.guest.from && !chat.guest.trait) {
-      delete chat.guest;
+router.get('/:id', async (req, res) => {
+  try {
+    const chat = await getConversation(req.params.id);
+    if (!chat) {
+      return res.status(404).json({ error: 'Chat not found' });
     }
+    const msgs = await listMessages(req.params.id);
+    res.json(msgs);
+  } catch (err) {
+    console.error('Error reading chat:', err);
+    res.status(500).json({ error: 'Không thể đọc chat.' });
   }
+});
 
-  // Update lastModifiedAt (preserve lastMessageAt for message-only tracking)
-  chat.lastModifiedAt = new Date().toISOString();
+// DELETE /api/chats/:id — delete a chat and its messages (cascade)
+router.delete('/:id', async (req, res) => {
+  try {
+    const chat = await getConversation(req.params.id);
+    if (!chat) {
+      return res.status(204).end();
+    }
+    await deleteConversation(req.params.id);
+    res.status(204).end();
+  } catch (err) {
+    console.error('Error deleting chat:', err);
+    res.status(500).json({ error: 'Không thể xóa chat.' });
+  }
+});
 
-  chats[idx] = chat;
-  writeJSON('chats/index.json', chats);
+// PUT /api/chats/:id — update chat metadata
+router.put('/:id', async (req, res) => {
+  try {
+    const chat = await getConversation(req.params.id);
+    if (!chat) {
+      return res.status(404).json({ error: 'Chat not found' });
+    }
 
-  res.json(chat);
+    const { name, guest, language, status, checkin_date, checkout_date } = req.body || {};
+    const updateData = {};
+
+    if (name !== undefined) updateData.name = name;
+    if (language !== undefined) updateData.language = language;
+    if (status !== undefined) updateData.status = status;
+
+    // Handle guest info
+    if (guest !== undefined) {
+      const gName = guest.name || chat.guestName || '';
+      const gFrom = guest.from || '';
+      const gTrait = guest.trait || '';
+      const checkin = checkin_date || chat.checkinDate || null;
+      const checkout = checkout_date || chat.checkoutDate || null;
+
+      if (gName) {
+        updateData.guestName = gName;
+        updateData.checkinDate = checkin;
+        updateData.checkoutDate = checkout;
+      }
+      if (gName && checkin && checkout) {
+        await upsertGuest(gName, checkin, checkout, { from: gFrom, trait: gTrait });
+      }
+    }
+
+    if (checkin_date !== undefined) updateData.checkinDate = checkin_date;
+    if (checkout_date !== undefined) updateData.checkoutDate = checkout_date;
+
+    const updated = await updateConversation(req.params.id, updateData);
+    res.json(updated);
+  } catch (err) {
+    console.error('Error updating chat:', err);
+    res.status(500).json({ error: 'Không thể cập nhật chat.' });
+  }
 });
 
 export { router as chatsRouter };
