@@ -361,7 +361,7 @@ export async function listCustomers() {
 export async function createCustomer(data) {
   const c = {
     id: data.id || uuidv4(),
-    name: data.name || data.guest_name,
+    name: data.name,
     birthYear: data.birthYear || data.birth_year || null,
     nationality: data.nationality || null,
     phone: data.phone || null,
