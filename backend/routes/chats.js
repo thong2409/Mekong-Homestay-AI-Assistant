@@ -92,4 +92,42 @@ router.delete('/:id', (req, res) => {
   res.status(204).end();
 });
 
+// PUT /api/chats/:id — update chat metadata (name, guest)
+router.put('/:id', (req, res) => {
+  const { id } = req.params;
+  const chats = readJSON('chats/index.json');
+  const idx = chats.findIndex((c) => c.id === id);
+
+  if (idx === -1) {
+    return res.status(404).json({ error: 'Chat not found' });
+  }
+
+  const chat = chats[idx];
+  const { name, guest } = req.body || {};
+
+  // Merge only provided fields
+  if (name !== undefined) {
+    chat.name = name;
+  }
+  if (guest !== undefined) {
+    chat.guest = {
+      name: guest.name ?? chat.guest?.name ?? '',
+      from: guest.from ?? chat.guest?.from ?? '',
+      trait: guest.trait ?? chat.guest?.trait ?? '',
+    };
+    // Remove empty guest if all fields blank
+    if (!chat.guest.name && !chat.guest.from && !chat.guest.trait) {
+      delete chat.guest;
+    }
+  }
+
+  // Update lastModifiedAt (preserve lastMessageAt for message-only tracking)
+  chat.lastModifiedAt = new Date().toISOString();
+
+  chats[idx] = chat;
+  writeJSON('chats/index.json', chats);
+
+  res.json(chat);
+});
+
 export { router as chatsRouter };
