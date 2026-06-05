@@ -31,8 +31,9 @@ router.post('/reset-sample-data', async (_req, res) => {
     const rooms = readCheckpoint('rooms.json');
     const marketTours = readCheckpoint('market_tours.json');
     const lunchOrders = readCheckpoint('lunch_orders.json');
+    const customers = readCheckpoint('customers.json');
 
-    const result = await seedAll({ tours, notes, reminders, rooms, marketTours, lunchOrders });
+    const result = await seedAll({ tours, notes, reminders, rooms, marketTours, lunchOrders, customers });
 
     const totalRecords = Object.values(result).reduce((a, b) => a + b, 0);
 
