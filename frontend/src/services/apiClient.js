@@ -125,6 +125,13 @@ export function deleteChat(chatId) {
   });
 }
 
+export function updateChat(chatId, data) {
+  return request(`/chats/${encodeURIComponent(chatId)}`, {
+    method: 'PUT',
+    body: JSON.stringify(data),
+  });
+}
+
 // --- Rooms CRUD ---
 
 export function createRoom(data) {
@@ -266,5 +273,12 @@ export function endTourSession(sessionId, tourName) {
   return request('/tour/end', {
     method: 'POST',
     body: JSON.stringify({ sessionId, tourName }),
+  });
+}
+
+// Admin
+export function resetSampleData() {
+  return request('/admin/reset-sample-data', {
+    method: 'POST',
   });
 }
