@@ -1,0 +1,74 @@
+[
+  {
+    "id": "cust-001",
+    "name": "John Smith",
+    "birth_year": "1985",
+    "nationality": "Mỹ",
+    "phone": "+1-555-0101",
+    "id_number": "P12345678",
+    "createdAt": "2026-06-01T08:00:00.000Z"
+  },
+  {
+    "id": "cust-002",
+    "name": "Ahmed Al-Rashid",
+    "birth_year": "1978",
+    "nationality": "UAE",
+    "phone": "+971-50-1234567",
+    "id_number": "A98765432",
+    "createdAt": "2026-06-01T08:05:00.000Z"
+  },
+  {
+    "id": "cust-003",
+    "name": "Sarah Johnson",
+    "birth_year": "1992",
+    "nationality": "Úc",
+    "phone": "+61-4-1234-5678",
+    "id_number": "N1234567",
+    "createdAt": "2026-06-01T08:10:00.000Z"
+  },
+  {
+    "id": "cust-004",
+    "name": "Chen Wei",
+    "birth_year": "1988",
+    "nationality": "Trung Quốc",
+    "phone": "+86-138-1234-5678",
+    "id_number": "E12345678",
+    "createdAt": "2026-06-01T08:15:00.000Z"
+  },
+  {
+    "id": "cust-005",
+    "name": "Chiara Rossi",
+    "birth_year": "1995",
+    "nationality": "Ý",
+    "phone": "+39-333-1234567",
+    "id_number": "YA1234567",
+    "createdAt": "2026-06-01T08:20:00.000Z"
+  },
+  {
+    "id": "cust-006",
+    "name": "Lee Minho",
+    "birth_year": "1990",
+    "nationality": "Hàn Quốc",
+    "phone": "+82-10-1234-5678",
+    "id_number": "M12345678",
+    "createdAt": "2026-06-01T08:25:00.000Z"
+  },
+  {
+    "id": "cust-007",
+    "name": "Hannah O'Brien",
+    "birth_year": "1982",
+    "nationality": "Ireland",
+    "phone": "+353-87-123-4567",
+    "id_number": "PT1234567",
+    "createdAt": "2026-06-01T08:30:00.000Z"
+  },
+  {
+    "id": "cust-008",
+    "name": "David & Emily",
+    "birth_year": "1993",
+    "nationality": "Anh",
+    "phone": "+44-7700-123456",
+    "id_number": "GB1234567",
+    "createdAt": "2026-06-01T08:35:00.000Z"
+  }
+]
