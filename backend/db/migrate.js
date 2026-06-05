@@ -7,7 +7,10 @@ import postgres from 'postgres';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { drizzle } from 'drizzle-orm/postgres-js';
 
-const client = postgres(process.env.DATABASE_URL, { max: 1 });
+// Neon pooler (PgBouncer) doesn't support prepared statements
+const dbUrl = (process.env.DATABASE_URL || '').replace(/&channel_binding=require/, '');
+
+const client = postgres(dbUrl, { max: 1, prepare: false });
 const db = drizzle(client);
 
 async function runMigrations() {

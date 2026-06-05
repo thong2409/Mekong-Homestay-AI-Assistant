@@ -1,6 +1,5 @@
 import SidebarTabs from './SidebarTabs';
 import ChatsPanel from './ChatsPanel';
-import ChatConfigPanel from './ChatConfigPanel';
 
 export default function Sidebar({
   activeTab,
@@ -10,10 +9,8 @@ export default function Sidebar({
   onSelectChat,
   onCreateChat,
   onDeleteChat,
-  onUpdateChat,
 }) {
   const panelWidth = 240;
-  const activeChat = activeChatId ? chats.find((c) => c.id === activeChatId) || null : null;
 
   return (
     <div className="flex h-full flex-shrink-0">
@@ -27,15 +24,6 @@ export default function Sidebar({
             onSelectChat={onSelectChat}
             onCreateChat={onCreateChat}
             onDeleteChat={onDeleteChat}
-          />
-        </div>
-      )}
-
-      {activeTab === 'config' && (
-        <div style={{ width: panelWidth }} className="flex-shrink-0">
-          <ChatConfigPanel
-            chat={activeChat}
-            onUpdateChat={onUpdateChat}
           />
         </div>
       )}

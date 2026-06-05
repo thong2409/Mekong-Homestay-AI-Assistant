@@ -85,7 +85,7 @@ export default function ChatConfigPanel({ chat, onUpdateChat }) {
   // No chat selected
   if (!chat) {
     return (
-      <div className="flex flex-col h-full bg-gray-50 border-r border-gray-200">
+      <div className="flex flex-col h-full bg-gray-50 border border-gray-200">
         <div className="px-3 py-2 font-semibold text-sm text-gray-800 border-b border-gray-200">
           ⚙️ Cấu hình
         </div>
@@ -97,7 +97,7 @@ export default function ChatConfigPanel({ chat, onUpdateChat }) {
   }
 
   return (
-    <div className="flex flex-col h-full bg-gray-50 border-r border-gray-200">
+    <div className="flex flex-col h-full bg-gray-50 border border-gray-200">
       <div className="px-3 py-2 font-semibold text-sm text-gray-800 border-b border-gray-200">
         ⚙️ Cấu hình
       </div>
