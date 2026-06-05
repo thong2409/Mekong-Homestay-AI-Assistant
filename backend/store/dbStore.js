@@ -16,6 +16,13 @@ import {
   tourTemplates,
 } from '../db/schema/index.js';
 
+// Helper: ensure value is a Date object (Drizzle timestamp columns require Date, not string)
+function toDate(value) {
+  if (!value) return new Date();
+  if (value instanceof Date) return value;
+  return new Date(value);
+}
+
 // ---- Guests ----
 
 export async function upsertGuest(guestName, checkinDate, checkoutDate, extra = {}) {
@@ -63,7 +70,7 @@ export async function getConversation(id) {
 }
 
 export async function createConversation(overrides = {}) {
-  const now = new Date().toISOString();
+  const now = new Date();
   const id = overrides.id || uuidv4();
   const chat = {
     id,
@@ -74,8 +81,8 @@ export async function createConversation(overrides = {}) {
     guestName: overrides.guestName || null,
     checkinDate: overrides.checkinDate || null,
     checkoutDate: overrides.checkoutDate || null,
-    createdAt: overrides.createdAt || now,
-    lastMessageAt: overrides.lastMessageAt || now,
+    createdAt: toDate(overrides.createdAt || now),
+    lastMessageAt: toDate(overrides.lastMessageAt || now),
     updatedAt: now,
   };
   await db.insert(conversations).values(chat);
@@ -83,7 +90,7 @@ export async function createConversation(overrides = {}) {
 }
 
 export async function updateConversation(id, data) {
-  const now = new Date().toISOString();
+  const now = new Date();
   const dbData = { updatedAt: now };
   if (data.name !== undefined) dbData.name = data.name;
   if (data.type !== undefined) dbData.type = data.type;
@@ -106,7 +113,7 @@ export async function deleteConversation(id) {
 }
 
 export async function touchConversation(id) {
-  const now = new Date().toISOString();
+  const now = new Date();
   await db.update(conversations)
     .set({ lastMessageAt: now, updatedAt: now })
     .where(eq(conversations.id, id));
@@ -138,7 +145,7 @@ export async function appendMessages(conversationId, newMessages) {
     speaker: m.speaker,
     displayText: m.displayText,
     language: m.language || null,
-    timestamp: m.timestamp || new Date().toISOString(),
+    timestamp: toDate(m.timestamp),
     speech: m.speech || null,
     toolName: m.toolName || null,
     arguments: m.arguments || null,
@@ -194,7 +201,7 @@ export async function createTour(data) {
     time: data.time || null,
     numGuests: data.numGuests || data.num_guests || null,
     status: data.status || 'pending',
-    createdAt: data.createdAt || new Date().toISOString(),
+    createdAt: toDate(data.createdAt),
   };
   await db.insert(tours).values(tour);
   return tour;
@@ -212,7 +219,7 @@ export async function createNote(data) {
     guestId: data.guestId || data.guest_id || null,
     category: data.category || null,
     content: data.content,
-    createdAt: data.createdAt || new Date().toISOString(),
+    createdAt: toDate(data.createdAt),
   };
   await db.insert(notes).values(note);
   return note;
@@ -231,7 +238,7 @@ export async function createReminder(data) {
     time: data.time || null,
     channel: data.channel || 'popup',
     status: data.status || 'active',
-    createdAt: data.createdAt || new Date().toISOString(),
+    createdAt: toDate(data.createdAt),
   };
   await db.insert(reminders).values(reminder);
   return reminder;
@@ -251,7 +258,7 @@ export async function createRoom(data) {
     checkIn: data.checkIn || data.check_in || null,
     checkOut: data.checkOut || data.check_out || null,
     status: data.status || 'confirmed',
-    createdAt: data.createdAt || new Date().toISOString(),
+    createdAt: toDate(data.createdAt),
   };
   await db.insert(rooms).values(room);
   return room;
@@ -286,7 +293,7 @@ export async function createMarketTour(data) {
     time: data.time || null,
     numGuests: data.numGuests || data.num_guests || null,
     status: data.status || 'confirmed',
-    createdAt: data.createdAt || new Date().toISOString(),
+    createdAt: toDate(data.createdAt),
   };
   await db.insert(marketTours).values(mt);
   return mt;
@@ -321,7 +328,7 @@ export async function createLunchOrder(data) {
     dish: data.dish,
     numPeople: data.numPeople || data.num_people || null,
     status: data.status || 'confirmed',
-    createdAt: data.createdAt || new Date().toISOString(),
+    createdAt: toDate(data.createdAt),
   };
   await db.insert(lunchOrders).values(lo);
   return lo;
@@ -362,8 +369,8 @@ export async function createTourSession(data) {
     numGuests: data.numGuests || data.num_guests || null,
     language: data.language || 'en',
     status: data.status || 'active',
-    startedAt: data.startedAt || data.started_at,
-    endedAt: data.endedAt || data.ended_at || null,
+    startedAt: toDate(data.startedAt || data.started_at),
+    endedAt: data.endedAt || data.ended_at ? toDate(data.endedAt || data.ended_at) : null,
     messages: data.messages || [],
     notes: data.notes || [],
   });
@@ -375,8 +382,8 @@ export async function updateTourSession(id, data) {
   if (data.currentStop !== undefined) dbData.currentStop = data.currentStop;
   if (data.current_stop !== undefined) dbData.currentStop = data.current_stop;
   if (data.status !== undefined) dbData.status = data.status;
-  if (data.endedAt !== undefined) dbData.endedAt = data.endedAt;
-  if (data.ended_at !== undefined) dbData.endedAt = data.ended_at;
+  if (data.endedAt !== undefined) dbData.endedAt = toDate(data.endedAt);
+  if (data.ended_at !== undefined) dbData.endedAt = toDate(data.ended_at);
   if (data.messages !== undefined) dbData.messages = data.messages;
   if (data.notes !== undefined) dbData.notes = data.notes;
   if (data.numGuests !== undefined) dbData.numGuests = data.numGuests;
@@ -397,7 +404,7 @@ export async function createTourNote(data) {
     type: data.type || data.note_type || null,
     content: data.content,
     guestId: data.guestId || data.guest_id || null,
-    createdAt: data.createdAt || new Date().toISOString(),
+    createdAt: toDate(data.createdAt),
   };
   await db.insert(tourNotes).values(note);
   return note;

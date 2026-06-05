@@ -13,7 +13,7 @@ export function generateTourConfirmationText(toolName, args) {
 }
 
 export async function executeTourAction(toolName, args, sessionId) {
-  const now = new Date().toISOString();
+  const now = new Date();
 
   switch (toolName) {
     case 'start_tour_session': {

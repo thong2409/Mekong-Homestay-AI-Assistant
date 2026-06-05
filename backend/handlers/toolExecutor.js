@@ -33,7 +33,7 @@ export function generateConfirmationText(toolName, args) {
 }
 
 export async function executeAction(toolName, args) {
-  const now = new Date().toISOString();
+  const now = new Date();
 
   switch (toolName) {
     case 'book_boat_tour': {
