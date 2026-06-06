@@ -1,4 +1,4 @@
-import { eq, and, or, desc } from 'drizzle-orm';
+import { eq, and, or, desc, gte, lte } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/index.js';
 import {
@@ -15,6 +15,8 @@ import {
   tourNotes,
   tourTemplates,
   customers,
+  memoryRecords,
+  ragAuditLogs,
 } from '../db/schema/index.js';
 
 // Helper: ensure value is a Date object (Drizzle timestamp columns require Date, not string)
@@ -451,6 +453,132 @@ export async function createTourNote(data) {
 
 export async function listTourTemplates() {
   return db.select().from(tourTemplates);
+}
+
+// ---- Memory Records ----
+
+export async function insertMemoryRecords(records) {
+  if (!records || records.length === 0) return [];
+
+  const rows = records.map((r) => ({
+    id: r.id || uuidv4(),
+    conversationId: r.conversation_id,
+    customerId: r.customer_id || null,
+    relatedEntityType: r.related_entity_type || null,
+    relatedEntityId: r.related_entity_id || null,
+    type: r.type,
+    topic: r.topic || null,
+    content: r.content,
+    embedding: r.embedding || null,
+    sourceMessageIds: r.source_message_ids || [],
+    startTime: r.start_time ? toDate(r.start_time) : null,
+    endTime: r.end_time ? toDate(r.end_time) : null,
+    importanceScore: r.importance_score,
+    confidence: r.confidence,
+    status: r.status || 'unknown',
+    dueAt: r.due_at ? toDate(r.due_at) : null,
+    resolvedAt: r.resolved_at ? toDate(r.resolved_at) : null,
+    resolvedBy: r.resolved_by || null,
+    embeddingModel: r.embedding_model || null,
+    contentHash: r.content_hash || null,
+    metadata: r.metadata || {},
+  }));
+
+  return db.insert(memoryRecords).values(rows).returning();
+}
+
+export async function queryMemoryRecords(filters = {}) {
+  const conditions = [];
+
+  if (filters.customer_id) {
+    conditions.push(eq(memoryRecords.customerId, filters.customer_id));
+  }
+  if (filters.conversation_id) {
+    conditions.push(eq(memoryRecords.conversationId, filters.conversation_id));
+  }
+  if (filters.related_entity_type) {
+    conditions.push(eq(memoryRecords.relatedEntityType, filters.related_entity_type));
+  }
+  if (filters.related_entity_id) {
+    conditions.push(eq(memoryRecords.relatedEntityId, filters.related_entity_id));
+  }
+  if (filters.type) {
+    conditions.push(eq(memoryRecords.type, filters.type));
+  }
+  if (filters.types && Array.isArray(filters.types) && filters.types.length > 0) {
+    conditions.push(
+      or(...filters.types.map((t) => eq(memoryRecords.type, t)))
+    );
+  }
+  if (filters.status && filters.status.length > 0) {
+    conditions.push(
+      or(...filters.status.map((s) => eq(memoryRecords.status, s)))
+    );
+  }
+  if (filters.date_from) {
+    conditions.push(
+      gte(memoryRecords.startTime || memoryRecords.createdAt, toDate(filters.date_from))
+    );
+  }
+  if (filters.date_to) {
+    conditions.push(
+      lte(memoryRecords.startTime || memoryRecords.createdAt, toDate(filters.date_to))
+    );
+  }
+
+  let query = db.select().from(memoryRecords);
+  if (conditions.length > 0) {
+    query = query.where(and(...conditions));
+  }
+  query = query.orderBy(desc(memoryRecords.createdAt));
+
+  if (filters.limit) {
+    query = query.limit(filters.limit);
+  }
+
+  return query;
+}
+
+export async function getExistingMemoryHash(conversationId, type, contentHash) {
+  const rows = await db.select({ id: memoryRecords.id })
+    .from(memoryRecords)
+    .where(and(
+      eq(memoryRecords.conversationId, conversationId),
+      eq(memoryRecords.type, type),
+      eq(memoryRecords.contentHash, contentHash),
+    ))
+    .limit(1);
+  return rows.length > 0;
+}
+
+export async function deleteMemoryRecordsByConversation(conversationId) {
+  return db.delete(memoryRecords)
+    .where(eq(memoryRecords.conversationId, conversationId));
+}
+
+export async function updateMessageMasked(messageId, contentMasked, contentHash) {
+  const { messages } = await import('../db/schema/messages.js');
+  return db.update(messages)
+    .set({ contentMasked, contentHash })
+    .where(eq(messages.id, messageId));
+}
+
+// ---- RAG Audit Logs ----
+
+export async function insertRagAuditLog(log) {
+  const row = {
+    id: log.id || uuidv4(),
+    queryTextMasked: log.query_text_masked || null,
+    queryHash: log.query_hash || null,
+    filters: log.filters || {},
+    returnedMemoryIds: log.returned_memory_ids || [],
+    sourceMessageIds: log.source_message_ids || [],
+    route: log.route || {},
+    intent: log.intent || null,
+    sensitiveFlag: log.sensitive_flag || false,
+    latencyMs: log.latency_ms || null,
+  };
+  return db.insert(ragAuditLogs).values(row).returning();
 }
 
 // ---- Bulk seed / reset (for admin) ----
