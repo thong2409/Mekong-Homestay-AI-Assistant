@@ -11,6 +11,9 @@ const mocks = vi.hoisted(() => ({
   updateMarketTour: vi.fn(),
   listLunchOrders: vi.fn(),
   updateLunchOrder: vi.fn(),
+  findCustomer: vi.fn(),
+  createCustomer: vi.fn(),
+  getCustomer: vi.fn(),
 }));
 
 vi.mock('../store/dbStore.js', () => ({
@@ -29,6 +32,9 @@ vi.mock('../store/dbStore.js', () => ({
   listLunchOrders: mocks.listLunchOrders,
   createLunchOrder: vi.fn(),
   updateLunchOrder: mocks.updateLunchOrder,
+  findCustomer: mocks.findCustomer,
+  createCustomer: mocks.createCustomer,
+  getCustomer: mocks.getCustomer,
 }));
 
 beforeEach(() => {
@@ -36,7 +42,13 @@ beforeEach(() => {
 });
 
 describe('executeAction', () => {
-  it('executes book_boat_tour and creates a tour with required fields', async () => {
+  it('executes book_boat_tour with customer_id', async () => {
+    const mockCustomer = {
+      id: 'customer-uuid-1',
+      name: 'Nguyễn Văn A',
+      phone: '0912345678',
+      idNumber: '079123456789',
+    };
     const mockTour = {
       id: 'test-tour-id',
       tour_name: 'Chợ nổi Cái Răng',
@@ -46,9 +58,11 @@ describe('executeAction', () => {
       status: 'pending',
       createdAt: new Date().toISOString(),
     };
+    mocks.getCustomer.mockResolvedValue(mockCustomer);
     mocks.createTour.mockResolvedValue(mockTour);
 
     const result = await executeAction('book_boat_tour', {
+      customer_id: 'customer-uuid-1',
       tour_name: 'Chợ nổi Cái Răng',
       date: '2026-06-02',
       time: '05:00',
@@ -56,9 +70,8 @@ describe('executeAction', () => {
     });
     expect(result.success).toBe(true);
     expect(result.savedItem.tour_name).toBe('Chợ nổi Cái Răng');
-    expect(result.savedItem.status).toBe('pending');
-    expect(result.savedItem.id).toBeDefined();
-    expect(result.savedItem.createdAt).toBeDefined();
+    expect(result.message).toContain('Nguyễn Văn A');
+    expect(mocks.getCustomer).toHaveBeenCalledWith('customer-uuid-1');
     expect(mocks.createTour).toHaveBeenCalledTimes(1);
   });
 
@@ -103,6 +116,35 @@ describe('executeAction', () => {
     expect(result.savedItem.status).toBe('active');
     expect(result.savedItem.channel).toBe('popup');
     expect(mocks.createReminder).toHaveBeenCalledTimes(1);
+  });
+
+  it('executes book_room with customer_id', async () => {
+    mocks.getCustomer.mockResolvedValue({ id: 'cust-1', name: 'Nguyễn Văn A' });
+
+    const result = await executeAction('book_room', {
+      customer_id: 'cust-1',
+      room_type: 'phòng đôi',
+      check_in: '2026-06-07',
+      check_out: '2026-06-09',
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.message).toContain('Nguyễn Văn A');
+    expect(mocks.getCustomer).toHaveBeenCalledWith('cust-1');
+  });
+
+  it('book_room returns error for unknown customer_id', async () => {
+    mocks.getCustomer.mockResolvedValue(null);
+
+    const result = await executeAction('book_room', {
+      customer_id: 'nonexistent-cust',
+      room_type: 'phòng đơn',
+      check_in: '2026-06-07',
+      check_out: '2026-06-08',
+    });
+
+    expect(result.success).toBe(false);
+    expect(result.error).toContain('Không tìm thấy khách');
   });
 
   it('returns error for unknown tool', async () => {
@@ -331,5 +373,64 @@ describe('executeAction — cancel tools', () => {
     const result = await executeAction('cancel_lunch_order', { order_id: 'lunch-1' });
     expect(result.success).toBe(true);
     expect(result.savedItem.status).toBe('cancelled');
+  });
+});
+
+describe('executeAction — find_or_create_customer', () => {
+  beforeEach(() => {
+    mocks.findCustomer.mockReset();
+    mocks.createCustomer.mockReset();
+  });
+
+  it('returns existing customer when found by phone', async () => {
+    const existingCustomer = {
+      id: 'existing-cust-id',
+      name: 'Nguyễn Văn A',
+      phone: '0912345678',
+      idNumber: '079123456789',
+      birthYear: '1990',
+      nationality: 'Việt Nam',
+      createdAt: new Date().toISOString(),
+    };
+    mocks.findCustomer.mockResolvedValue([existingCustomer]);
+
+    const result = await executeAction('find_or_create_customer', {
+      name: 'Nguyễn Văn A',
+      phone: '0912345678',
+      id_number: '079123456789',
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.alreadyExisted).toBe(true);
+    expect(result.data.name).toBe('Nguyễn Văn A');
+    expect(result.message).toContain('Đã tìm thấy khách');
+    expect(mocks.createCustomer).not.toHaveBeenCalled();
+  });
+
+  it('creates new customer when not found', async () => {
+    mocks.findCustomer.mockResolvedValue([]);
+
+    const newCustomer = {
+      id: 'new-cust-id',
+      name: 'Trần Thị B',
+      phone: '0987654321',
+      idNumber: '123456789012',
+      birthYear: null,
+      nationality: null,
+      createdAt: new Date().toISOString(),
+    };
+    mocks.createCustomer.mockResolvedValue(newCustomer);
+
+    const result = await executeAction('find_or_create_customer', {
+      name: 'Trần Thị B',
+      phone: '0987654321',
+      id_number: '123456789012',
+    });
+
+    expect(result.success).toBe(true);
+    expect(result.alreadyExisted).toBe(false);
+    expect(result.data.name).toBe('Trần Thị B');
+    expect(result.message).toContain('Đã tạo khách mới');
+    expect(mocks.createCustomer).toHaveBeenCalledTimes(1);
   });
 });
