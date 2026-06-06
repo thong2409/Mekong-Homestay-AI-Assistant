@@ -15,6 +15,13 @@
       "when": 1780667530266,
       "tag": "0001_gorgeous_scarecrow",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1780730810407,
+      "tag": "0002_oval_peter_quill",
+      "breakpoints": true
     }
   ]
 }

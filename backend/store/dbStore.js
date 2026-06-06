@@ -157,23 +157,6 @@ export async function appendMessages(conversationId, newMessages) {
   }));
 
   await db.insert(messages).values(rows);
-
-  // FIFO cap at 200
-  const total = await db.select({ count: messages.id })
-    .from(messages)
-    .where(eq(messages.conversationId, conversationId));
-  const count = total.length;
-  if (count > 200) {
-    const oldest = await db.select({ id: messages.id })
-      .from(messages)
-      .where(eq(messages.conversationId, conversationId))
-      .orderBy(messages.sequenceIndex)
-      .limit(count - 200);
-    for (const row of oldest) {
-      await db.delete(messages).where(eq(messages.id, row.id));
-    }
-  }
-
   return rows;
 }
 
