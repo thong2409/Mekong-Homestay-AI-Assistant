@@ -7,6 +7,7 @@ import { getLLMClient, getModel } from '../llm.js';
 import { correctTranscript, containsVietnameseChars } from '../handlers/corrector.js';
 import { speechForAssistantResponse } from '../speech.js';
 import { v4 as uuidv4 } from 'uuid';
+import { classifyRagIntent, runRagQuery } from './ragChat.js';
 
 const KNOWN_LOCATIONS = [
   'Chợ nổi Cái Răng', 'Chợ nổi Phong Điền', 'Cồn Sơn',
@@ -156,10 +157,81 @@ router.post('/', async (req, res) => {
       textForLLM = correctionResult.normalized_text;
     }
 
+    // Save user message
+    const now = new Date().toISOString();
+    const userChatMsg = {
+      id: `chat-${Date.now()}-user`,
+      speaker: 'host',
+      displayText: text,
+      language: 'vi',
+      timestamp: now,
+    };
+
     // ---- Chat management ----
     let { chatId } = req.body;
     const chat = await ensureChat(chatId, textForLLM);
     chatId = chat.id;
+
+    // ---- RAG Classification Gate ----
+    const ragPlan = classifyRagIntent(textForLLM);
+    if (ragPlan && ragPlan.sensitivityLevel !== 'sensitive') {
+      const ragFilters = {};
+      if (chat.customer_id) {
+        ragFilters.customer_id = chat.customer_id;
+      }
+
+      const ragResult = await runRagQuery(textForLLM, ragFilters);
+
+      const speech = speechForAssistantResponse({ language: 'vi', mode: 'message' });
+      const assistantRagMsg = {
+        id: `chat-${Date.now()}-asst`,
+        speaker: 'assistant',
+        displayText: ragResult.answer,
+        language: 'vi',
+        speech,
+        timestamp: new Date().toISOString(),
+      };
+
+      await appendMessages(chatId, [userChatMsg, assistantRagMsg]);
+      await touchChat(chatId);
+
+      return res.json({
+        type: 'message',
+        speaker: 'assistant',
+        text: ragResult.answer,
+        language: 'vi',
+        speech,
+        rag: {
+          intent: ragResult.intent,
+          uncertainty: ragResult.uncertainty,
+          evidence: ragResult.evidence,
+          source_message_ids: ragResult.source_message_ids,
+        },
+        ...(correctionResult ? { correction_metadata: buildCorrectionMetadata(correctionResult) } : {}),
+      });
+    }
+
+    // ---- Sensitive query refusal ----
+    if (ragPlan && ragPlan.sensitivityLevel === 'sensitive') {
+      const speech = speechForAssistantResponse({ language: 'vi', mode: 'message' });
+      const refusalMsg = {
+        id: `chat-${Date.now()}-sys`,
+        speaker: 'system',
+        displayText: 'Xin lỗi, tôi không thể trả lời câu hỏi liên quan đến thông tin cá nhân nhạy cảm.',
+        language: 'vi',
+        speech,
+        timestamp: new Date().toISOString(),
+      };
+      await appendMessages(chatId, [userChatMsg, refusalMsg]);
+      await touchChat(chatId);
+      return res.json({
+        type: 'clarification',
+        text: refusalMsg.displayText,
+        language: 'vi',
+        speech,
+        ...(correctionResult ? { correction_metadata: buildCorrectionMetadata(correctionResult) } : {}),
+      });
+    }
 
     const llm = getLLMClient();
 
@@ -173,16 +245,6 @@ router.post('/', async (req, res) => {
     const completion = await requestAssistantCompletion(llm, messages);
     const choice = completion.choices[0];
     const message = choice.message;
-
-    // Save user message
-    const now = new Date().toISOString();
-    const userChatMsg = {
-      id: `chat-${Date.now()}-user`,
-      speaker: 'host',
-      displayText: text,
-      language: 'vi',
-      timestamp: now,
-    };
 
     // ---- Case 1: Tool calls ----
     if (hasToolCalls(message)) {

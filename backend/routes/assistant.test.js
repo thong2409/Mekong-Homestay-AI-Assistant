@@ -21,6 +21,11 @@ vi.mock('../llm.js', () => ({
   }),
 }));
 
+vi.mock('./ragChat.js', () => ({
+  classifyRagIntent: vi.fn().mockReturnValue(null),
+  runRagQuery: vi.fn(),
+}));
+
 vi.mock('../store/dbStore.js', () => ({
   getConversation: mocks.getConversation,
   createConversation: mocks.createConversation,
