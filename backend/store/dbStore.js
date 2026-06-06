@@ -1,4 +1,4 @@
-import { eq, and, desc } from 'drizzle-orm';
+import { eq, and, or, desc } from 'drizzle-orm';
 import { v4 as uuidv4 } from 'uuid';
 import { db } from '../db/index.js';
 import {
@@ -385,6 +385,22 @@ export async function updateCustomer(id, data) {
 
 export async function deleteCustomer(id) {
   await db.delete(customers).where(eq(customers.id, id));
+}
+
+export async function getCustomer(id) {
+  const rows = await db.select().from(customers).where(eq(customers.id, id));
+  return rows[0] || null;
+}
+
+export async function findCustomer(phone, idNumber) {
+  const conditions = [];
+  if (phone) conditions.push(eq(customers.phone, phone));
+  if (idNumber) conditions.push(eq(customers.idNumber, idNumber));
+  if (conditions.length === 0) return [];
+
+  const rows = await db.select().from(customers)
+    .where(conditions.length === 1 ? conditions[0] : or(...conditions));
+  return rows;
 }
 
 // ---- Tour Sessions ----
