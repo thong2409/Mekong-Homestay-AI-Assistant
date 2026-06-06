@@ -14,7 +14,7 @@ import SettingsView from './components/SettingsView';
 import FloatingChat from './components/FloatingChat';
 import ChatConfigPanel from './components/ChatConfigPanel';
 import { useSpeech } from './hooks/useSpeech';
-import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, updateChat, fetchRooms, fetchMarketTours, fetchLunchOrders, fetchCustomers, resetSampleData, embedChats, backfillRag } from './services/apiClient';
+import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, updateChat, fetchRooms, fetchMarketTours, fetchLunchOrders, fetchCustomers, resetSampleData, backfillRag } from './services/apiClient';
 
 let messageIdCounter = 0;
 function nextId() {
@@ -1210,7 +1210,6 @@ export default function App() {
         ) : activeTab === 'settings' ? (
           <SettingsView
             onResetSampleData={handleResetSampleData}
-            onEmbedChats={embedChats}
             onBackfillRag={backfillRag}
           />
         ) : (

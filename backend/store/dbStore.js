@@ -1,5 +1,5 @@
 import { eq, and, or, desc, gte, lte } from 'drizzle-orm';
-import { v4 as uuidv4 } from 'uuid';
+import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 import { db } from '../db/index.js';
 import {
   guests,
@@ -24,6 +24,42 @@ function toDate(value) {
   if (!value) return new Date();
   if (value instanceof Date) return value;
   return new Date(value);
+}
+
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const SEED_UUID_NAMESPACE = '4a03cb6c-c03f-4311-a524-68e0779d3ed5';
+
+function isUuid(value) {
+  return typeof value === 'string' && UUID_RE.test(value);
+}
+
+function seedUuid(value, idMap = null) {
+  if (!value) return uuidv4();
+  const key = String(value);
+  if (idMap?.has(key)) return idMap.get(key);
+  const id = isUuid(key) ? key : uuidv5(key, SEED_UUID_NAMESPACE);
+  idMap?.set(key, id);
+  return id;
+}
+
+function mappedUuid(value, idMap = null) {
+  if (!value) return null;
+  const key = String(value);
+  if (idMap?.has(key)) return idMap.get(key);
+  return isUuid(key) ? key : null;
+}
+
+function pick(data, keys) {
+  for (const key of keys) {
+    if (data?.[key] !== undefined && data[key] !== null && data[key] !== '') {
+      return data[key];
+    }
+  }
+  return null;
+}
+
+function normalizedName(value) {
+  return String(value || '').trim().toLowerCase();
 }
 
 // ---- Guests ----
@@ -87,6 +123,7 @@ export async function createConversation(overrides = {}) {
     createdAt: toDate(overrides.createdAt || now),
     lastMessageAt: toDate(overrides.lastMessageAt || now),
     updatedAt: now,
+    customerId: overrides.customerId || overrides.customer_id || null,
   };
   await db.insert(conversations).values(chat);
   return chat;
@@ -103,6 +140,8 @@ export async function updateConversation(id, data) {
   if (data.checkinDate !== undefined) dbData.checkinDate = data.checkinDate;
   if (data.checkoutDate !== undefined) dbData.checkoutDate = data.checkoutDate;
   if (data.lastMessageAt !== undefined) dbData.lastMessageAt = data.lastMessageAt;
+  if (data.customerId !== undefined) dbData.customerId = data.customerId;
+  if (data.customer_id !== undefined) dbData.customerId = data.customer_id;
 
   const rows = await db.update(conversations)
     .set(dbData)
@@ -156,6 +195,8 @@ export async function appendMessages(conversationId, newMessages) {
     result: m.result || null,
     parentMessageId: m.parentMessageId || null,
     metadata: m.metadata || {},
+    contentMasked: m.contentMasked || m.content_masked || null,
+    contentHash: m.contentHash || m.content_hash || null,
   }));
 
   await db.insert(messages).values(rows);
@@ -583,32 +624,271 @@ export async function insertRagAuditLog(log) {
 
 // ---- Bulk seed / reset (for admin) ----
 
-export async function seedAll({ tours: tData, notes: nData, reminders: rData, rooms: rmData, marketTours: mtData, lunchOrders: loData, customers: cData }) {
-  await db.delete(messages);
-  await db.delete(conversations);
-  await db.delete(tours);
-  await db.delete(notes);
-  await db.delete(reminders);
-  await db.delete(rooms);
-  await db.delete(marketTours);
-  await db.delete(lunchOrders);
-  await db.delete(customers);
-
-  for (const t of (tData || [])) await createTour(t);
-  for (const n of (nData || [])) await createNote(n);
-  for (const r of (rData || [])) await createReminder(r);
-  for (const r of (rmData || [])) await createRoom(r);
-  for (const m of (mtData || [])) await createMarketTour(m);
-  for (const l of (loData || [])) await createLunchOrder(l);
-  for (const c of (cData || [])) await createCustomer(c);
-
-  return {
-    tours: tData?.length || 0,
-    notes: nData?.length || 0,
-    reminders: rData?.length || 0,
-    rooms: rmData?.length || 0,
-    marketTours: mtData?.length || 0,
-    lunchOrders: loData?.length || 0,
-    customers: cData?.length || 0,
+export async function seedAll({
+  tours: tData,
+  notes: nData,
+  reminders: rData,
+  rooms: rmData,
+  marketTours: mtData,
+  lunchOrders: loData,
+  customers: cData,
+  conversations: convData,
+  messages: msgData,
+  memoryRecords: memData,
+  ragAuditLogs: auditData,
+  dryRun = false,
+}) {
+  const idMaps = {
+    customers: new Map(),
+    conversations: new Map(),
+    tours: new Map(),
+    notes: new Map(),
+    reminders: new Map(),
+    rooms: new Map(),
+    marketTours: new Map(),
+    lunchOrders: new Map(),
+    memoryRecords: new Map(),
+    ragAuditLogs: new Map(),
   };
+
+  const customerRows = (cData || []).map((c) => ({
+    id: seedUuid(c.id, idMaps.customers),
+    name: c.name,
+    birthYear: c.birthYear || c.birth_year || null,
+    nationality: c.nationality || null,
+    phone: c.phone || null,
+    idNumber: c.idNumber || c.id_number || null,
+    createdAt: toDate(c.createdAt || c.created_at),
+  })).filter((c) => c.name);
+
+  const customerNames = customerRows.map((c) => ({
+    id: c.id,
+    name: normalizedName(c.name),
+  })).filter((c) => c.name);
+
+  function resolveCustomerId(data, nameKeys = []) {
+    const explicit = mappedUuid(
+      pick(data, ['customerId', 'customer_id', 'customer']),
+      idMaps.customers,
+    );
+    if (explicit && customerRows.some((c) => c.id === explicit)) return explicit;
+
+    const rawName = pick(data, nameKeys);
+    const name = normalizedName(rawName);
+    if (!name || name.length < 3) return null;
+
+    const matches = customerNames.filter((c) =>
+      c.name === name ||
+      c.name.startsWith(`${name} `) ||
+      name.startsWith(`${c.name} `)
+    );
+    return matches.length === 1 ? matches[0].id : null;
+  }
+
+  const conversationRows = (convData || []).map((conv) => {
+    const guest = conv.guest || {};
+    const now = conv.createdAt || conv.created_at || new Date();
+    return {
+      id: seedUuid(conv.id, idMaps.conversations),
+      name: conv.name || 'New Chat',
+      type: conv.type || 'translation',
+      language: conv.language || null,
+      status: conv.status || 'active',
+      guestName: conv.guestName || conv.guest_name || guest.name || null,
+      checkinDate: conv.checkinDate || conv.checkin_date || null,
+      checkoutDate: conv.checkoutDate || conv.checkout_date || null,
+      createdAt: toDate(now),
+      lastMessageAt: toDate(conv.lastMessageAt || conv.last_message_at || now),
+      updatedAt: toDate(conv.updatedAt || conv.updated_at || conv.lastMessageAt || conv.last_message_at || now),
+      customerId: resolveCustomerId({ ...conv, guestName: conv.guestName || conv.guest_name || guest.name }, ['customerName', 'customer_name', 'guestName', 'guest_name']),
+    };
+  });
+
+  const conversationIds = new Set(conversationRows.map((c) => c.id));
+  const rawMessageIdMaps = new Map();
+  const messageRows = [];
+  for (const [idx, msg] of (msgData || []).entries()) {
+    const conversationId = mappedUuid(
+      pick(msg, ['conversationId', 'conversation_id', 'chatId', 'chat_id']),
+      idMaps.conversations,
+    );
+    if (!conversationId || !conversationIds.has(conversationId)) continue;
+
+    const speaker = msg.speaker;
+    const displayText = msg.displayText || msg.display_text;
+    if (!speaker || !displayText) continue;
+
+    const rawId = String(msg.id || `message-${idx}`);
+    if (!rawMessageIdMaps.has(conversationId)) rawMessageIdMaps.set(conversationId, new Map());
+    const messageId = `${conversationId}:${rawId}`;
+    rawMessageIdMaps.get(conversationId).set(rawId, messageId);
+
+    messageRows.push({
+      id: messageId,
+      conversationId,
+      sequenceIndex: msg.sequenceIndex ?? msg.sequence_index ?? idx,
+      speaker,
+      displayText,
+      language: msg.language || null,
+      timestamp: toDate(msg.timestamp),
+      speech: msg.speech || null,
+      toolName: msg.toolName || msg.tool_name || null,
+      arguments: msg.arguments || null,
+      status: msg.status || null,
+      result: msg.result || null,
+      parentMessageId: msg.parentMessageId || msg.parent_message_id || null,
+      metadata: msg.metadata || {},
+      contentMasked: msg.contentMasked || msg.content_masked || null,
+      contentHash: msg.contentHash || msg.content_hash || null,
+    });
+  }
+
+  for (const msg of messageRows) {
+    if (!msg.parentMessageId) continue;
+    const rawMap = rawMessageIdMaps.get(msg.conversationId);
+    msg.parentMessageId = rawMap?.get(String(msg.parentMessageId)) || msg.parentMessageId;
+  }
+
+  const tourRows = (tData || []).map((t) => ({
+    id: seedUuid(t.id, idMaps.tours),
+    tourName: t.tourName || t.tour_name,
+    date: t.date || null,
+    time: t.time || null,
+    numGuests: t.numGuests || t.num_guests || null,
+    status: t.status || 'pending',
+    createdAt: toDate(t.createdAt || t.created_at),
+  })).filter((t) => t.tourName);
+
+  const noteRows = (nData || []).map((n) => ({
+    id: seedUuid(n.id, idMaps.notes),
+    guestId: n.guestId || n.guest_id || null,
+    category: n.category || null,
+    content: n.content,
+    createdAt: toDate(n.createdAt || n.created_at),
+  })).filter((n) => n.content);
+
+  const reminderRows = (rData || []).map((r) => ({
+    id: seedUuid(r.id, idMaps.reminders),
+    task: r.task,
+    time: r.time || null,
+    channel: r.channel || 'popup',
+    status: r.status || 'active',
+    createdAt: toDate(r.createdAt || r.created_at),
+  })).filter((r) => r.task);
+
+  const roomRows = (rmData || []).map((r) => ({
+    id: seedUuid(r.id, idMaps.rooms),
+    guestName: r.guestName || r.guest_name,
+    roomType: r.roomType || r.room_type,
+    checkIn: r.checkIn || r.check_in || null,
+    checkOut: r.checkOut || r.check_out || null,
+    status: r.status || 'confirmed',
+    customerId: resolveCustomerId(r, ['customerName', 'customer_name', 'guestName', 'guest_name']),
+    createdAt: toDate(r.createdAt || r.created_at),
+  })).filter((r) => r.guestName && r.roomType);
+
+  const marketTourRows = (mtData || []).map((m) => ({
+    id: seedUuid(m.id, idMaps.marketTours),
+    marketName: m.marketName || m.market_name,
+    date: m.date || null,
+    time: m.time || null,
+    numGuests: m.numGuests || m.num_guests || null,
+    status: m.status || 'confirmed',
+    createdAt: toDate(m.createdAt || m.created_at),
+  })).filter((m) => m.marketName);
+
+  const lunchOrderRows = (loData || []).map((l) => ({
+    id: seedUuid(l.id, idMaps.lunchOrders),
+    guestName: l.guestName || l.guest_name,
+    date: l.date || null,
+    dish: l.dish,
+    numPeople: l.numPeople || l.num_people || null,
+    status: l.status || 'confirmed',
+    createdAt: toDate(l.createdAt || l.created_at),
+  })).filter((l) => l.guestName && l.dish);
+
+  const memoryRows = (memData || []).map((r) => {
+    const conversationId = mappedUuid(r.conversationId || r.conversation_id, idMaps.conversations);
+    return {
+      id: seedUuid(r.id, idMaps.memoryRecords),
+      conversationId,
+      customerId: resolveCustomerId(r, ['customerName', 'customer_name', 'guestName', 'guest_name']),
+      relatedEntityType: r.relatedEntityType || r.related_entity_type || null,
+      relatedEntityId: r.relatedEntityId || r.related_entity_id || null,
+      type: r.type,
+      topic: r.topic || null,
+      content: r.content,
+      embedding: r.embedding || null,
+      sourceMessageIds: (r.sourceMessageIds || r.source_message_ids || [])
+        .map((id) => rawMessageIdMaps.get(conversationId)?.get(String(id)) || id),
+      startTime: r.startTime || r.start_time ? toDate(r.startTime || r.start_time) : null,
+      endTime: r.endTime || r.end_time ? toDate(r.endTime || r.end_time) : null,
+      importanceScore: r.importanceScore ?? r.importance_score ?? null,
+      confidence: r.confidence ?? null,
+      status: r.status || 'unknown',
+      dueAt: r.dueAt || r.due_at ? toDate(r.dueAt || r.due_at) : null,
+      resolvedAt: r.resolvedAt || r.resolved_at ? toDate(r.resolvedAt || r.resolved_at) : null,
+      resolvedBy: r.resolvedBy || r.resolved_by || null,
+      embeddingModel: r.embeddingModel || r.embedding_model || null,
+      contentHash: r.contentHash || r.content_hash || null,
+      metadata: r.metadata || {},
+    };
+  }).filter((r) => r.conversationId && conversationIds.has(r.conversationId) && r.type && r.content);
+
+  const auditRows = (auditData || []).map((log) => ({
+    id: seedUuid(log.id, idMaps.ragAuditLogs),
+    queryTextMasked: log.queryTextMasked || log.query_text_masked || null,
+    queryHash: log.queryHash || log.query_hash || null,
+    filters: log.filters || {},
+    returnedMemoryIds: log.returnedMemoryIds || log.returned_memory_ids || [],
+    sourceMessageIds: log.sourceMessageIds || log.source_message_ids || [],
+    route: log.route || {},
+    intent: log.intent || null,
+    sensitiveFlag: log.sensitiveFlag ?? log.sensitive_flag ?? false,
+    latencyMs: log.latencyMs ?? log.latency_ms ?? null,
+  }));
+
+  const result = {
+    customers: customerRows.length,
+    conversations: conversationRows.length,
+    messages: messageRows.length,
+    memoryRecords: memoryRows.length,
+    tours: tourRows.length,
+    notes: noteRows.length,
+    reminders: reminderRows.length,
+    rooms: roomRows.length,
+    marketTours: marketTourRows.length,
+    lunchOrders: lunchOrderRows.length,
+    ragAuditLogs: auditRows.length,
+  };
+
+  if (dryRun) return result;
+
+  await db.transaction(async (tx) => {
+    await tx.delete(ragAuditLogs);
+    await tx.delete(memoryRecords);
+    await tx.delete(messages);
+    await tx.delete(conversations);
+    await tx.delete(rooms);
+    await tx.delete(tours);
+    await tx.delete(notes);
+    await tx.delete(reminders);
+    await tx.delete(marketTours);
+    await tx.delete(lunchOrders);
+    await tx.delete(customers);
+
+    if (customerRows.length) await tx.insert(customers).values(customerRows);
+    if (conversationRows.length) await tx.insert(conversations).values(conversationRows);
+    if (messageRows.length) await tx.insert(messages).values(messageRows);
+    if (memoryRows.length) await tx.insert(memoryRecords).values(memoryRows);
+    if (tourRows.length) await tx.insert(tours).values(tourRows);
+    if (noteRows.length) await tx.insert(notes).values(noteRows);
+    if (reminderRows.length) await tx.insert(reminders).values(reminderRows);
+    if (roomRows.length) await tx.insert(rooms).values(roomRows);
+    if (marketTourRows.length) await tx.insert(marketTours).values(marketTourRows);
+    if (lunchOrderRows.length) await tx.insert(lunchOrders).values(lunchOrderRows);
+    if (auditRows.length) await tx.insert(ragAuditLogs).values(auditRows);
+  });
+
+  return result;
 }

@@ -1,5 +1,5 @@
 import { pgTable, uuid, text, date, timestamp } from 'drizzle-orm/pg-core';
-import { guests } from './guests.js';
+import { customers } from './customers.js';
 
 export const conversations = pgTable('conversations', {
   id: uuid('id').defaultRandom().primaryKey(),
@@ -13,4 +13,5 @@ export const conversations = pgTable('conversations', {
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   lastMessageAt: timestamp('last_message_at', { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp('updated_at', { withTimezone: true }).notNull().defaultNow(),
+  customerId: uuid('customer_id').references(() => customers.id, { onDelete: 'set null' }),
 });

@@ -1,11 +1,7 @@
 import { pgTable, uuid, text, real, timestamp, jsonb } from 'drizzle-orm/pg-core';
-import { customType } from 'drizzle-orm/pg-core';
 import { conversations } from './conversations.js';
 import { customers } from './customers.js';
-
-const vector = customType({
-  dataType: (config) => `vector(${config?.dimensions || 384})`,
-});
+import { vector } from './vector.js';
 
 export const memoryRecords = pgTable('memory_records', {
   id: uuid('id').defaultRandom().primaryKey(),

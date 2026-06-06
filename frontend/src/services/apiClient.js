@@ -326,7 +326,3 @@ export function resetSampleData() {
     method: 'POST',
   });
 }
-
-export function embedChats() {
-  return request('/admin/embed', { method: 'POST' });
-}

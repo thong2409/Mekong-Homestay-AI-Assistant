@@ -1,12 +1,8 @@
 import { useState } from 'react';
 
-export default function SettingsView({ onResetSampleData, onEmbedChats, onBackfillRag }) {
+export default function SettingsView({ onResetSampleData, onBackfillRag }) {
   const [resetConfirm, setResetConfirm] = useState(false);
   const [resetting, setResetting] = useState(false);
-  const [embedding, setEmbedding] = useState(false);
-  const [embedResult, setEmbedResult] = useState(null);
-
-  // RAG backfill state
   const [backfilling, setBackfilling] = useState(false);
   const [backfillResult, setBackfillResult] = useState(null);
   const [backfillN, setBackfillN] = useState(1);
@@ -23,20 +19,6 @@ export default function SettingsView({ onResetSampleData, onEmbedChats, onBackfi
       await onResetSampleData();
     } finally {
       setResetting(false);
-    }
-  }
-
-  async function handleEmbed() {
-    setEmbedding(true);
-    setEmbedResult(null);
-    try {
-      const result = await onEmbedChats();
-      setEmbedResult(result);
-      setTimeout(() => setEmbedResult(null), 5000);
-    } catch (err) {
-      setEmbedResult({ error: err.message });
-    } finally {
-      setEmbedding(false);
     }
   }
 
@@ -86,31 +68,6 @@ export default function SettingsView({ onResetSampleData, onEmbedChats, onBackfi
               </div>
             </div>
           </section>
-
-          {/* RAG Embedding */}
-          <section>
-            <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">RAG Embedding</h2>
-            <div className="space-y-2">
-              <div className="flex items-center gap-3">
-                <button
-                  onClick={handleEmbed}
-                  disabled={embedding}
-                  className="flex items-center gap-1 px-4 py-2 rounded-xl text-sm font-medium transition-colors min-h-[48px] bg-purple-100 text-purple-700 hover:bg-purple-200"
-                  aria-label="Embed chats"
-                  title="Tạo vector embedding cho tất cả messages chưa được embed"
-                >
-                  {embedding ? '⏳ Đang embed...' : '🧠 Embed Chats'}
-                </button>
-                <span className="text-xs text-gray-400">Tạo vector embedding cho tất cả messages</span>
-              </div>
-              {embedResult && (
-                <p className={`text-xs ${embedResult.error ? 'text-red-500' : 'text-green-600'}`}>
-                  {embedResult.error || embedResult.message || `Total: ${embedResult.total}`}
-                </p>
-              )}
-            </div>
-          </section>
-
           {/* RAG Backfill */}
           <section>
             <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">RAG Backfill</h2>

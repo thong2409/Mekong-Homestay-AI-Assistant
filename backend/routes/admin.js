@@ -2,8 +2,9 @@ import { Router } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
+import { v4 as uuidv4 } from 'uuid';
 import {
-  seedAll, countMessagesWithoutEmbedding,
+  seedAll,
   listConversations, listMessages, getConversation,
   updateMessageMasked, insertMemoryRecords,
   getExistingMemoryHash, deleteMemoryRecordsByConversation,
@@ -17,6 +18,33 @@ const DATA_DIR = path.join(__dirname, '..', 'data');
 const CHECKPOINT_DIR = path.join(DATA_DIR, 'sample_checkpoint');
 
 const router = Router();
+
+function serializeError(err) {
+  return {
+    name: err?.name,
+    message: err?.message,
+    code: err?.code,
+    detail: err?.detail,
+    stack: err?.stack,
+  };
+}
+
+function logBackfill(level, payload) {
+  const entry = {
+    ts: new Date().toISOString(),
+    route: '/api/admin/rag/backfill',
+    ...payload,
+  };
+  const line = JSON.stringify(entry);
+
+  if (level === 'error') {
+    console.error(line);
+  } else if (level === 'warn') {
+    console.warn(line);
+  } else {
+    console.log(line);
+  }
+}
 
 // POST /api/admin/reset-sample-data
 router.post('/reset-sample-data', async (_req, res) => {
@@ -33,6 +61,32 @@ router.post('/reset-sample-data', async (_req, res) => {
       return [];
     };
 
+    const readCheckpointChats = () => {
+      const chatsDir = path.join(CHECKPOINT_DIR, 'chats');
+      const indexPath = path.join(chatsDir, 'index.json');
+      if (!fs.existsSync(indexPath)) {
+        return { conversations: [], messages: [] };
+      }
+
+      const conversations = JSON.parse(fs.readFileSync(indexPath, 'utf-8'));
+      const messages = [];
+      for (const chat of conversations) {
+        const messagesPath = path.join(chatsDir, `chat-${chat.id}.json`);
+        if (!fs.existsSync(messagesPath)) continue;
+
+        const chatMessages = JSON.parse(fs.readFileSync(messagesPath, 'utf-8'));
+        for (let sequenceIndex = 0; sequenceIndex < chatMessages.length; sequenceIndex++) {
+          messages.push({
+            ...chatMessages[sequenceIndex],
+            conversation_id: chat.id,
+            sequenceIndex,
+          });
+        }
+      }
+
+      return { conversations, messages };
+    };
+
     const tours = readCheckpoint('tours.json');
     const notes = readCheckpoint('notes.json');
     const reminders = readCheckpoint('reminders.json');
@@ -40,8 +94,9 @@ router.post('/reset-sample-data', async (_req, res) => {
     const marketTours = readCheckpoint('market_tours.json');
     const lunchOrders = readCheckpoint('lunch_orders.json');
     const customers = readCheckpoint('customers.json');
+    const { conversations, messages } = readCheckpointChats();
 
-    const result = await seedAll({ tours, notes, reminders, rooms, marketTours, lunchOrders, customers });
+    const result = await seedAll({ tours, notes, reminders, rooms, marketTours, lunchOrders, customers, conversations, messages });
 
     const totalRecords = Object.values(result).reduce((a, b) => a + b, 0);
 
@@ -58,10 +113,13 @@ router.post('/reset-sample-data', async (_req, res) => {
 
 // POST /api/admin/rag/backfill
 router.post('/rag/backfill', async (req, res) => {
+  const requestId = req.get('x-request-id') || uuidv4();
   const startTime = Date.now();
   const { conversation_id, force = false, limit = null } = req.body || {};
+  let routePhase = 'init';
 
   const stats = {
+    request_id: requestId,
     conversations_processed: 0,
     messages_masked: 0,
     memories_extracted: 0,
@@ -70,7 +128,16 @@ router.post('/rag/backfill', async (req, res) => {
     errors: [],
   };
 
+  logBackfill('info', {
+    event: 'backfill-start',
+    request_id: requestId,
+    conversation_id: conversation_id || null,
+    force: Boolean(force),
+    limit: limit ?? null,
+  });
+
   try {
+    routePhase = 'select-conversations';
     let conversations;
     if (conversation_id) {
       const conv = await getConversation(conversation_id);
@@ -83,13 +150,39 @@ router.post('/rag/backfill', async (req, res) => {
     }
 
     stats.conversations_processed = conversations.length;
+    logBackfill('info', {
+      event: 'backfill-conversations-selected',
+      request_id: requestId,
+      conversation_count: conversations.length,
+    });
 
+    routePhase = 'process-conversations';
     for (const conversation of conversations) {
+      let conversationPhase = 'list-messages';
+      const conversationStats = {
+        conversation_id: conversation.id,
+        message_count: 0,
+        messages_masked: 0,
+        memories_extracted: 0,
+        memories_skipped: 0,
+        memories_inserted: 0,
+      };
+
       try {
         const msgs = await listMessages(conversation.id);
+        conversationStats.message_count = msgs.length;
 
-        if (msgs.length === 0) continue;
+        if (msgs.length === 0) {
+          logBackfill('info', {
+            event: 'backfill-conversation-skipped',
+            request_id: requestId,
+            conversation_id: conversation.id,
+            reason: 'no-messages',
+          });
+          continue;
+        }
 
+        conversationPhase = 'mask-messages';
         for (const msg of msgs) {
           if (!msg.contentMasked) {
             const masked = maskText(msg.displayText);
@@ -98,13 +191,16 @@ router.post('/rag/backfill', async (req, res) => {
             msg.contentMasked = masked;
             msg.contentHash = hash;
             stats.messages_masked++;
+            conversationStats.messages_masked++;
           }
         }
 
         if (force) {
+          conversationPhase = 'delete-existing-memories';
           await deleteMemoryRecordsByConversation(conversation.id);
         }
 
+        conversationPhase = 'extract-memories';
         const { records } = await extractMemories({
           conversation: {
             id: conversation.id,
@@ -118,13 +214,25 @@ router.post('/rag/backfill', async (req, res) => {
           messages: msgs,
         });
 
-        if (records.length === 0) continue;
+        if (records.length === 0) {
+          logBackfill('info', {
+            event: 'backfill-conversation-skipped',
+            request_id: requestId,
+            conversation_id: conversation.id,
+            reason: 'no-memories-extracted',
+            message_count: conversationStats.message_count,
+            messages_masked: conversationStats.messages_masked,
+          });
+          continue;
+        }
 
         stats.memories_extracted += records.length;
+        conversationStats.memories_extracted = records.length;
 
         const contents = [];
         const toInsert = [];
 
+        conversationPhase = 'prepare-memory-records';
         for (const record of records) {
           const maskedContent = maskText(record.content);
           assertSafeText(maskedContent);
@@ -132,6 +240,7 @@ router.post('/rag/backfill', async (req, res) => {
 
           if (!force && await getExistingMemoryHash(conversation.id, record.type, contentHash)) {
             stats.memories_skipped++;
+            conversationStats.memories_skipped++;
             continue;
           }
 
@@ -144,106 +253,74 @@ router.post('/rag/backfill', async (req, res) => {
           toInsert.push(record);
         }
 
-        if (toInsert.length === 0) continue;
+        if (toInsert.length === 0) {
+          logBackfill('info', {
+            event: 'backfill-conversation-skipped',
+            request_id: requestId,
+            conversation_id: conversation.id,
+            reason: 'all-memories-already-exist',
+            ...conversationStats,
+          });
+          continue;
+        }
 
+        conversationPhase = 'embed-memories';
         const embeddings = await embedBatch(contents);
 
         for (let i = 0; i < toInsert.length; i++) {
           toInsert[i].embedding = embeddings[i];
         }
 
+        conversationPhase = 'insert-memory-records';
         await insertMemoryRecords(toInsert);
         stats.memories_inserted += toInsert.length;
+        conversationStats.memories_inserted = toInsert.length;
+
+        logBackfill('info', {
+          event: 'backfill-conversation-complete',
+          request_id: requestId,
+          ...conversationStats,
+        });
 
       } catch (convErr) {
         stats.errors.push({
           conversation_id: conversation.id,
+          phase: conversationPhase,
           error: convErr.message,
+        });
+        logBackfill('error', {
+          event: 'backfill-conversation-error',
+          request_id: requestId,
+          conversation_id: conversation.id,
+          phase: conversationPhase,
+          error: serializeError(convErr),
+          conversation_stats: conversationStats,
         });
       }
     }
 
     const totalMs = Date.now() - startTime;
+    logBackfill(stats.errors.length > 0 ? 'warn' : 'info', {
+      event: 'backfill-complete',
+      request_id: requestId,
+      elapsed_ms: totalMs,
+      stats,
+    });
     res.json({
       ...stats,
       elapsed_ms: totalMs,
     });
   } catch (err) {
-    console.error('Backfill error:', err);
-    res.status(500).json({ error: `Backfill failed: ${err.message}`, ...stats });
-  }
-});
-
-// POST /api/admin/embed — compatibility alias
-router.post('/embed', async (req, res) => {
-  try {
-    const conversations = await listConversations();
-    let maskedCount = 0;
-
-    for (const conversation of conversations) {
-      const msgs = await listMessages(conversation.id);
-      for (const msg of msgs) {
-        if (!msg.contentMasked) {
-          const masked = maskText(msg.displayText);
-          const hash = hashText(masked);
-          await updateMessageMasked(msg.id, masked, hash);
-          maskedCount++;
-        }
-      }
-
-      const { records } = await extractMemories({
-        conversation: {
-          id: conversation.id,
-          customerId: conversation.customerId,
-          guestName: conversation.guestName,
-          checkinDate: conversation.checkinDate,
-          checkoutDate: conversation.checkoutDate,
-          language: conversation.language,
-          type: conversation.type,
-        },
-        messages: msgs,
-      });
-
-      if (records.length === 0) continue;
-
-      const toInsert = [];
-      const contents = [];
-
-      for (const record of records) {
-        const maskedContent = maskText(record.content);
-        assertSafeText(maskedContent);
-        const contentHash = hashText(maskedContent);
-
-        if (await getExistingMemoryHash(conversation.id, record.type, contentHash)) {
-          continue;
-        }
-
-        record.content = maskedContent;
-        record.content_hash = contentHash;
-        record.conversation_id = conversation.id;
-        record.embedding_model = getModelName();
-
-        contents.push(maskedContent);
-        toInsert.push(record);
-      }
-
-      if (toInsert.length === 0) continue;
-
-      const embeddings = await embedBatch(contents);
-      for (let i = 0; i < toInsert.length; i++) {
-        toInsert[i].embedding = embeddings[i];
-      }
-
-      await insertMemoryRecords(toInsert);
-    }
-
-    res.json({
-      embedded: maskedCount,
-      total: maskedCount,
-      message: 'Embedding hoàn tất (backfill delegate).',
+    const totalMs = Date.now() - startTime;
+    logBackfill('error', {
+      event: 'backfill-failed',
+      request_id: requestId,
+      phase: routePhase,
+      elapsed_ms: totalMs,
+      error: serializeError(err),
+      stats,
     });
-  } catch (err) {
-    res.status(500).json({ error: err.message });
+    res.status(500).json({ error: `Backfill failed: ${err.message}`, ...stats, elapsed_ms: totalMs });
   }
 });
 

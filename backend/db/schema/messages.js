@@ -1,10 +1,6 @@
 import { pgTable, text, uuid, integer, timestamp, jsonb } from 'drizzle-orm/pg-core';
-import { customType } from 'drizzle-orm/pg-core';
 import { conversations } from './conversations.js';
-
-const vector = customType({
-  dataType: (config) => `vector(${config?.dimensions || 1536})`,
-});
+import { vector } from './vector.js';
 
 export const messages = pgTable('messages', {
   id: text('id').primaryKey(),
@@ -22,4 +18,6 @@ export const messages = pgTable('messages', {
   parentMessageId: text('parent_message_id'),
   metadata: jsonb('metadata').default({}),
   embedding: vector('embedding', { dimensions: 1536 }),
+  contentMasked: text('content_masked'),
+  contentHash: text('content_hash'),
 });
