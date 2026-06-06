@@ -34,7 +34,7 @@ Trả lời (kèm mức độ không chắc chắn: thấp / trung bình / cao):
  * Accepts pre-masked/generated filters (customer_id, conversation_id, etc.)
  * so the caller has already resolved identity.
  */
-export async function runRagQuery(question, filters = {}, existingPlan = null) {
+export async function runRagQuery(question, filters = {}) {
   if (!question || typeof question !== 'string' || question.trim().length === 0) {
     throw new Error('runRagQuery: question must be a non-empty string');
   }
@@ -42,8 +42,8 @@ export async function runRagQuery(question, filters = {}, existingPlan = null) {
   const queryMasked = maskText(question.trim());
   const queryHash = hashText(queryMasked);
 
-  // 1. Route (use existing plan from classifyRagIntent if provided to avoid double routing)
-  const plan = existingPlan || route(queryMasked, filters);
+  // 1. Route (always with actual filters for correct customer/entity scoping)
+  const plan = route(queryMasked, filters);
 
   // 2. Embed (if vector search needed)
   let embedding = null;

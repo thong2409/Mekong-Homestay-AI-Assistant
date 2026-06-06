@@ -180,7 +180,7 @@ router.post('/', async (req, res) => {
         ragFilters.customer_id = chat.customer_id;
       }
 
-      const ragResult = await runRagQuery(textForLLM, ragFilters, ragPlan);
+      const ragResult = await runRagQuery(textForLLM, ragFilters);
 
       const speech = speechForAssistantResponse({ language: 'vi', mode: 'message' });
       const assistantRagMsg = {
@@ -209,10 +209,8 @@ router.post('/', async (req, res) => {
         },
         ...(correctionResult ? { correction_metadata: buildCorrectionMetadata(correctionResult) } : {}),
       });
-    }
-
-    // ---- Sensitive query refusal ----
-    if (ragPlan && ragPlan.sensitivityLevel === 'sensitive') {
+    } else if (ragPlan && ragPlan.sensitivityLevel === 'sensitive') {
+      // Refuse to answer sensitive queries
       const speech = speechForAssistantResponse({ language: 'vi', mode: 'message' });
       const refusalMsg = {
         id: `chat-${Date.now()}-sys`,

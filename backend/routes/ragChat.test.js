@@ -223,29 +223,6 @@ describe('runRagQuery', () => {
     expect(result.sensitive_flag).toBe(true);
   });
 
-  it('uses existingPlan when provided to avoid double routing', async () => {
-    const existingPlan = {
-      intent: 'preference_lookup',
-      targetTypes: ['guest_preference', 'memory_fact'],
-      needsVectorSearch: false,
-      needsTextSearch: true,
-      needsRawMessages: false,
-      filters: {},
-      sensitivityLevel: 'normal',
-    };
-
-    mocks.retrieveCandidates = [];
-    mocks.createCompletion.mockResolvedValueOnce({
-      choices: [{ message: { content: 'Không có dữ liệu.' } }],
-    });
-
-    const result = await runRagQuery('Khách Minh thích ăn gì', {}, existingPlan);
-
-    expect(result.intent).toBe('preference_lookup');
-    // route() should NOT have been called since plan was provided
-    // (route is mocked but we verify the plan was used via intent match)
-  });
-
   it('maps uncertainty từ thấp/trung bình/cao to low/medium/high', async () => {
     mocks.routeResult = {
       intent: 'general',
