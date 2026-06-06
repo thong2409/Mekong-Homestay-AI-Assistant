@@ -27,6 +27,9 @@ vi.mock('../store/dbStore.js', () => ({
   updateConversation: mocks.updateConversation,
   touchConversation: mocks.touchConversation,
   appendMessages: mocks.appendMessages,
+  findCustomer: vi.fn().mockResolvedValue([]),
+  createCustomer: vi.fn().mockResolvedValue({ id: 'new-cust', name: 'Test Customer' }),
+  getCustomer: vi.fn().mockResolvedValue({ id: 'cust-1', name: 'Test Customer' }),
 }));
 
 let server;
@@ -192,6 +195,62 @@ describe('POST /api/assistant', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.type).toBe('clarification');
+    expect(body.language).toBe('vi');
+  });
+
+  it('auto-executes find_or_create_customer and returns result', async () => {
+    // First LLM call: returns the tool call
+    mocks.createCompletion.mockResolvedValueOnce({
+      choices: [
+        {
+          message: {
+            tool_calls: [
+              {
+                id: 'call_456',
+                type: 'function',
+                function: {
+                  name: 'find_or_create_customer',
+                  arguments: JSON.stringify({
+                    name: 'Nguyễn Văn A',
+                    phone: '0912345678',
+                    id_number: '079123456789',
+                  }),
+                },
+              },
+            ],
+          },
+        },
+      ],
+    });
+
+    // Second LLM call: the tool result is fed back and LLM produces a message
+    mocks.createCompletion.mockResolvedValueOnce({
+      choices: [
+        {
+          message: {
+            content: 'Dạ, em đã tìm thấy thông tin khách hàng Nguyễn Văn A ạ.',
+          },
+        },
+      ],
+    });
+
+    const res = await fetch(`${baseUrl}/api/assistant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        speaker: 'host',
+        text: 'đặt phòng cho anh A 0912345678 CCCD 079123456789',
+        conversationContext: [],
+        skip_correction: true,
+      }),
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    // find_or_create_customer is auto-executed (query tool),
+    // then the result is fed back to LLM which produces a message
+    expect(body.type).toBe('message');
+    expect(body.speaker).toBe('assistant');
     expect(body.language).toBe('vi');
   });
 });
