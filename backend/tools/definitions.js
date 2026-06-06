@@ -2,11 +2,48 @@ export const TOOLS = [
   {
     type: 'function',
     function: {
+      name: 'find_or_create_customer',
+      description: 'Tìm khách hàng qua số điện thoại hoặc CMND/CCCD. Nếu đã tồn tại thì trả về thông tin khách cũ, nếu chưa có thì tạo mới. Dùng trước khi đặt phòng hoặc tour.',
+      parameters: {
+        type: 'object',
+        properties: {
+          name: {
+            type: 'string',
+            description: 'Họ tên khách hàng',
+          },
+          phone: {
+            type: 'string',
+            description: 'Số điện thoại',
+          },
+          id_number: {
+            type: 'string',
+            description: 'CMND/CCCD/Hộ chiếu',
+          },
+          birth_year: {
+            type: 'string',
+            description: 'Năm sinh (optional)',
+          },
+          nationality: {
+            type: 'string',
+            description: 'Quốc tịch (optional)',
+          },
+        },
+        required: ['name', 'phone', 'id_number'],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'book_boat_tour',
       description: 'Đặt tour thuyền/ghe cho khách. Dùng khi chủ nhà yêu cầu đặt tour.',
       parameters: {
         type: 'object',
         properties: {
+          customer_id: {
+            type: 'string',
+            description: 'Mã khách hàng (UUID từ find_or_create_customer)',
+          },
           tour_name: {
             type: 'string',
             description: 'Tên tour, ví dụ: Chợ nổi Cái Răng, Chợ nổi Phong Điền, Cồn Sơn, Tour sông nước',
@@ -24,7 +61,7 @@ export const TOOLS = [
             description: 'Số lượng khách (optional)',
           },
         },
-        required: ['tour_name', 'date', 'time'],
+        required: ['customer_id', 'tour_name', 'date', 'time'],
       },
     },
   },
@@ -88,9 +125,9 @@ export const TOOLS = [
       parameters: {
         type: 'object',
         properties: {
-          guest_name: {
+          customer_id: {
             type: 'string',
-            description: 'Tên khách hàng',
+            description: 'Mã khách hàng (UUID từ find_or_create_customer)',
           },
           room_type: {
             type: 'string',
@@ -105,7 +142,7 @@ export const TOOLS = [
             description: 'Ngày trả phòng (định dạng tự nhiên hoặc ISO date)',
           },
         },
-        required: ['guest_name', 'room_type', 'check_in', 'check_out'],
+        required: ['customer_id', 'room_type', 'check_in', 'check_out'],
       },
     },
   },
@@ -117,6 +154,10 @@ export const TOOLS = [
       parameters: {
         type: 'object',
         properties: {
+          customer_id: {
+            type: 'string',
+            description: 'Mã khách hàng (UUID từ find_or_create_customer)',
+          },
           market_name: {
             type: 'string',
             description: 'Tên chợ nổi, ví dụ: Chợ nổi Cái Răng, Chợ nổi Phong Điền',
@@ -134,7 +175,7 @@ export const TOOLS = [
             description: 'Số lượng khách (optional)',
           },
         },
-        required: ['market_name', 'date', 'time'],
+        required: ['customer_id', 'market_name', 'date', 'time'],
       },
     },
   },
