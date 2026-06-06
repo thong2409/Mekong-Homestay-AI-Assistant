@@ -5,20 +5,27 @@ import {
   listRooms, createRoom, updateRoom,
   listMarketTours, createMarketTour, updateMarketTour,
   listLunchOrders, createLunchOrder, updateLunchOrder,
+  findCustomer, createCustomer, getCustomer,
 } from '../store/dbStore.js';
 
 export function generateConfirmationText(toolName, args) {
   switch (toolName) {
-    case 'book_boat_tour':
-      return `Hệ thống sẽ đặt tour ${args.tour_name}${args.time ? ` lúc ${args.time}` : ''}${args.date ? ` ngày ${args.date}` : ''}${args.num_guests ? ` cho ${args.num_guests} khách` : ''}. Xác nhận?`;
+    case 'book_boat_tour': {
+      const btCustLabel = args._customer_name || `khách #${(args.customer_id || '').slice(0, 8)}`;
+      return `Hệ thống sẽ đặt tour ${args.tour_name} cho ${btCustLabel}${args.time ? ` lúc ${args.time}` : ''}${args.date ? ` ngày ${args.date}` : ''}${args.num_guests ? `, ${args.num_guests} khách` : ''}. Xác nhận?`;
+    }
     case 'add_guest_note':
       return `Hệ thống sẽ lưu ghi chú: "${args.content}". Xác nhận?`;
     case 'set_reminder':
       return `Hệ thống sẽ đặt lời nhắc: "${args.task}"${args.time ? ` lúc ${args.time}` : ''}. Xác nhận?`;
-    case 'book_room':
-      return `Hệ thống sẽ đặt phòng ${args.room_type} cho ${args.guest_name}${args.check_in ? ` nhận ${args.check_in}` : ''}${args.check_out ? ` trả ${args.check_out}` : ''}. Xác nhận?`;
-    case 'book_market_tour':
-      return `Hệ thống sẽ đặt tour ${args.market_name}${args.time ? ` lúc ${args.time}` : ''}${args.date ? ` ngày ${args.date}` : ''}${args.num_guests ? ` cho ${args.num_guests} khách` : ''}. Xác nhận?`;
+    case 'book_room': {
+      const roomCustLabel = args._customer_name || `khách #${(args.customer_id || '').slice(0, 8)}`;
+      return `Hệ thống sẽ đặt phòng ${args.room_type} cho ${roomCustLabel}${args.check_in ? ` nhận ${args.check_in}` : ''}${args.check_out ? ` trả ${args.check_out}` : ''}. Xác nhận?`;
+    }
+    case 'book_market_tour': {
+      const mtCustLabel = args._customer_name || `khách #${(args.customer_id || '').slice(0, 8)}`;
+      return `Hệ thống sẽ đặt tour ${args.market_name} cho ${mtCustLabel}${args.time ? ` lúc ${args.time}` : ''}${args.date ? ` ngày ${args.date}` : ''}${args.num_guests ? `, ${args.num_guests} khách` : ''}. Xác nhận?`;
+    }
     case 'order_lunch':
       return `Hệ thống sẽ đặt ${args.dish}${args.date ? ` ngày ${args.date}` : ''}${args.num_people ? ` cho ${args.num_people} người` : ''}. Xác nhận?`;
     case 'cancel_room':
@@ -36,7 +43,38 @@ export async function executeAction(toolName, args) {
   const now = new Date();
 
   switch (toolName) {
+    case 'find_or_create_customer': {
+      const customers = await findCustomer(args.phone, args.id_number);
+      if (customers.length > 0) {
+        const c = customers[0];
+        return {
+          success: true,
+          data: c,
+          alreadyExisted: true,
+          message: `Đã tìm thấy khách: ${c.name}`,
+        };
+      }
+      const newCustomer = await createCustomer({
+        name: args.name,
+        phone: args.phone,
+        idNumber: args.id_number,
+        birthYear: args.birth_year || null,
+        nationality: args.nationality || null,
+        createdAt: new Date(),
+      });
+      return {
+        success: true,
+        data: newCustomer,
+        alreadyExisted: false,
+        message: `Đã tạo khách mới: ${newCustomer.name}`,
+      };
+    }
+
     case 'book_boat_tour': {
+      const customer = await getCustomer(args.customer_id);
+      if (!customer) {
+        return { success: false, error: `Không tìm thấy khách với mã ${args.customer_id}` };
+      }
       const tour = await createTour({
         tourName: args.tour_name,
         date: args.date,
@@ -45,7 +83,7 @@ export async function executeAction(toolName, args) {
         status: 'pending',
         createdAt: now,
       });
-      return { success: true, savedItem: tour, message: `Đã đặt tour ${args.tour_name}` };
+      return { success: true, savedItem: tour, message: `Đã đặt tour ${args.tour_name} cho ${customer.name}` };
     }
 
     case 'add_guest_note': {
@@ -70,18 +108,27 @@ export async function executeAction(toolName, args) {
     }
 
     case 'book_room': {
+      const customer = await getCustomer(args.customer_id);
+      if (!customer) {
+        return { success: false, error: `Không tìm thấy khách với mã ${args.customer_id}` };
+      }
       const room = await createRoom({
-        guest_name: args.guest_name,
+        guest_name: customer.name,
         room_type: args.room_type,
         check_in: args.check_in,
         check_out: args.check_out,
         status: 'confirmed',
+        customer_id: args.customer_id,
         createdAt: now,
       });
-      return { success: true, savedItem: room, message: `Đã đặt phòng ${args.room_type} cho ${args.guest_name}` };
+      return { success: true, savedItem: room, message: `Đã đặt phòng ${args.room_type} cho ${customer.name}` };
     }
 
     case 'book_market_tour': {
+      const customer = await getCustomer(args.customer_id);
+      if (!customer) {
+        return { success: false, error: `Không tìm thấy khách với mã ${args.customer_id}` };
+      }
       const marketTour = await createMarketTour({
         market_name: args.market_name,
         date: args.date,
@@ -90,7 +137,7 @@ export async function executeAction(toolName, args) {
         status: 'confirmed',
         createdAt: now,
       });
-      return { success: true, savedItem: marketTour, message: `Đã đặt tour ${args.market_name}` };
+      return { success: true, savedItem: marketTour, message: `Đã đặt tour ${args.market_name} cho ${customer.name}` };
     }
 
     case 'order_lunch': {
