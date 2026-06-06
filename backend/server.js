@@ -9,6 +9,7 @@ import { operationsRouter } from './routes/operations.js';
 import { tourRouter } from './routes/tour.js';
 import { assistantRouter } from './routes/assistant.js';
 import { adminRouter } from './routes/admin.js';
+import { ragRouter } from './routes/rag.js';
 import { listTours, listNotes, listReminders } from './store/dbStore.js';
 
 const app = express();
@@ -61,6 +62,9 @@ app.use('/api', operationsRouter);
 
 // Admin routes
 app.use('/api/admin', adminRouter);
+
+// RAG routes
+app.use('/api/rag', ragRouter);
 
 // Health check
 app.get('/api/health', (_req, res) => {

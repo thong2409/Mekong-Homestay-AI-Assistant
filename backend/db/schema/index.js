@@ -11,3 +11,5 @@ export { customers } from './customers.js';
 export { tourSessions } from './tour_sessions.js';
 export { tourNotes } from './tour_notes.js';
 export { tourTemplates } from './tour_templates.js';
+export { memoryRecords } from './memory_records.js';
+export { ragAuditLogs } from './rag_audit_logs.js';
