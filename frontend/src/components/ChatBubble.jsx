@@ -1,3 +1,5 @@
+import { useState } from 'react';
+
 const BUBBLE_STYLES = {
   host: 'ml-auto bg-green-500 text-white rounded-br-sm',
   guest: 'mr-auto bg-gray-200 text-gray-900 rounded-bl-sm',
@@ -23,6 +25,8 @@ export default function ChatBubble({ message, onSpeak, isTTSSupported, onActionC
       onSpeak(message.displayText, message.language, message.speech);
     }
   };
+
+  const [evidenceOpen, setEvidenceOpen] = useState(false);
 
   // Action card rendering — returns early for action messages
   if (message.speaker === 'action') {
@@ -81,6 +85,32 @@ export default function ChatBubble({ message, onSpeak, isTTSSupported, onActionC
       >
         {message.displayText}
       </div>
+      {/* RAG Evidence Section */}
+      {message.rag && message.rag.evidence && message.rag.evidence.length > 0 && (
+        <div className="mt-1 w-full max-w-[75%]">
+          <button
+            onClick={() => setEvidenceOpen((prev) => !prev)}
+            className="flex items-center gap-1 text-xs text-blue-600 hover:text-blue-700 px-1 py-0.5 rounded"
+          >
+            <span>{evidenceOpen ? '▼' : '▶'}</span>
+            <span>🔍 Nguồn ({message.rag.evidence.length})</span>
+          </button>
+          {evidenceOpen && (
+            <div className="mt-1 bg-blue-50 border border-blue-200 rounded-lg overflow-hidden">
+              {message.rag.evidence.map((item, i) => (
+                <div
+                  key={i}
+                  className={`px-3 py-2 text-xs text-gray-700 ${
+                    i > 0 ? 'border-t border-blue-100' : ''
+                  }`}
+                >
+                  {item}
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
       {(message.speaker === 'assistant' || message.speaker === 'guest') && isTTSSupported && (
         <button
           onClick={handleSpeak}
