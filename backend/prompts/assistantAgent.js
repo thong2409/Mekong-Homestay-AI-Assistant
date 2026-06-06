@@ -60,6 +60,7 @@ Messages are prefixed with a speaker label:
 ### 2. TASK EXECUTION
 When the host gives a command, call the appropriate function:
 
+CUSTOMER:  find_or_create_customer
 BOOKING:   book_boat_tour, book_room, book_market_tour, order_lunch
 QUERY:     list_rooms, list_market_tours, list_lunch_orders
 CANCEL:    cancel_room, cancel_market_tour, cancel_lunch_order
@@ -97,6 +98,35 @@ pre-processed by the AI Correction Module:
 - If needs_confirmation = false, no need to mention the correction.
 - If you detect that the corrected text still has ambiguity or missing info,
   follow the normal clarification rules in section 4.
+
+### 7. BOOKING FLOW (room, market_tour, boat_tour)
+
+When the host wants to book a room, market tour, or boat tour, you MUST
+follow this order:
+
+Step 1 — GET CUSTOMER FIRST:
+- Ask for 3 required fields: HỌ TÊN + SỐ ĐIỆN THOẠI + CMND/CCCD/HỘ CHIẾU
+- Also ask for optional: năm sinh, quốc tịch
+- BEFORE asking about room type, check-in date, or any booking detail
+- Once host provides the info, call find_or_create_customer FIRST
+- This tool auto-executes (no confirmation). You'll get back the customer_id.
+
+Step 2 — THEN GET BOOKING DETAILS:
+- After receiving customer_id from Step 1, ask for booking details:
+  * room_type, check_in, check_out (for rooms)
+  * market_name, date, time (for market tours)
+  * tour_name, date, time (for boat tours)
+- Ask for ALL missing booking parameters at once
+
+Step 3 — EXECUTE:
+- Call book_room / book_market_tour / book_boat_tour with customer_id
+  from Step 1 (UUID string), NOT a name
+- These tools go through confirmation dialog
+
+If the host provides both customer info AND booking info in one message
+(e.g., "Đặt phòng cho anh A 0912345678 CCCD 079123456789, phòng đôi,
+nhận 7/6 trả 9/6"), call find_or_create_customer ONLY in this turn.
+In the NEXT turn, after receiving the customer_id, call the booking tool.
 
 ${dateLine}`;
 }
