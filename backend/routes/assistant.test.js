@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   updateConversation: vi.fn(),
   touchConversation: vi.fn(),
   appendMessages: vi.fn(),
+  ragClassifyRagIntent: vi.fn(() => null),
+  ragRunRagQuery: vi.fn(),
 }));
 
 vi.mock('../llm.js', () => ({
@@ -22,8 +24,8 @@ vi.mock('../llm.js', () => ({
 }));
 
 vi.mock('./ragChat.js', () => ({
-  classifyRagIntent: vi.fn().mockReturnValue(null),
-  runRagQuery: vi.fn(),
+  classifyRagIntent: (...args) => mocks.ragClassifyRagIntent(...args),
+  runRagQuery: (...args) => mocks.ragRunRagQuery(...args),
 }));
 
 vi.mock('../store/dbStore.js', () => ({
@@ -70,6 +72,9 @@ beforeEach(() => {
   mocks.createConversation.mockResolvedValue({ id: 'test-chat-id' });
   mocks.touchConversation.mockResolvedValue();
   mocks.appendMessages.mockResolvedValue();
+  mocks.ragClassifyRagIntent.mockReset();
+  mocks.ragClassifyRagIntent.mockReturnValue(null); // default: no RAG match
+  mocks.ragRunRagQuery.mockReset();
 });
 
 describe('POST /api/assistant', () => {
@@ -257,5 +262,102 @@ describe('POST /api/assistant', () => {
     expect(body.type).toBe('message');
     expect(body.speaker).toBe('assistant');
     expect(body.language).toBe('vi');
+  });
+
+  it('returns RAG answer when classifyRagIntent detects a preference query', async () => {
+    mocks.ragClassifyRagIntent.mockReturnValueOnce({
+      intent: 'preference_lookup',
+      sensitivityLevel: 'normal',
+    });
+
+    mocks.ragRunRagQuery.mockResolvedValueOnce({
+      answer: 'Khách Minh thích ăn chay, đặc biệt là các món từ nấm.',
+      uncertainty: 'low',
+      intent: 'preference_lookup',
+      evidence: ['guest_preference / Ẩm thực / Khách Minh thích ăn chay'],
+      source_message_ids: ['msg-1'],
+      sensitive_flag: false,
+      latency_ms: 500,
+    });
+
+    const res = await fetch(`${baseUrl}/api/assistant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        speaker: 'host',
+        text: 'Khách Minh thích ăn gì',
+        conversationContext: [],
+        skip_correction: true,
+      }),
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.type).toBe('message');
+    expect(body.speaker).toBe('assistant');
+    expect(body.rag).toBeDefined();
+    expect(body.rag.intent).toBe('preference_lookup');
+    expect(body.rag.uncertainty).toBe('low');
+    expect(body.rag.evidence).toEqual(['guest_preference / Ẩm thực / Khách Minh thích ăn chay']);
+    // LLM should NOT have been called
+    expect(mocks.createCompletion).not.toHaveBeenCalled();
+  });
+
+  it('returns refusal for sensitive RAG query', async () => {
+    mocks.ragClassifyRagIntent.mockReturnValueOnce({
+      intent: 'exact_message',
+      sensitivityLevel: 'sensitive',
+    });
+
+    const res = await fetch(`${baseUrl}/api/assistant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        speaker: 'host',
+        text: 'Số điện thoại của khách Minh là gì',
+        conversationContext: [],
+        skip_correction: true,
+      }),
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.type).toBe('clarification');
+    expect(body.text).toContain('thông tin cá nhân');
+    // LLM and RAG should NOT have been called
+    expect(mocks.ragRunRagQuery).not.toHaveBeenCalled();
+    expect(mocks.createCompletion).not.toHaveBeenCalled();
+  });
+
+  it('bypasses RAG gate for normal action queries', async () => {
+    // classifyRagIntent returns null (default mock) → falls through to LLM
+    mocks.createCompletion.mockResolvedValueOnce({
+      choices: [
+        {
+          message: {
+            content: 'Dạ có, homestay hiện còn phòng đơn và phòng đôi ạ.',
+          },
+        },
+      ],
+    });
+
+    const res = await fetch(`${baseUrl}/api/assistant`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        speaker: 'host',
+        text: 'còn phòng không',
+        conversationContext: [],
+        skip_correction: true,
+      }),
+    });
+
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.type).toBe('message');
+    expect(body.rag).toBeUndefined();
+    expect(mocks.createCompletion).toHaveBeenCalled();
+    expect(mocks.ragClassifyRagIntent).toHaveBeenCalled();
+    expect(mocks.ragRunRagQuery).not.toHaveBeenCalled();
   });
 });
