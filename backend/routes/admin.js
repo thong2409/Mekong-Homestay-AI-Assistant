@@ -2,7 +2,15 @@ import { Router } from 'express';
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import { seedAll, countMessagesWithoutEmbedding } from '../store/dbStore.js';
+import {
+  seedAll, countMessagesWithoutEmbedding,
+  listConversations, listMessages, getConversation,
+  updateMessageMasked, insertMemoryRecords,
+  getExistingMemoryHash, deleteMemoryRecordsByConversation,
+} from '../store/dbStore.js';
+import { maskText, hashText, assertSafeText } from '../rag/privacy.js';
+import { embedBatch, getModelName } from '../rag/embeddings.js';
+import { extractMemories } from '../rag/memoryExtractor.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '..', 'data');
@@ -48,14 +56,191 @@ router.post('/reset-sample-data', async (_req, res) => {
   }
 });
 
-// POST /api/admin/embed
-router.post('/embed', async (_req, res) => {
+// POST /api/admin/rag/backfill
+router.post('/rag/backfill', async (req, res) => {
+  const startTime = Date.now();
+  const { conversation_id, force = false, limit = null } = req.body || {};
+
+  const stats = {
+    conversations_processed: 0,
+    messages_masked: 0,
+    memories_extracted: 0,
+    memories_inserted: 0,
+    memories_skipped: 0,
+    errors: [],
+  };
+
   try {
-    const count = await countMessagesWithoutEmbedding();
+    let conversations;
+    if (conversation_id) {
+      const conv = await getConversation(conversation_id);
+      conversations = conv ? [conv] : [];
+    } else {
+      conversations = await listConversations();
+      if (limit) {
+        conversations = conversations.slice(0, limit);
+      }
+    }
+
+    stats.conversations_processed = conversations.length;
+
+    for (const conversation of conversations) {
+      try {
+        const msgs = await listMessages(conversation.id);
+
+        if (msgs.length === 0) continue;
+
+        for (const msg of msgs) {
+          if (!msg.contentMasked) {
+            const masked = maskText(msg.displayText);
+            const hash = hashText(masked);
+            await updateMessageMasked(msg.id, masked, hash);
+            msg.contentMasked = masked;
+            msg.contentHash = hash;
+            stats.messages_masked++;
+          }
+        }
+
+        if (force) {
+          await deleteMemoryRecordsByConversation(conversation.id);
+        }
+
+        const { records } = await extractMemories({
+          conversation: {
+            id: conversation.id,
+            customerId: conversation.customerId,
+            guestName: conversation.guestName,
+            checkinDate: conversation.checkinDate,
+            checkoutDate: conversation.checkoutDate,
+            language: conversation.language,
+            type: conversation.type,
+          },
+          messages: msgs,
+        });
+
+        if (records.length === 0) continue;
+
+        stats.memories_extracted += records.length;
+
+        const contents = [];
+        const toInsert = [];
+
+        for (const record of records) {
+          const maskedContent = maskText(record.content);
+          assertSafeText(maskedContent);
+          const contentHash = hashText(maskedContent);
+
+          if (!force && await getExistingMemoryHash(conversation.id, record.type, contentHash)) {
+            stats.memories_skipped++;
+            continue;
+          }
+
+          record.content = maskedContent;
+          record.content_hash = contentHash;
+          record.conversation_id = conversation.id;
+          record.embedding_model = getModelName();
+
+          contents.push(maskedContent);
+          toInsert.push(record);
+        }
+
+        if (toInsert.length === 0) continue;
+
+        const embeddings = await embedBatch(contents);
+
+        for (let i = 0; i < toInsert.length; i++) {
+          toInsert[i].embedding = embeddings[i];
+        }
+
+        await insertMemoryRecords(toInsert);
+        stats.memories_inserted += toInsert.length;
+
+      } catch (convErr) {
+        stats.errors.push({
+          conversation_id: conversation.id,
+          error: convErr.message,
+        });
+      }
+    }
+
+    const totalMs = Date.now() - startTime;
     res.json({
-      embedded: 0,
-      total: count,
-      message: 'Embedding model chưa được cấu hình. Dummy data.',
+      ...stats,
+      elapsed_ms: totalMs,
+    });
+  } catch (err) {
+    console.error('Backfill error:', err);
+    res.status(500).json({ error: `Backfill failed: ${err.message}`, ...stats });
+  }
+});
+
+// POST /api/admin/embed — compatibility alias
+router.post('/embed', async (req, res) => {
+  try {
+    const conversations = await listConversations();
+    let maskedCount = 0;
+
+    for (const conversation of conversations) {
+      const msgs = await listMessages(conversation.id);
+      for (const msg of msgs) {
+        if (!msg.contentMasked) {
+          const masked = maskText(msg.displayText);
+          const hash = hashText(masked);
+          await updateMessageMasked(msg.id, masked, hash);
+          maskedCount++;
+        }
+      }
+
+      const { records } = await extractMemories({
+        conversation: {
+          id: conversation.id,
+          customerId: conversation.customerId,
+          guestName: conversation.guestName,
+          checkinDate: conversation.checkinDate,
+          checkoutDate: conversation.checkoutDate,
+          language: conversation.language,
+          type: conversation.type,
+        },
+        messages: msgs,
+      });
+
+      if (records.length === 0) continue;
+
+      const toInsert = [];
+      const contents = [];
+
+      for (const record of records) {
+        const maskedContent = maskText(record.content);
+        assertSafeText(maskedContent);
+        const contentHash = hashText(maskedContent);
+
+        if (await getExistingMemoryHash(conversation.id, record.type, contentHash)) {
+          continue;
+        }
+
+        record.content = maskedContent;
+        record.content_hash = contentHash;
+        record.conversation_id = conversation.id;
+        record.embedding_model = getModelName();
+
+        contents.push(maskedContent);
+        toInsert.push(record);
+      }
+
+      if (toInsert.length === 0) continue;
+
+      const embeddings = await embedBatch(contents);
+      for (let i = 0; i < toInsert.length; i++) {
+        toInsert[i].embedding = embeddings[i];
+      }
+
+      await insertMemoryRecords(toInsert);
+    }
+
+    res.json({
+      embedded: maskedCount,
+      total: maskedCount,
+      message: 'Embedding hoàn tất (backfill delegate).',
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
