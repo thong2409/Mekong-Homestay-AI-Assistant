@@ -35,6 +35,9 @@ Trả lời (kèm mức độ không chắc chắn: thấp / trung bình / cao):
  * so the caller has already resolved identity.
  */
 export async function runRagQuery(question, filters = {}) {
+  if (!question || typeof question !== 'string' || question.trim().length === 0) {
+    throw new Error('runRagQuery: question must be a non-empty string');
+  }
   const startTime = Date.now();
   const queryMasked = maskText(question.trim());
   const queryHash = hashText(queryMasked);
@@ -76,10 +79,10 @@ export async function runRagQuery(question, filters = {}) {
 
   // 6. Parse uncertainty
   let uncertainty = 'medium';
-  const lowMatch = rawAnswer.match(/(?:không chắc chắn|mức độ)\s*:\s*(thấp|trung bình|cao)/i);
-  if (lowMatch) {
+  const uncertaintyMatch = rawAnswer.match(/(?:không chắc chắn|mức độ)\s*:\s*(thấp|trung bình|cao)/i);
+  if (uncertaintyMatch) {
     const map = { 'thấp': 'low', 'trung bình': 'medium', 'cao': 'high' };
-    uncertainty = map[lowMatch[1].toLowerCase()] || 'medium';
+    uncertainty = map[uncertaintyMatch[1].toLowerCase()] || 'medium';
   }
 
   // 7. Redact
