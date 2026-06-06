@@ -180,7 +180,7 @@ router.post('/', async (req, res) => {
         ragFilters.customer_id = chat.customer_id;
       }
 
-      const ragResult = await runRagQuery(textForLLM, ragFilters);
+      const ragResult = await runRagQuery(textForLLM, ragFilters, ragPlan);
 
       const speech = speechForAssistantResponse({ language: 'vi', mode: 'message' });
       const assistantRagMsg = {
@@ -189,7 +189,7 @@ router.post('/', async (req, res) => {
         displayText: ragResult.answer,
         language: 'vi',
         speech,
-        timestamp: new Date().toISOString(),
+        timestamp: now,
       };
 
       await appendMessages(chatId, [userChatMsg, assistantRagMsg]);
@@ -220,7 +220,7 @@ router.post('/', async (req, res) => {
         displayText: 'Xin lỗi, tôi không thể trả lời câu hỏi liên quan đến thông tin cá nhân nhạy cảm.',
         language: 'vi',
         speech,
-        timestamp: new Date().toISOString(),
+        timestamp: now,
       };
       await appendMessages(chatId, [userChatMsg, refusalMsg]);
       await touchChat(chatId);
