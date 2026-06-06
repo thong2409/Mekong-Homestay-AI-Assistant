@@ -10,6 +10,7 @@ import DebugInput from './components/DebugInput';
 import OperationsView from './components/OperationsView';
 import BigCalendar from './components/BigCalendar';
 import TourModeView from './components/TourModeView';
+import SettingsView from './components/SettingsView';
 import FloatingChat from './components/FloatingChat';
 import ChatConfigPanel from './components/ChatConfigPanel';
 import { useSpeech } from './hooks/useSpeech';
@@ -1125,7 +1126,7 @@ export default function App() {
       />
 
       <div className="flex flex-col flex-1 min-w-0">
-        <Header onOpenDiary={() => setDiaryOpen(true)} onResetSampleData={handleResetSampleData} onEmbedChats={embedChats} onBackfillRag={backfillRag} />
+        <Header onOpenDiary={() => setDiaryOpen(true)} />
 
         {activeTab === 'chats' ? (
           <>
@@ -1205,6 +1206,12 @@ export default function App() {
             customers={customers}
             onDataChange={handleOperationsDataChange}
             onError={setError}
+          />
+        ) : activeTab === 'settings' ? (
+          <SettingsView
+            onResetSampleData={handleResetSampleData}
+            onEmbedChats={embedChats}
+            onBackfillRag={backfillRag}
           />
         ) : (
           <BigCalendar

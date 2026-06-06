@@ -4,6 +4,7 @@ export default function SidebarTabs({ activeTab, onTabChange }) {
     { key: 'operations', icon: '🏨', label: 'Vận hành' },
     { key: 'calendar', icon: '📅', label: 'Lịch' },
     { key: 'tour', icon: '🚣', label: 'Tour Sông Nước' },
+    { key: 'settings', icon: '⚙️', label: 'Cài đặt' },
   ];
 
   return (
