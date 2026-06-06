@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { TOOLS } from '../tools/definitions.js';
 import { buildAssistantAgentSystemPrompt } from '../prompts/assistantAgent.js';
 import { generateConfirmationText, executeAction } from '../handlers/toolExecutor.js';
-import { getConversation, createConversation, updateConversation, touchConversation, appendMessages } from '../store/dbStore.js';
+import { getConversation, createConversation, updateConversation, touchConversation, appendMessages, getCustomer } from '../store/dbStore.js';
 import { getLLMClient, getModel } from '../llm.js';
 import { correctTranscript, containsVietnameseChars } from '../handlers/corrector.js';
 import { speechForAssistantResponse } from '../speech.js';
@@ -191,7 +191,7 @@ router.post('/', async (req, res) => {
       const fnArgs = JSON.parse(toolCall.function.arguments);
 
       // Query tools: execute read-only query, feed result back to LLM
-      if (['list_rooms', 'list_market_tours', 'list_lunch_orders'].includes(fnName)) {
+      if (['list_rooms', 'list_market_tours', 'list_lunch_orders', 'find_or_create_customer'].includes(fnName)) {
         const queryResult = executeAction(fnName, fnArgs);
 
         const secondCompletion = await llm.chat.completions.create({
@@ -245,6 +245,18 @@ router.post('/', async (req, res) => {
           speech,
           ...(correctionResult ? { correction_metadata: buildCorrectionMetadata(correctionResult) } : {}),
         });
+      }
+
+      // Enrich booking args with customer name for confirmation text
+      if (['book_room', 'book_market_tour', 'book_boat_tour'].includes(fnName) && fnArgs.customer_id) {
+        try {
+          const customer = await getCustomer(fnArgs.customer_id);
+          if (customer) {
+            fnArgs._customer_name = customer.name;
+          }
+        } catch {
+          // Keep going without customer name if lookup fails
+        }
       }
 
       // All other tools require confirmation
