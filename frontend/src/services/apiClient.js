@@ -308,6 +308,18 @@ export function endTourSession(sessionId, tourName) {
   });
 }
 
+// RAG Backfill
+export function backfillRag({ conversation_id, force, limit } = {}) {
+  return request('/admin/rag/backfill', {
+    method: 'POST',
+    body: JSON.stringify({
+      ...(conversation_id ? { conversation_id } : {}),
+      ...(force !== undefined ? { force } : {}),
+      ...(limit !== undefined ? { limit } : {}),
+    }),
+  });
+}
+
 // Admin
 export function resetSampleData() {
   return request('/admin/reset-sample-data', {

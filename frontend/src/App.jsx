@@ -13,7 +13,7 @@ import TourModeView from './components/TourModeView';
 import FloatingChat from './components/FloatingChat';
 import ChatConfigPanel from './components/ChatConfigPanel';
 import { useSpeech } from './hooks/useSpeech';
-import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, updateChat, fetchRooms, fetchMarketTours, fetchLunchOrders, fetchCustomers, resetSampleData, embedChats } from './services/apiClient';
+import { apiUrl, sendChatMessage, sendChatMessageWithSkipCorrection, sendAssistantMessage, sendAssistantMessageWithSkipCorrection, confirmAction, getDailySummary, fetchChats, createChat, fetchChatMessages, deleteChat, updateChat, fetchRooms, fetchMarketTours, fetchLunchOrders, fetchCustomers, resetSampleData, embedChats, backfillRag } from './services/apiClient';
 
 let messageIdCounter = 0;
 function nextId() {
@@ -1125,7 +1125,7 @@ export default function App() {
       />
 
       <div className="flex flex-col flex-1 min-w-0">
-        <Header onOpenDiary={() => setDiaryOpen(true)} onResetSampleData={handleResetSampleData} onEmbedChats={embedChats} />
+        <Header onOpenDiary={() => setDiaryOpen(true)} onResetSampleData={handleResetSampleData} onEmbedChats={embedChats} onBackfillRag={backfillRag} />
 
         {activeTab === 'chats' ? (
           <>
