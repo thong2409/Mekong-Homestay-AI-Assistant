@@ -52,18 +52,31 @@ describe('POST /api/actions/confirm', () => {
   });
 
   it('executes a valid book_boat_tour action', async () => {
+    // First create a customer
+    const custRes = await fetch(`${baseUrl}/api/actions/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        toolName: 'find_or_create_customer',
+        arguments: { name: 'Test Khach Tour', phone: '0900000001', id_number: '000000000001' },
+      }),
+    });
+    const custBody = await custRes.json();
+    const customerId = custBody.data.id;
+
+    // Then book tour with customer_id
     const res = await fetch(`${baseUrl}/api/actions/confirm`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         toolName: 'book_boat_tour',
-        arguments: { tour_name: 'Cồn Sơn', date: '2026-06-03', time: '07:00', num_guests: 2 },
+        arguments: { customer_id: customerId, tour_name: 'Cồn Sơn', date: '2026-06-03', time: '07:00', num_guests: 2 },
       }),
     });
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(true);
-    expect(body.savedItem.tour_name).toBe('Cồn Sơn');
+    expect(body.savedItem.tourName).toBe('Cồn Sơn');
     expect(body.savedItem.status).toBe('pending');
     expect(body.savedItem.id).toBeDefined();
   });
@@ -83,36 +96,63 @@ describe('POST /api/actions/confirm', () => {
   });
 
   it('executes a valid book_room action', async () => {
+    // First create a customer
+    const custRes = await fetch(`${baseUrl}/api/actions/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        toolName: 'find_or_create_customer',
+        arguments: { name: 'Test Khach Room', phone: '0900000002', id_number: '000000000002' },
+      }),
+    });
+    const custBody = await custRes.json();
+    const customerId = custBody.data.id;
+
+    // Then book room with customer_id
     const res = await fetch(`${baseUrl}/api/actions/confirm`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         toolName: 'book_room',
-        arguments: { guest_name: 'Anh Tuấn', room_type: 'phòng đơn', check_in: '2026-06-20', check_out: '2026-06-22' },
+        arguments: { customer_id: customerId, room_type: 'phòng đơn', check_in: '2026-06-20', check_out: '2026-06-22' },
       }),
     });
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(true);
-    expect(body.savedItem.guest_name).toBe('Anh Tuấn');
-    expect(body.savedItem.room_type).toBe('phòng đơn');
+    // guest_name is now derived from customer name
+    expect(body.savedItem.guestName).toBe('Test Khach Room');
+    expect(body.savedItem.roomType).toBe('phòng đơn');
     expect(body.savedItem.status).toBe('confirmed');
     expect(body.savedItem.id).toBeDefined();
   });
 
   it('executes a valid book_market_tour action', async () => {
+    // First create a customer
+    const custRes = await fetch(`${baseUrl}/api/actions/confirm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        toolName: 'find_or_create_customer',
+        arguments: { name: 'Test Khach Market', phone: '0900000003', id_number: '000000000003' },
+      }),
+    });
+    const custBody = await custRes.json();
+    const customerId = custBody.data.id;
+
+    // Then book market tour with customer_id
     const res = await fetch(`${baseUrl}/api/actions/confirm`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         toolName: 'book_market_tour',
-        arguments: { market_name: 'Chợ nổi Cái Răng', date: '2026-06-21', time: '05:00', num_guests: 3 },
+        arguments: { customer_id: customerId, market_name: 'Chợ nổi Cái Răng', date: '2026-06-21', time: '05:00', num_guests: 3 },
       }),
     });
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(true);
-    expect(body.savedItem.market_name).toBe('Chợ nổi Cái Răng');
+    expect(body.savedItem.marketName).toBe('Chợ nổi Cái Răng');
     expect(body.savedItem.status).toBe('confirmed');
     expect(body.savedItem.id).toBeDefined();
   });
