@@ -121,6 +121,7 @@ export default function App() {
   const [floatOpen, setFloatOpen] = useState(false);
   const [floatLoading, setFloatLoading] = useState(false);
   const [floatError, setFloatError] = useState(null);
+  const floatPendingDirectRag = useRef(false);
   const [floatCorrectionPreview, setFloatCorrectionPreview] = useState(null);
 
   // Float AI Chat history
@@ -269,8 +270,10 @@ export default function App() {
     setFloatError(null);
   }, []);
 
-  const handleFloatSend = useCallback(async (text) => {
+  const handleFloatSend = useCallback(async (text, options = {}) => {
+    const { directRag = false } = options;
     if (!text.trim()) return;
+    floatPendingDirectRag.current = directRag;
     setFloatLoading(true);
     setFloatError(null);
     setFloatCorrectionPreview(null);
@@ -303,7 +306,7 @@ export default function App() {
     try {
       const context = buildConversationContext(floatMessages);
 
-      const response = await sendAssistantMessage('host', text, context, chatId, ragSettings);
+      const response = await sendAssistantMessage('host', text, context, chatId, ragSettings, directRag);
 
       if (response.type === 'correction_preview') {
         setFloatCorrectionPreview(response.correction);
@@ -369,7 +372,9 @@ export default function App() {
     }
   }, [floatChatId, floatMessages, ragSettings, speak, isTTSSupported]);
 
-  const handleFloatSendCorrected = useCallback(async (normalizedText) => {
+  const handleFloatSendCorrected = useCallback(async (normalizedText, options = {}) => {
+    const directRag = options.directRag ?? floatPendingDirectRag.current;
+    floatPendingDirectRag.current = false;
     setFloatCorrectionPreview(null);
 
     let chatId = floatChatId;
@@ -400,7 +405,7 @@ export default function App() {
     try {
       const context = buildConversationContext(floatMessages);
 
-      const response = await sendAssistantMessageWithSkipCorrection('host', normalizedText, context, chatId, ragSettings);
+      const response = await sendAssistantMessageWithSkipCorrection('host', normalizedText, context, chatId, ragSettings, directRag);
 
       if (response.type === 'message') {
         const speech = speechForResponse(response);
@@ -1239,6 +1244,7 @@ export default function App() {
                   <div className="absolute right-0 top-0 bottom-0 z-50 shadow-2xl rounded-l-xl overflow-hidden" style={{ width: 260 }}>
                     <ChatConfigPanel
                       chat={activeChatId ? chats.find(c => c.id === activeChatId) || null : null}
+                      customers={customers}
                       onUpdateChat={handleUpdateChat}
                     />
                   </div>
