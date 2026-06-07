@@ -521,6 +521,9 @@ export default function App() {
   }, [floatChatId]);
 
   const handleNavigateToConversation = useCallback(async (conversationId, messageId) => {
+    // 0. Close float chat so user can see the main chat area
+    setFloatOpen(false);
+
     // 1. Ensure conversation is in the sidebar list
     setChats((prev) => {
       if (prev.some((c) => c.id === conversationId)) return prev;
