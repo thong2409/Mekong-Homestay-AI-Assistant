@@ -70,6 +70,7 @@ export default function App() {
   const [messagesByChat, setMessagesByChat] = useState({});
   const [correctionPreview, setCorrectionPreview] = useState(null);
   const [configPanelOpen, setConfigPanelOpen] = useState(false);
+  const [scrollToMessageId, setScrollToMessageId] = useState(null);
 
   // Close config panel when switching chats or tabs
   useEffect(() => {
@@ -518,6 +519,32 @@ export default function App() {
       setFloatError(`Lỗi xóa chat: ${err.message}`);
     }
   }, [floatChatId]);
+
+  const handleNavigateToConversation = useCallback(async (conversationId, messageId) => {
+    // 1. Ensure conversation is in the sidebar list
+    setChats((prev) => {
+      if (prev.some((c) => c.id === conversationId)) return prev;
+      return [{ id: conversationId, name: 'Cuộc hội thoại', type: 'translation' }, ...prev];
+    });
+
+    // 2. Load messages if not already loaded
+    if (!messagesByChat[conversationId]) {
+      try {
+        const msgs = await fetchChatMessages(conversationId);
+        setMessagesByChat((prev) => ({ ...prev, [conversationId]: msgs }));
+      } catch (err) {
+        setError(`Lỗi tải chat: ${err.message}`);
+        return;
+      }
+    }
+
+    // 3. Switch to chats tab + set active chat
+    setActiveTab('chats');
+    setActiveChatId(conversationId);
+
+    // 4. Trigger scroll to message in ChatWindow
+    setScrollToMessageId(messageId);
+  }, [messagesByChat]);
 
   const handleFloatActionConfirm = useCallback(async (msgId, toolName, args) => {
     setFloatError(null);
@@ -1159,6 +1186,7 @@ export default function App() {
                 isTTSSupported={isTTSSupported}
                 onActionConfirm={handleActionConfirm}
                 onActionCancel={handleActionCancel}
+                scrollToMessageId={scrollToMessageId}
               />
               {/* Config popup overlay */}
               {configPanelOpen && (
@@ -1271,6 +1299,7 @@ export default function App() {
         onCloseHistory={handleFloatCloseHistory}
         onSelectHistoryChat={handleFloatSelectHistoryChat}
         onDeleteHistoryChat={handleFloatDeleteHistoryChat}
+        onNavigateToConversation={handleNavigateToConversation}
       />
     </div>
   );
