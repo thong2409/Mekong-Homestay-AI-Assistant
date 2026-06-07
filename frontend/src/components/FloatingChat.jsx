@@ -1,6 +1,8 @@
 import { useState, useRef, useEffect } from 'react';
 import ChatWindow from './ChatWindow';
 
+const MEMORY_COMMAND = '/ky_uc';
+
 export default function FloatingChat({
   isOpen,
   onToggle,
@@ -32,6 +34,14 @@ export default function FloatingChat({
 }) {
   const [inputText, setInputText] = useState('');
   const inputRef = useRef(null);
+  const commandDraft = inputText.trim();
+  const showMemoryCommandSuggestion =
+    !isLoading &&
+    !isRecording &&
+    commandDraft.startsWith('/') &&
+    MEMORY_COMMAND.startsWith(commandDraft) &&
+    commandDraft !== MEMORY_COMMAND &&
+    !/\s/.test(commandDraft);
 
   // Focus input when popup opens
   useEffect(() => {
@@ -47,15 +57,27 @@ export default function FloatingChat({
     }
   }, [transcript, isRecording]);
 
+  const acceptMemoryCommand = () => {
+    setInputText(`${MEMORY_COMMAND} `);
+    requestAnimationFrame(() => inputRef.current?.focus());
+  };
+
   const handleSend = () => {
     const text = inputText.trim();
     if (!text || isLoading) return;
+
+    if (text === MEMORY_COMMAND) {
+      acceptMemoryCommand();
+      return;
+    }
+
     setInputText('');
 
-    if (text.startsWith('/ky_uc')) {
-      const afterPrefix = text.slice(6).trim();
+    if (text.startsWith(MEMORY_COMMAND)) {
+      const afterPrefix = text.slice(MEMORY_COMMAND.length).trim();
       if (!afterPrefix) {
-        return; // silently ignore empty /ky_uc
+        acceptMemoryCommand();
+        return;
       }
       onSend(text, { directRag: true });
       return;
@@ -65,6 +87,12 @@ export default function FloatingChat({
   };
 
   const handleKeyDown = (e) => {
+    if (showMemoryCommandSuggestion && (e.key === 'Tab' || (e.key === 'Enter' && !e.shiftKey))) {
+      e.preventDefault();
+      acceptMemoryCommand();
+      return;
+    }
+
     if (e.key === 'Enter' && !e.shiftKey) {
       e.preventDefault();
       handleSend();
@@ -362,18 +390,44 @@ export default function FloatingChat({
                   🎤
                 </button>
               )}
-              <input
-                ref={inputRef}
-                type="text"
-                value={inputText}
-                onChange={(e) => setInputText(e.target.value)}
-                onKeyDown={handleKeyDown}
-                placeholder={isLoading ? 'Đang xử lý...' : isRecording ? 'Đang nghe...' : 'Nhập tin nhắn...'}
-                disabled={isLoading || isRecording}
-                className="flex-1 px-3 py-2 border border-gray-300 rounded-lg text-base
-                           focus:outline-none focus:ring-2 focus:ring-green-400
-                           disabled:bg-gray-100 disabled:cursor-not-allowed"
-              />
+              <div className="relative flex-1 min-w-0">
+                {showMemoryCommandSuggestion && (
+                  <button
+                    type="button"
+                    aria-label="Accept /ky_uc command"
+                    onMouseDown={(e) => e.preventDefault()}
+                    onClick={acceptMemoryCommand}
+                    className="absolute bottom-full left-0 mb-2 w-full rounded-lg border border-green-200
+                               bg-white px-3 py-2 text-left shadow-xl shadow-green-900/10
+                               hover:border-green-300 hover:bg-green-50 transition-colors"
+                  >
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="min-w-0">
+                        <span className="block font-mono text-sm font-semibold text-green-700">
+                          {MEMORY_COMMAND}
+                        </span>
+                        <span className="block truncate text-xs text-gray-500">Ky uc</span>
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1 text-[11px] text-gray-400">
+                        <kbd className="rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-mono">Tab</kbd>
+                        <kbd className="rounded border border-gray-200 bg-gray-50 px-1.5 py-0.5 font-mono">Enter</kbd>
+                      </span>
+                    </span>
+                  </button>
+                )}
+                <input
+                  ref={inputRef}
+                  type="text"
+                  value={inputText}
+                  onChange={(e) => setInputText(e.target.value)}
+                  onKeyDown={handleKeyDown}
+                  placeholder={isLoading ? 'Đang xử lý...' : isRecording ? 'Đang nghe...' : 'Nhập tin nhắn...'}
+                  disabled={isLoading || isRecording}
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-base
+                             focus:outline-none focus:ring-2 focus:ring-green-400
+                             disabled:bg-gray-100 disabled:cursor-not-allowed"
+                />
+              </div>
               <button
                 onClick={handleSend}
                 disabled={!inputText.trim() || isLoading}
