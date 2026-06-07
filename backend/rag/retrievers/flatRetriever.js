@@ -1,8 +1,8 @@
 // backend/rag/retriever.js
 import { inArray, sql } from 'drizzle-orm';
-import { db } from '../db/index.js';
-import { memoryRecords } from '../db/schema/index.js';
-import { queryMemoryRecords } from '../store/dbStore.js';
+import { db } from '../../db/index.js';
+import { memoryRecords } from '../../db/schema/index.js';
+import { queryMemoryRecords } from '../../store/dbStore.js';
 
 const DEFAULT_VECTOR_LIMIT = 20;
 const DEFAULT_TEXT_LIMIT = 10;
