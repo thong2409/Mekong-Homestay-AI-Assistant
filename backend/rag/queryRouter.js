@@ -209,7 +209,8 @@ function classifyIntent(queryLower) {
   return null;
 }
 
-function isSensitive(queryLower) {
+export function isSensitiveQuery(text) {
+  const queryLower = text.toLowerCase().trim();
   return SENSITIVE_QUERY_KEYWORDS.some((kw) => queryLower.includes(kw));
 }
 
@@ -222,7 +223,7 @@ export function route(queryMasked, requestFilters = {}) {
   const needsVectorSearch = matched ? matched.needsVectorSearch : true;
   const needsTextSearch = matched ? matched.needsTextSearch : true;
   const needsRawMessages = matched ? matched.needsRawMessages : false;
-  const sensitivityLevel = isSensitive(queryLower) ? 'sensitive' : 'normal';
+  const sensitivityLevel = isSensitiveQuery(queryLower) ? 'sensitive' : 'normal';
 
   // Build filters from request only — never guess customer_id from query text
   const filters = {};
