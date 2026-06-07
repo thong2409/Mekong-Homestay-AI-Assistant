@@ -98,18 +98,23 @@ export default function ChatBubble({ message, onSpeak, isTTSSupported, onActionC
           {evidenceOpen && (
             <div className="mt-1 bg-blue-50 border border-blue-200 rounded-lg overflow-hidden">
               {message.rag.evidence.map((item, i) => {
-                const msgId = item.source_message_ids?.[0];
-                const isClickable = item.conversation_id && msgId;
+                // Support both old flat strings and new structured objects
+                const isObject = typeof item === 'object' && item !== null;
+                const convId = isObject ? item.conversation_id : null;
+                const msgId = isObject ? item.source_message_ids?.[0] || null : null;
+                const content = isObject ? item.content : String(item);
+                const isClickable = !!convId;
+
                 return isClickable ? (
                   <button
                     key={i}
-                    onClick={() => onNavigateToConversation?.(item.conversation_id, msgId)}
+                    onClick={() => onNavigateToConversation?.(convId, msgId)}
                     className={`w-full text-left px-3 py-2 text-xs text-blue-700 hover:bg-blue-100
                                  hover:underline cursor-pointer transition-colors
                                  ${i > 0 ? 'border-t border-blue-100' : ''}`}
                     title="Mở cuộc hội thoại gốc"
                   >
-                    {item.content}
+                    {content}
                   </button>
                 ) : (
                   <div
@@ -118,7 +123,7 @@ export default function ChatBubble({ message, onSpeak, isTTSSupported, onActionC
                       i > 0 ? 'border-t border-blue-100' : ''
                     }`}
                   >
-                    {item.content}
+                    {content}
                   </div>
                 );
               })}
