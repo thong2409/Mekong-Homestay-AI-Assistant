@@ -51,6 +51,17 @@ export async function runQueryPipeline({ question, filters = {}, retrievalConfig
       filters: plan.filters,
       retrievalConfig: config,
     });
+    if (retrievalResult.level?.startsWith('flat_fallback')) {
+      const { evidence, sourceMessages, timeline } = await buildContext(retrievalResult.flatEvidence, {
+        needsRawMessages: plan.needsRawMessages,
+      });
+      retrievalResult = {
+        ...retrievalResult,
+        sourceMessages,
+        timeline,
+        _evidence: evidence,
+      };
+    }
   } else {
     const candidates = await retrieve(plan, {
       queryMasked,
@@ -114,7 +125,7 @@ export async function runQueryPipeline({ question, filters = {}, retrievalConfig
 
   const sourceMessageIds = isHierarchical
     ? retrievalResult.hierarchicalEvidence.flatMap((g) => g.details.flatMap((d) => d.source_message_ids || []))
-    : [];
+    : (retrievalResult._evidence || []).flatMap((e) => e.source_message_ids || []);
 
   const latencyMs = Date.now() - startTime;
 
@@ -128,7 +139,12 @@ export async function runQueryPipeline({ question, filters = {}, retrievalConfig
         filters: plan.filters || {},
         returned_memory_ids: returnedMemoryIds,
         source_message_ids: sourceMessageIds,
-        route: { ...plan, hierarchical, returned_parent_ids: returnedParentIds },
+        route: {
+          ...plan,
+          hierarchical,
+          retrieval_mode: retrievalResult.level,
+          returned_parent_ids: returnedParentIds,
+        },
         intent: plan.intent,
         sensitive_flag: plan.sensitivityLevel === 'sensitive',
         latency_ms: latencyMs,
@@ -157,6 +173,7 @@ export async function runQueryPipeline({ question, filters = {}, retrievalConfig
       hallucination_flags: evaluation.hallucinationFlags,
       retrieved_parent_ids: returnedParentIds,
       retrieved_child_ids: returnedMemoryIds.filter((id) => !returnedParentIds.includes(id)),
+      retrieval_mode: retrievalResult.level,
       intent: plan.intent,
       latency_ms: latencyMs,
     });
@@ -176,6 +193,7 @@ export async function runQueryPipeline({ question, filters = {}, retrievalConfig
     sensitive_flag: plan.sensitivityLevel === 'sensitive',
     latency_ms: latencyMs,
     level: retrievalResult.level,
+    retrieval_mode: retrievalResult.level,
     _plan: plan,
     _retrievalConfig: config,
     _returnedMemoryIds: returnedMemoryIds,

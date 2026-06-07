@@ -29,6 +29,7 @@ router.post('/query', async (req, res) => {
       sensitive_flag: result.sensitive_flag,
       latency_ms: result.latency_ms,
       retrieval_level: result.level,
+      retrieval_mode: result.retrieval_mode,
     });
   } catch (err) {
     console.error('RAG query error:', err);

@@ -3,14 +3,24 @@ import { inArray, sql } from 'drizzle-orm';
 import { db } from '../../db/index.js';
 import { memoryRecords } from '../../db/schema/index.js';
 import { queryMemoryRecords } from '../../store/dbStore.js';
-import { normalizeRetrievalConfig } from './flatRetriever.js';
+import { normalizeRetrievalConfig, retrieve } from './flatRetriever.js';
+import { rerankChildren } from '../reranker.js';
 
-const PARENT_TYPES = ['session_summary', 'topic_segment'];
+export const PARENT_TYPES = ['session_summary'];
+export const CHILD_TYPES = [
+  'topic_segment',
+  'message',
+  'memory_fact',
+  'action_item',
+  'guest_preference',
+  'service_request',
+  'promise',
+];
 
 /**
  * Hierarchical two-stage retrieval.
  *
- * Stage 1: Search ONLY parent summaries (session_summary, topic_segment)
+ * Stage 1: Search ONLY root session summaries (session_summary)
  *          where parent_id IS NULL.
  * Stage 2: Drill down to child records via parent_id IN (...).
  * Stage 3: Group children by parent, score against query.
@@ -25,21 +35,29 @@ const PARENT_TYPES = ['session_summary', 'topic_segment'];
  */
 export async function retrieveHierarchical(plan, { queryMasked, embedding, filters, retrievalConfig }) {
   const config = normalizeRetrievalConfig(retrievalConfig);
+  const retrievalParams = { queryMasked, embedding, filters, retrievalConfig: config };
 
   // === Stage 1: Coarse retrieval — only parent summaries ===
   const parentCandidates = await searchParentSummaries(embedding, queryMasked, filters, config);
 
   if (parentCandidates.length === 0) {
-    return { hierarchicalEvidence: [], flatEvidence: [], sourceMessages: [], timeline: [], level: 'none' };
+    return runFlatFallback(plan, retrievalParams, 'flat_fallback_no_parents');
   }
 
   const parentIds = parentCandidates.map((p) => p.memoryRecord.id);
 
   // === Stage 2: Drill down to children ===
   const childRecords = await fetchChildMemories(parentIds, filters);
+  if (childRecords.length === 0) {
+    return runFlatFallback(plan, retrievalParams, 'flat_fallback_no_children');
+  }
 
   // === Score children against query ===
-  const scoredChildren = scoreChildrenAgainstQuery(childRecords, queryMasked);
+  const scoredChildren = rerankChildren(childRecords, queryMasked).map((r) => ({
+    ...r,
+    parentId: r.parent_id || r.parentId,
+    sourceMessageIds: r.source_message_ids || r.sourceMessageIds || [],
+  }));
 
   // === Stage 3: Group children by parent ===
   const hierarchicalEvidence = parentCandidates.map((parent) => ({
@@ -81,17 +99,29 @@ export async function retrieveHierarchical(plan, { queryMasked, embedding, filte
   };
 }
 
+async function runFlatFallback(plan, retrievalParams, level) {
+  const flatEvidence = await retrieve(plan, retrievalParams);
+  return {
+    hierarchicalEvidence: [],
+    flatEvidence,
+    sourceMessages: [],
+    timeline: [],
+    level,
+  };
+}
+
 /**
  * Stage 1: Vector + text search over parent summaries only.
  * CRITICAL: Only searches records where parent_id IS NULL.
  */
 async function searchParentSummaries(embedding, queryMasked, filters, config) {
   const results = [];
+  const stage1Filters = buildStage1ParentFilters(filters);
 
   // Vector search on parent types
   if (embedding && embedding.length > 0 && config.mode !== 'text_only') {
     const embeddingStr = `[${embedding.join(',')}]`;
-    const conditions = buildFilterConditions(filters, PARENT_TYPES);
+    const conditions = buildFilterConditions(stage1Filters);
 
     const query = sql`
       SELECT *, 1 - (${memoryRecords.embedding} <=> ${sql.raw(`'${embeddingStr}'::vector`)}) AS similarity
@@ -111,8 +141,7 @@ async function searchParentSummaries(embedding, queryMasked, filters, config) {
   // Text search on parent types
   if (queryMasked && queryMasked.trim().length > 0 && config.mode !== 'vector_only') {
     const textFilters = {
-      ...filters,
-      types: PARENT_TYPES,
+      ...stage1Filters,
       limit: config.textTopK,
       searchTerms: extractSearchTermsForHierarchy(queryMasked),
     };
@@ -160,52 +189,15 @@ async function fetchChildMemories(parentIds, filters) {
   return (dbResult.rows || dbResult);
 }
 
-/**
- * Score child records against the query.
- */
-function scoreChildrenAgainstQuery(childRecords, queryMasked) {
-  const queryLower = (queryMasked || '').toLowerCase();
-  const queryTokens = queryLower.split(/\s+/).filter((t) => t.length > 1);
-
-  const typePriority = {
-    'guest_preference': 0.3,
-    'service_request': 0.3,
-    'action_item': 0.25,
-    'promise': 0.2,
-    'memory_fact': 0.15,
-    'message': 0.1,
+export function buildStage1ParentFilters(filters = {}) {
+  return {
+    ...filters,
+    types: PARENT_TYPES,
+    parentIdIsNull: true,
   };
-
-  return childRecords.map((r) => {
-    const contentLower = (r.content || '').toLowerCase();
-    const topicLower = (r.topic || '').toLowerCase();
-
-    let keywordScore = 0;
-    for (const token of queryTokens) {
-      if (contentLower.includes(token)) keywordScore += 0.1;
-      if (topicLower.includes(token)) keywordScore += 0.2;
-    }
-
-    let recencyBonus = 0;
-    if (r.created_at) {
-      const ageDays = (Date.now() - new Date(r.created_at).getTime()) / (1000 * 60 * 60 * 24);
-      recencyBonus = Math.max(0, 0.1 * (1 - ageDays / 90));
-    }
-
-    const statusBonus = r.status === 'open' ? 0.1 : 0;
-
-    const score = keywordScore + (typePriority[r.type] || 0) + recencyBonus + statusBonus;
-
-    return {
-      ...r,
-      parentId: r.parent_id,
-      sourceMessageIds: r.source_message_ids,
-      score,
-    };
-  });
 }
 
-function buildFilterConditions(filters, targetTypes) {
+export function buildFilterConditions(filters = {}) {
   const conditions = [sql`1=1`];
 
   if (filters.customer_id) {
@@ -220,11 +212,12 @@ function buildFilterConditions(filters, targetTypes) {
   if (filters.date_to) {
     conditions.push(sql`COALESCE(${memoryRecords.startTime}, ${memoryRecords.createdAt}) <= ${filters.date_to}`);
   }
-  if (targetTypes && targetTypes.length > 0) {
-    conditions.push(inArray(memoryRecords.type, targetTypes));
+  if (filters.types && filters.types.length > 0) {
+    conditions.push(inArray(memoryRecords.type, filters.types));
   }
-  // CRITICAL: Only search parent-level records (parent_id IS NULL)
-  conditions.push(sql`${memoryRecords.parentId} IS NULL`);
+  if (filters.parentIdIsNull) {
+    conditions.push(sql`${memoryRecords.parentId} IS NULL`);
+  }
 
   return sql.join(conditions, sql` AND `);
 }

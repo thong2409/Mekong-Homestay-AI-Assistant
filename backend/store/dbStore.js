@@ -1,4 +1,4 @@
-import { eq, and, or, desc, gte, lte, ilike, sql } from 'drizzle-orm';
+import { eq, and, or, desc, gte, lte, ilike, isNull, sql } from 'drizzle-orm';
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 import { db } from '../db/index.js';
 import {
@@ -555,6 +555,9 @@ export async function queryMemoryRecords(filters = {}) {
       or(...filters.types.map((t) => eq(memoryRecords.type, t)))
     );
   }
+  if (filters.parentIdIsNull) {
+    conditions.push(isNull(memoryRecords.parentId));
+  }
   if (filters.status && filters.status.length > 0) {
     conditions.push(
       or(...filters.status.map((s) => eq(memoryRecords.status, s)))
@@ -590,6 +593,19 @@ export async function queryMemoryRecords(filters = {}) {
   }
 
   return query;
+}
+
+export async function getRootSessionSummary(conversationId) {
+  const rows = await db.select()
+    .from(memoryRecords)
+    .where(and(
+      eq(memoryRecords.conversationId, conversationId),
+      eq(memoryRecords.type, 'session_summary'),
+      isNull(memoryRecords.parentId),
+    ))
+    .orderBy(desc(memoryRecords.createdAt))
+    .limit(1);
+  return rows[0] || null;
 }
 
 export async function getExistingMemoryHash(conversationId, type, contentHash) {
