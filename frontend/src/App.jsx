@@ -282,6 +282,7 @@ export default function App() {
             displayText: response.text,
             language: response.language || 'vi',
             speech,
+            rag: response.rag || null,
             timestamp: new Date().toISOString(),
           },
         ]);
@@ -372,6 +373,7 @@ export default function App() {
             displayText: response.text,
             language: response.language || 'vi',
             speech,
+            rag: response.rag || null,
             timestamp: new Date().toISOString(),
           },
         ]);
