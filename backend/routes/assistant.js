@@ -7,6 +7,7 @@ import { getLLMClient, getModel } from '../llm.js';
 import { correctTranscript, containsVietnameseChars } from '../handlers/corrector.js';
 import { speechForAssistantResponse } from '../speech.js';
 import { v4 as uuidv4 } from 'uuid';
+import { isSensitiveQuery } from '../rag/queryRouter.js';
 import { classifyRagIntent, runRagQuery } from './ragChat.js';
 
 const KNOWN_LOCATIONS = [
@@ -125,7 +126,7 @@ const router = Router();
 
 router.post('/', async (req, res) => {
   try {
-    const { speaker, text, conversationContext = [], skip_correction = false, rag_config } = req.body;
+    const { speaker, text, conversationContext = [], skip_correction = false, rag_config, direct_rag = false } = req.body;
 
     // Validation
     if (!text || !text.trim()) {
@@ -135,12 +136,20 @@ router.post('/', async (req, res) => {
       return res.status(400).json({ error: 'speaker must be "host" for the assistant' });
     }
 
+    // ---- Direct RAG: strip prefix (before correction) ----
+    const queryText = direct_rag
+      ? text.replace(/^\/ky_uc\s*/i, '').trim()
+      : text;
+    if (direct_rag && !queryText) {
+      return res.status(400).json({ error: 'Vui lòng nhập câu hỏi sau /ky_uc' });
+    }
+
     // ---- AI Correction Gate ----
     let correctionResult = null;
-    let textForLLM = text;
+    let textForLLM = queryText;
 
-    if (!skip_correction && containsVietnameseChars(text)) {
-      correctionResult = await correctTranscript(text, {
+    if (!skip_correction && containsVietnameseChars(queryText)) {
+      correctionResult = await correctTranscript(queryText, {
         speaker,
         recentContext: conversationContext.slice(-10),
         knownLocations: KNOWN_LOCATIONS,
@@ -173,14 +182,82 @@ router.post('/', async (req, res) => {
     chatId = chat.id;
 
     // ---- RAG Classification Gate ----
-    const ragPlan = classifyRagIntent(textForLLM);
-    if (ragPlan && ragPlan.sensitivityLevel !== 'sensitive') {
+    if (direct_rag) {
+      console.log('[assistant] Direct RAG query:', textForLLM.slice(0, 60));
+
+      if (isSensitiveQuery(textForLLM)) {
+        console.log('[assistant] Direct RAG blocked by sensitivity check');
+        const speech = speechForAssistantResponse({ language: 'vi', mode: 'message' });
+        const refusalMsg = {
+          id: `chat-${Date.now()}-sys`,
+          speaker: 'system',
+          displayText: 'Xin lỗi, tôi không thể trả lời câu hỏi liên quan đến thông tin cá nhân nhạy cảm.',
+          language: 'vi',
+          speech,
+          timestamp: now,
+        };
+        await appendMessages(chatId, [userChatMsg, refusalMsg]);
+        await touchChat(chatId);
+        return res.json({
+          type: 'clarification',
+          text: refusalMsg.displayText,
+          language: 'vi',
+          speech,
+          ...(correctionResult ? { correction_metadata: buildCorrectionMetadata(correctionResult) } : {}),
+        });
+      }
+
       const ragFilters = {};
-      if (chat.customer_id) {
-        ragFilters.customer_id = chat.customer_id;
+      if (chat.customerId) {
+        ragFilters.customer_id = chat.customerId;
       }
 
       const ragResult = await runRagQuery(textForLLM, ragFilters, rag_config);
+      console.log('[assistant] Direct RAG result uncertainty:', ragResult.uncertainty);
+
+      const speech = speechForAssistantResponse({ language: 'vi', mode: 'message' });
+      const assistantRagMsg = {
+        id: `chat-${Date.now()}-asst`,
+        speaker: 'assistant',
+        displayText: ragResult.answer,
+        language: 'vi',
+        speech,
+        timestamp: now,
+      };
+
+      await appendMessages(chatId, [userChatMsg, assistantRagMsg]);
+      await touchChat(chatId);
+
+      return res.json({
+        type: 'message',
+        speaker: 'assistant',
+        text: ragResult.answer,
+        language: 'vi',
+        speech,
+        rag: {
+          intent: 'direct',
+          uncertainty: ragResult.uncertainty,
+          evidence: ragResult.evidence,
+          source_message_ids: ragResult.source_message_ids,
+          via: 'direct',
+        },
+        ...(correctionResult ? { correction_metadata: buildCorrectionMetadata(correctionResult) } : {}),
+      });
+    }
+
+    // Original flow (unchanged):
+    console.log('[assistant] Classifying RAG intent for:', textForLLM.slice(0, 60));
+    const ragPlan = classifyRagIntent(textForLLM);
+    console.log('[assistant] RAG plan:', ragPlan ? JSON.stringify({ intent: ragPlan.intent, sensitivityLevel: ragPlan.sensitivityLevel }) : 'null');
+    if (ragPlan && ragPlan.sensitivityLevel !== 'sensitive') {
+      console.log('[assistant] Running RAG query with chat.customerId:', chat.customerId);
+      const ragFilters = {};
+      if (chat.customerId) {
+        ragFilters.customer_id = chat.customerId;
+      }
+
+      const ragResult = await runRagQuery(textForLLM, ragFilters, rag_config);
+      console.log('[assistant] RAG result intent:', ragResult.intent, 'uncertainty:', ragResult.uncertainty);
 
       const speech = speechForAssistantResponse({ language: 'vi', mode: 'message' });
       const assistantRagMsg = {
@@ -381,9 +458,16 @@ router.post('/', async (req, res) => {
       ...(correctionResult ? { correction_metadata: buildCorrectionMetadata(correctionResult) } : {}),
     });
   } catch (error) {
-    console.error('Assistant error:', error.message);
+    console.error('=== Assistant error ===');
+    console.error('Message:', error.message);
+    console.error('Stack:', error.stack);
+    if (error.cause) console.error('Cause:', error.cause);
+    if (error.response) console.error('Response:', error.response);
+    console.error('Request body keys:', Object.keys(req.body || {}));
+    console.error('=======================');
     res.status(500).json({
       error: 'Dịch vụ AI tạm thời không khả dụng. Vui lòng thử lại sau.',
+      detail: error.message,
     });
   }
 });
