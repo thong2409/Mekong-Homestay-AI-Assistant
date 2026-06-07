@@ -51,6 +51,16 @@ export default function FloatingChat({
     const text = inputText.trim();
     if (!text || isLoading) return;
     setInputText('');
+
+    if (text.startsWith('/ky_uc')) {
+      const afterPrefix = text.slice(6).trim();
+      if (!afterPrefix) {
+        return; // silently ignore empty /ky_uc
+      }
+      onSend(text, { directRag: true });
+      return;
+    }
+
     onSend(text);
   };
 
