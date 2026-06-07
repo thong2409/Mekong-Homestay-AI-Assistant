@@ -274,7 +274,14 @@ describe('POST /api/assistant', () => {
       answer: 'Khách Minh thích ăn chay, đặc biệt là các món từ nấm.',
       uncertainty: 'low',
       intent: 'preference_lookup',
-      evidence: ['guest_preference / Ẩm thực / Khách Minh thích ăn chay'],
+      evidence: [
+        {
+          id: 'mem-1',
+          content: 'guest_preference / Ẩm thực / Khách Minh thích ăn chay',
+          conversation_id: 'conv-1',
+          source_message_ids: ['msg-1'],
+        },
+      ],
       source_message_ids: ['msg-1'],
       sensitive_flag: false,
       latency_ms: 500,
@@ -298,7 +305,14 @@ describe('POST /api/assistant', () => {
     expect(body.rag).toBeDefined();
     expect(body.rag.intent).toBe('preference_lookup');
     expect(body.rag.uncertainty).toBe('low');
-    expect(body.rag.evidence).toEqual(['guest_preference / Ẩm thực / Khách Minh thích ăn chay']);
+    expect(body.rag.evidence).toEqual([
+      {
+        id: 'mem-1',
+        content: 'guest_preference / Ẩm thực / Khách Minh thích ăn chay',
+        conversation_id: 'conv-1',
+        source_message_ids: ['msg-1'],
+      },
+    ]);
     // LLM should NOT have been called
     expect(mocks.createCompletion).not.toHaveBeenCalled();
   });
