@@ -42,23 +42,33 @@ export async function runRagQuery(question, filters = {}, retrievalOptions = {})
   const queryMasked = maskText(question.trim());
   const queryHash = hashText(queryMasked);
 
+  console.log('[runRagQuery] question:', queryMasked.slice(0, 80));
+  console.log('[runRagQuery] filters:', JSON.stringify(filters));
+  console.log('[runRagQuery] retrievalOptions:', JSON.stringify(retrievalOptions));
+
+  try {
   // 1. Route (always with actual filters for correct customer/entity scoping)
   const plan = route(queryMasked, filters);
+  console.log('[runRagQuery] plan:', JSON.stringify({ intent: plan.intent, targetTypes: plan.targetTypes, needsVectorSearch: plan.needsVectorSearch, needsTextSearch: plan.needsTextSearch, filters: plan.filters }));
   const retrievalConfig = normalizeRetrievalConfig(retrievalOptions);
 
   // 2. Embed (if vector search needed)
   let embedding = null;
   if (plan.needsVectorSearch || retrievalConfig.mode === 'vector_only') {
+    console.log('[runRagQuery] embedding...');
     embedding = await embed(queryMasked);
+    console.log('[runRagQuery] embedding done, length:', embedding ? embedding.length : 0);
   }
 
   // 3. Retrieve
+  console.log('[runRagQuery] retrieving...');
   const candidates = await retrieve(plan, {
     queryMasked,
     embedding,
     filters: plan.filters,
     retrievalConfig,
   });
+  console.log('[runRagQuery] retrieved', candidates.length, 'candidates');
 
   const returnedMemoryIds = candidates.map((c) => c.memoryRecord.id);
   const sourceMessageIds = candidates.flatMap((c) => c.memoryRecord.source_message_ids || []);
@@ -113,6 +123,11 @@ export async function runRagQuery(question, filters = {}, retrievalOptions = {})
     _returnedMemoryIds: returnedMemoryIds,
     _queryHash: queryHash,
   };
+  } catch (innerErr) {
+    console.error('[runRagQuery] ERROR:', innerErr.message);
+    console.error('[runRagQuery] Stack:', innerErr.stack);
+    throw innerErr;
+  }
 }
 
 /**

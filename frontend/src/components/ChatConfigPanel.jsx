@@ -1,10 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 
-export default function ChatConfigPanel({ chat, onUpdateChat }) {
+export default function ChatConfigPanel({ chat, customers, onUpdateChat }) {
   const [name, setName] = useState('');
   const [guestName, setGuestName] = useState('');
   const [guestFrom, setGuestFrom] = useState('');
   const [guestTrait, setGuestTrait] = useState('');
+  const [selectedCustomerId, setSelectedCustomerId] = useState('');
   const [saving, setSaving] = useState(false);
   const [saved, setSaved] = useState(false);
   const [error, setError] = useState(null);
@@ -28,6 +29,7 @@ export default function ChatConfigPanel({ chat, onUpdateChat }) {
       setGuestName(chat.guest?.name || '');
       setGuestFrom(chat.guest?.from || '');
       setGuestTrait(chat.guest?.trait || '');
+      setSelectedCustomerId(chat.customer_id || chat.customerId || '');
       setLanguage(chat.language || '');
       setChatStatus(chat.status || 'active');
       setCheckinDate(chat.checkinDate || '');
@@ -39,6 +41,7 @@ export default function ChatConfigPanel({ chat, onUpdateChat }) {
       setGuestName('');
       setGuestFrom('');
       setGuestTrait('');
+      setSelectedCustomerId('');
       setLanguage('');
       setChatStatus('active');
       setCheckinDate('');
@@ -67,6 +70,11 @@ export default function ChatConfigPanel({ chat, onUpdateChat }) {
         checkin_date: checkinDate || null,
         checkout_date: checkoutDate || null,
       };
+
+      // Attach customer_id when a known customer is selected
+      if (selectedCustomerId && selectedCustomerId !== '__manual__') {
+        data.customer_id = selectedCustomerId;
+      }
       // Remove empty guest if all blank
       if (!data.guest.name && !data.guest.from && !data.guest.trait) {
         delete data.guest;
@@ -192,14 +200,46 @@ export default function ChatConfigPanel({ chat, onUpdateChat }) {
               <label className="block text-xs text-gray-500 mb-0.5">
                 Tên khách
               </label>
-              <input
-                type="text"
-                value={guestName}
-                onChange={(e) => setGuestName(e.target.value)}
+              <select
+                value={selectedCustomerId}
+                onChange={(e) => {
+                  const id = e.target.value;
+                  setSelectedCustomerId(id);
+                  if (id === '__manual__') {
+                    // Keep current guestName for editing
+                  } else if (id === '') {
+                    setGuestName('');
+                    setGuestFrom('');
+                  } else {
+                    const cust = customers.find((c) => (c.id || c.customer_id) === id);
+                    if (cust) {
+                      setGuestName(cust.name || '');
+                      setGuestFrom(cust.nationality || '');
+                    }
+                  }
+                }}
                 className="w-full px-2 py-1.5 text-sm border border-gray-300 rounded-md
-                           focus:outline-none focus:ring-1 focus:ring-green-400 focus:border-green-400"
-                placeholder="VD: John"
-              />
+                           focus:outline-none focus:ring-1 focus:ring-green-400 focus:border-green-400
+                           bg-white"
+              >
+                <option value="">-- Chọn khách --</option>
+                {customers.map((cust) => (
+                  <option key={cust.id || cust.customer_id} value={cust.id || cust.customer_id}>
+                    {cust.name}{cust.nationality ? ` (${cust.nationality})` : ''}
+                  </option>
+                ))}
+                <option value="__manual__">✏️ Nhập tay...</option>
+              </select>
+              {selectedCustomerId === '__manual__' && (
+                <input
+                  type="text"
+                  value={guestName}
+                  onChange={(e) => setGuestName(e.target.value)}
+                  className="w-full mt-1.5 px-2 py-1.5 text-sm border border-gray-300 rounded-md
+                             focus:outline-none focus:ring-1 focus:ring-green-400 focus:border-green-400"
+                  placeholder="Nhập tên khách..."
+                />
+              )}
             </div>
 
             <div>

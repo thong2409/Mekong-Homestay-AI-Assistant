@@ -67,12 +67,13 @@ router.put('/:id', async (req, res) => {
       return res.status(404).json({ error: 'Chat not found' });
     }
 
-    const { name, guest, language, status, checkin_date, checkout_date } = req.body || {};
+    const { name, guest, language, status, checkin_date, checkout_date, customer_id } = req.body || {};
     const updateData = {};
 
     if (name !== undefined) updateData.name = name;
     if (language !== undefined) updateData.language = language;
     if (status !== undefined) updateData.status = status;
+    if (customer_id !== undefined) updateData.customerId = customer_id;
 
     // Handle guest info
     if (guest !== undefined) {
