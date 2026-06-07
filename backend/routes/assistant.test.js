@@ -295,6 +295,12 @@ describe('POST /api/assistant', () => {
         text: 'Khách Minh thích ăn gì',
         conversationContext: [],
         skip_correction: true,
+        rag_config: {
+          mode: 'vector_only',
+          vector_top_k: 5,
+          text_top_k: 6,
+          evidence_limit: 3,
+        },
       }),
     });
 
@@ -313,6 +319,12 @@ describe('POST /api/assistant', () => {
         source_message_ids: ['msg-1'],
       },
     ]);
+    expect(mocks.ragRunRagQuery).toHaveBeenCalledWith('Khách Minh thích ăn gì', {}, {
+      mode: 'vector_only',
+      vector_top_k: 5,
+      text_top_k: 6,
+      evidence_limit: 3,
+    });
     // LLM should NOT have been called
     expect(mocks.createCompletion).not.toHaveBeenCalled();
   });

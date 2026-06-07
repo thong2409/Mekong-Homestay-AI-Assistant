@@ -125,7 +125,7 @@ const router = Router();
 
 router.post('/', async (req, res) => {
   try {
-    const { speaker, text, conversationContext = [], skip_correction = false } = req.body;
+    const { speaker, text, conversationContext = [], skip_correction = false, rag_config } = req.body;
 
     // Validation
     if (!text || !text.trim()) {
@@ -180,7 +180,7 @@ router.post('/', async (req, res) => {
         ragFilters.customer_id = chat.customer_id;
       }
 
-      const ragResult = await runRagQuery(textForLLM, ragFilters);
+      const ragResult = await runRagQuery(textForLLM, ragFilters, rag_config);
 
       const speech = speechForAssistantResponse({ language: 'vi', mode: 'message' });
       const assistantRagMsg = {

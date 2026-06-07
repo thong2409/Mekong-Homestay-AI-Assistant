@@ -1,6 +1,6 @@
 // backend/routes/ragChat.js
 import { route } from '../rag/queryRouter.js';
-import { retrieve } from '../rag/retriever.js';
+import { normalizeRetrievalConfig, retrieve } from '../rag/retriever.js';
 import { buildContext } from '../rag/contextBuilder.js';
 import { embed } from '../rag/embeddings.js';
 import { maskText, hashText, redactResponse } from '../rag/privacy.js';
@@ -34,7 +34,7 @@ Trả lời (kèm mức độ không chắc chắn: thấp / trung bình / cao):
  * Accepts pre-masked/generated filters (customer_id, conversation_id, etc.)
  * so the caller has already resolved identity.
  */
-export async function runRagQuery(question, filters = {}) {
+export async function runRagQuery(question, filters = {}, retrievalOptions = {}) {
   if (!question || typeof question !== 'string' || question.trim().length === 0) {
     throw new Error('runRagQuery: question must be a non-empty string');
   }
@@ -44,10 +44,11 @@ export async function runRagQuery(question, filters = {}) {
 
   // 1. Route (always with actual filters for correct customer/entity scoping)
   const plan = route(queryMasked, filters);
+  const retrievalConfig = normalizeRetrievalConfig(retrievalOptions);
 
   // 2. Embed (if vector search needed)
   let embedding = null;
-  if (plan.needsVectorSearch) {
+  if (plan.needsVectorSearch || retrievalConfig.mode === 'vector_only') {
     embedding = await embed(queryMasked);
   }
 
@@ -56,6 +57,7 @@ export async function runRagQuery(question, filters = {}) {
     queryMasked,
     embedding,
     filters: plan.filters,
+    retrievalConfig,
   });
 
   const returnedMemoryIds = candidates.map((c) => c.memoryRecord.id);
@@ -107,6 +109,7 @@ export async function runRagQuery(question, filters = {}) {
     sensitive_flag: plan.sensitivityLevel === 'sensitive',
     latency_ms: latencyMs,
     _plan: plan,
+    _retrievalConfig: retrievalConfig,
     _returnedMemoryIds: returnedMemoryIds,
     _queryHash: queryHash,
   };

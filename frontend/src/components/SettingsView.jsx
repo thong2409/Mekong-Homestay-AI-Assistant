@@ -1,11 +1,40 @@
 import { useState } from 'react';
 
-export default function SettingsView({ onResetSampleData, onBackfillRag }) {
+function clampNumber(value, min, max, fallback) {
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(parsed)));
+}
+
+export default function SettingsView({ onResetSampleData, onBackfillRag, ragSettings, onRagSettingsChange }) {
   const [resetConfirm, setResetConfirm] = useState(false);
   const [resetting, setResetting] = useState(false);
   const [backfilling, setBackfilling] = useState(false);
   const [backfillResult, setBackfillResult] = useState(null);
   const [backfillN, setBackfillN] = useState(1);
+
+  const currentRagSettings = ragSettings || {
+    mode: 'hybrid',
+    vector_top_k: 20,
+    text_top_k: 10,
+    evidence_limit: 8,
+  };
+
+  function updateRagSetting(key, value) {
+    const numericLimits = {
+      vector_top_k: [1, 50],
+      text_top_k: [1, 50],
+      evidence_limit: [1, 20],
+    };
+    const nextValue = numericLimits[key]
+      ? clampNumber(value, numericLimits[key][0], numericLimits[key][1], currentRagSettings[key])
+      : value;
+
+    onRagSettingsChange?.({
+      ...currentRagSettings,
+      [key]: nextValue,
+    });
+  }
 
   async function handleReset() {
     if (!resetConfirm) {
@@ -46,6 +75,76 @@ export default function SettingsView({ onResetSampleData, onBackfillRag }) {
       </div>
       <div className="flex-1 p-6 bg-gray-50">
         <div className="max-w-lg space-y-4">
+          {/* RAG Retrieval */}
+          <section>
+            <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">RAG Retrieval</h2>
+            <div className="rounded-xl border border-gray-200 bg-white p-4 shadow-sm space-y-4">
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-2">Mode</label>
+                <div className="grid grid-cols-2 rounded-lg bg-gray-100 p-1">
+                  {[
+                    { value: 'hybrid', label: 'Hybrid' },
+                    { value: 'vector_only', label: 'Vector only' },
+                  ].map((option) => (
+                    <button
+                      key={option.value}
+                      type="button"
+                      onClick={() => updateRagSetting('mode', option.value)}
+                      className={`min-h-[40px] rounded-md text-sm font-semibold transition-colors ${
+                        currentRagSettings.mode === option.value
+                          ? 'bg-white text-green-800 shadow-sm'
+                          : 'text-gray-500 hover:text-gray-700'
+                      }`}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <label className="block">
+                  <span className="block text-xs font-semibold text-gray-500 mb-1">Vector top K</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="50"
+                    value={currentRagSettings.vector_top_k}
+                    onChange={(e) => updateRagSetting('vector_top_k', e.target.value)}
+                    className="w-full h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-800 focus:outline-none focus:border-green-400"
+                  />
+                </label>
+                <label className="block">
+                  <span className="block text-xs font-semibold text-gray-500 mb-1">Text top K</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="50"
+                    value={currentRagSettings.text_top_k}
+                    disabled={currentRagSettings.mode === 'vector_only'}
+                    onChange={(e) => updateRagSetting('text_top_k', e.target.value)}
+                    className="w-full h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-800 focus:outline-none focus:border-green-400 disabled:bg-gray-100 disabled:text-gray-400"
+                  />
+                </label>
+                <label className="block">
+                  <span className="block text-xs font-semibold text-gray-500 mb-1">Evidence</span>
+                  <input
+                    type="number"
+                    min="1"
+                    max="20"
+                    value={currentRagSettings.evidence_limit}
+                    onChange={(e) => updateRagSetting('evidence_limit', e.target.value)}
+                    className="w-full h-11 rounded-lg border border-gray-200 bg-white px-3 text-sm text-gray-800 focus:outline-none focus:border-green-400"
+                  />
+                </label>
+              </div>
+
+              <p className="text-xs text-gray-400">
+                Tự lưu trên trình duyệt. Hybrid dùng vector + text search; Vector only bỏ qua text search.
+              </p>
+            </div>
+          </section>
+
           {/* Data Management */}
           <section>
             <h2 className="text-sm font-semibold text-gray-500 uppercase tracking-wide mb-3">Dữ liệu</h2>

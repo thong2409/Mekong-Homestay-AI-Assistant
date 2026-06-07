@@ -11,7 +11,7 @@ vi.mock('../db/index.js', () => ({
   },
 }));
 
-import { retrieve } from './retriever.js';
+import { normalizeRetrievalConfig, retrieve } from './retriever.js';
 import { db } from '../db/index.js';
 import { queryMemoryRecords } from '../store/dbStore.js';
 
@@ -22,6 +22,22 @@ describe('retriever (integration-ready)', () => {
 
   it('accepts a plan with embedding and returns results shape', () => {
     expect(typeof retrieve).toBe('function');
+  });
+
+  it('normalizes retrieval config with safe defaults and bounds', () => {
+    expect(normalizeRetrievalConfig({
+      mode: 'vector_only',
+      vector_top_k: 999,
+      text_top_k: 0,
+      evidence_limit: '3',
+    })).toEqual({
+      mode: 'vector_only',
+      vectorTopK: 50,
+      textTopK: 1,
+      evidenceLimit: 3,
+    });
+
+    expect(normalizeRetrievalConfig({ mode: 'unknown' }).mode).toBe('hybrid');
   });
 
   it('uses lexical medical matches instead of unrelated vector-only evidence', async () => {
@@ -71,6 +87,50 @@ describe('retriever (integration-ready)', () => {
       searchTerms: expect.arrayContaining(['bác', 'sĩ', 'sốt', 'bác sĩ']),
     }));
     expect(results.map((r) => r.memoryRecord.id)).toEqual(['mem-medical']);
+  });
+
+  it('supports vector-only mode and limits returned evidence', async () => {
+    db.execute.mockResolvedValueOnce({
+      rows: [
+        {
+          id: 'mem-vector-1',
+          type: 'memory_fact',
+          topic: 'Vector one',
+          content: 'First vector result.',
+          source_message_ids: ['msg-vector-1'],
+          created_at: '2026-06-07T10:00:00Z',
+          similarity: 0.9,
+        },
+        {
+          id: 'mem-vector-2',
+          type: 'memory_fact',
+          topic: 'Vector two',
+          content: 'Second vector result.',
+          source_message_ids: ['msg-vector-2'],
+          created_at: '2026-06-07T09:00:00Z',
+          similarity: 0.8,
+        },
+      ],
+    });
+
+    const results = await retrieve({
+      targetTypes: ['memory_fact'],
+      needsVectorSearch: false,
+      needsTextSearch: true,
+    }, {
+      queryMasked: 'anything',
+      embedding: [0.1, 0.2, 0.3],
+      filters: {},
+      retrievalConfig: {
+        mode: 'vector_only',
+        vector_top_k: 2,
+        text_top_k: 10,
+        evidence_limit: 1,
+      },
+    });
+
+    expect(queryMemoryRecords).not.toHaveBeenCalled();
+    expect(results.map((r) => r.memoryRecord.id)).toEqual(['mem-vector-1']);
   });
 
   it('keeps vector-only results when no lexical evidence matches', async () => {

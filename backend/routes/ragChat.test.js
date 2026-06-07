@@ -23,6 +23,12 @@ vi.mock('../rag/queryRouter.js', () => ({
 
 vi.mock('../rag/retriever.js', () => ({
   retrieve: vi.fn(() => Promise.resolve(mocks.retrieveCandidates)),
+  normalizeRetrievalConfig: vi.fn((config = {}) => ({
+    mode: config.mode === 'vector_only' ? 'vector_only' : 'hybrid',
+    vectorTopK: Number(config.vector_top_k ?? config.vectorTopK ?? 20),
+    textTopK: Number(config.text_top_k ?? config.textTopK ?? 10),
+    evidenceLimit: Number(config.evidence_limit ?? config.evidenceLimit ?? 8),
+  })),
 }));
 
 vi.mock('../rag/contextBuilder.js', () => ({
@@ -56,6 +62,8 @@ vi.mock('../llm.js', () => ({
 
 import { runRagQuery, classifyRagIntent } from './ragChat.js';
 import { route } from '../rag/queryRouter.js';
+import { retrieve } from '../rag/retriever.js';
+import { embed } from '../rag/embeddings.js';
 
 describe('classifyRagIntent', () => {
   beforeEach(() => {
@@ -199,6 +207,42 @@ describe('runRagQuery', () => {
 
     expect(result.uncertainty).toBe('medium');
     expect(result.answer).toContain('Không tìm thấy');
+  });
+
+  it('passes retrieval config through and embeds for vector-only mode', async () => {
+    mocks.routeResult = {
+      intent: 'action_items',
+      targetTypes: ['action_item'],
+      needsVectorSearch: false,
+      needsTextSearch: true,
+      needsRawMessages: false,
+      filters: {},
+      sensitivityLevel: 'normal',
+    };
+    mocks.embedVector = [0.4, 0.5, 0.6];
+    mocks.retrieveCandidates = [];
+    mocks.createCompletion.mockResolvedValueOnce({
+      choices: [{ message: { content: 'Không tìm thấy. (mức độ không chắc chắn: cao)' } }],
+    });
+
+    const result = await runRagQuery('Có việc gì chưa làm?', {}, {
+      mode: 'vector_only',
+      vector_top_k: 3,
+      text_top_k: 4,
+      evidence_limit: 2,
+    });
+
+    expect(embed).toHaveBeenCalledWith('Có việc gì chưa làm?');
+    expect(retrieve).toHaveBeenCalledWith(expect.any(Object), expect.objectContaining({
+      embedding: [0.4, 0.5, 0.6],
+      retrievalConfig: {
+        mode: 'vector_only',
+        vectorTopK: 3,
+        textTopK: 4,
+        evidenceLimit: 2,
+      },
+    }));
+    expect(result._retrievalConfig.mode).toBe('vector_only');
   });
 
   it('handles sensitive queries by setting sensitive_flag', async () => {

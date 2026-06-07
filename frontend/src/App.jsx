@@ -36,6 +36,37 @@ function speechForAction(action) {
 }
 
 const CONTEXT_SPEAKERS = new Set(['host', 'guest', 'assistant', 'system']);
+const RAG_SETTINGS_STORAGE_KEY = 'mekong-homestay-rag-settings';
+const DEFAULT_RAG_SETTINGS = {
+  mode: 'hybrid',
+  vector_top_k: 20,
+  text_top_k: 10,
+  evidence_limit: 8,
+};
+
+function normalizeRagSettings(value) {
+  const raw = value && typeof value === 'object' ? value : {};
+  const clamp = (number, min, max, fallback) => {
+    const parsed = Number(number);
+    if (!Number.isFinite(parsed)) return fallback;
+    return Math.min(max, Math.max(min, Math.round(parsed)));
+  };
+
+  return {
+    mode: raw.mode === 'vector_only' ? 'vector_only' : 'hybrid',
+    vector_top_k: clamp(raw.vector_top_k, 1, 50, DEFAULT_RAG_SETTINGS.vector_top_k),
+    text_top_k: clamp(raw.text_top_k, 1, 50, DEFAULT_RAG_SETTINGS.text_top_k),
+    evidence_limit: clamp(raw.evidence_limit, 1, 20, DEFAULT_RAG_SETTINGS.evidence_limit),
+  };
+}
+
+function loadRagSettings() {
+  try {
+    return normalizeRagSettings(JSON.parse(localStorage.getItem(RAG_SETTINGS_STORAGE_KEY)));
+  } catch {
+    return DEFAULT_RAG_SETTINGS;
+  }
+}
 
 function buildConversationContext(messages) {
   return messages
@@ -71,6 +102,13 @@ export default function App() {
   const [correctionPreview, setCorrectionPreview] = useState(null);
   const [configPanelOpen, setConfigPanelOpen] = useState(false);
   const [scrollToMessageId, setScrollToMessageId] = useState(null);
+  const [ragSettings, setRagSettings] = useState(loadRagSettings);
+
+  const handleRagSettingsChange = useCallback((nextSettings) => {
+    const normalized = normalizeRagSettings(nextSettings);
+    setRagSettings(normalized);
+    localStorage.setItem(RAG_SETTINGS_STORAGE_KEY, JSON.stringify(normalized));
+  }, []);
 
   // Close config panel when switching chats or tabs
   useEffect(() => {
@@ -265,7 +303,7 @@ export default function App() {
     try {
       const context = buildConversationContext(floatMessages);
 
-      const response = await sendAssistantMessage('host', text, context, chatId);
+      const response = await sendAssistantMessage('host', text, context, chatId, ragSettings);
 
       if (response.type === 'correction_preview') {
         setFloatCorrectionPreview(response.correction);
@@ -329,7 +367,7 @@ export default function App() {
     } finally {
       setFloatLoading(false);
     }
-  }, [floatChatId, floatMessages, speak, isTTSSupported]);
+  }, [floatChatId, floatMessages, ragSettings, speak, isTTSSupported]);
 
   const handleFloatSendCorrected = useCallback(async (normalizedText) => {
     setFloatCorrectionPreview(null);
@@ -362,7 +400,7 @@ export default function App() {
     try {
       const context = buildConversationContext(floatMessages);
 
-      const response = await sendAssistantMessageWithSkipCorrection('host', normalizedText, context, chatId);
+      const response = await sendAssistantMessageWithSkipCorrection('host', normalizedText, context, chatId, ragSettings);
 
       if (response.type === 'message') {
         const speech = speechForResponse(response);
@@ -420,7 +458,7 @@ export default function App() {
     } finally {
       setFloatLoading(false);
     }
-  }, [floatChatId, floatMessages, speak, isTTSSupported]);
+  }, [floatChatId, floatMessages, ragSettings, speak, isTTSSupported]);
 
   // Float STT
   const [floatIsRecording, setFloatIsRecording] = useState(false);
@@ -1244,6 +1282,8 @@ export default function App() {
           <SettingsView
             onResetSampleData={handleResetSampleData}
             onBackfillRag={backfillRag}
+            ragSettings={ragSettings}
+            onRagSettingsChange={handleRagSettingsChange}
           />
         ) : (
           <BigCalendar

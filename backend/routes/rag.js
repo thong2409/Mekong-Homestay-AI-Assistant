@@ -1,7 +1,7 @@
 // backend/routes/rag.js
 import { Router } from 'express';
 import { route } from '../rag/queryRouter.js';
-import { retrieve } from '../rag/retriever.js';
+import { normalizeRetrievalConfig, retrieve } from '../rag/retriever.js';
 import { buildContext } from '../rag/contextBuilder.js';
 import { embed, initEmbedder, getModelName } from '../rag/embeddings.js';
 import { maskText, hashText, redactResponse } from '../rag/privacy.js';
@@ -36,7 +36,7 @@ Trả lời (kèm mức độ không chắc chắn: thấp / trung bình / cao):
 
 router.post('/query', async (req, res) => {
   const startTime = Date.now();
-  const { question, customer_id, conversation_id, related_entity_type, related_entity_id, date_from, date_to, status } = req.body || {};
+  const { question, customer_id, conversation_id, related_entity_type, related_entity_id, date_from, date_to, status, rag_config } = req.body || {};
 
   let intent = 'general';
   let sensitive_flag = false;
@@ -67,10 +67,11 @@ router.post('/query', async (req, res) => {
     intent = plan.intent;
     routePlan = plan;
     sensitive_flag = plan.sensitivityLevel === 'sensitive';
+    const retrievalConfig = normalizeRetrievalConfig(rag_config);
 
     // 3. Embed (if vector search needed)
     let embedding = null;
-    if (plan.needsVectorSearch) {
+    if (plan.needsVectorSearch || retrievalConfig.mode === 'vector_only') {
       embedding = await embed(queryMasked);
     }
 
@@ -79,6 +80,7 @@ router.post('/query', async (req, res) => {
       queryMasked,
       embedding,
       filters: plan.filters,
+      retrievalConfig,
     });
 
     returnedMemoryIds = candidates.map((c) => c.memoryRecord.id);

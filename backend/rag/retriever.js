@@ -4,9 +4,34 @@ import { db } from '../db/index.js';
 import { memoryRecords } from '../db/schema/index.js';
 import { queryMemoryRecords } from '../store/dbStore.js';
 
-const VECTOR_LIMIT = 20;
-const TEXT_LIMIT = 10;
-const FINAL_LIMIT = 8;
+const DEFAULT_VECTOR_LIMIT = 20;
+const DEFAULT_TEXT_LIMIT = 10;
+const DEFAULT_EVIDENCE_LIMIT = 8;
+
+export const DEFAULT_RETRIEVAL_CONFIG = {
+  mode: 'hybrid',
+  vectorTopK: DEFAULT_VECTOR_LIMIT,
+  textTopK: DEFAULT_TEXT_LIMIT,
+  evidenceLimit: DEFAULT_EVIDENCE_LIMIT,
+};
+
+function clampInteger(value, min, max, fallback) {
+  const number = Number(value);
+  if (!Number.isFinite(number)) return fallback;
+  return Math.min(max, Math.max(min, Math.round(number)));
+}
+
+export function normalizeRetrievalConfig(config = {}) {
+  const raw = config && typeof config === 'object' ? config : {};
+  const mode = raw.mode === 'vector_only' ? 'vector_only' : 'hybrid';
+
+  return {
+    mode,
+    vectorTopK: clampInteger(raw.vectorTopK ?? raw.vector_top_k, 1, 50, DEFAULT_RETRIEVAL_CONFIG.vectorTopK),
+    textTopK: clampInteger(raw.textTopK ?? raw.text_top_k, 1, 50, DEFAULT_RETRIEVAL_CONFIG.textTopK),
+    evidenceLimit: clampInteger(raw.evidenceLimit ?? raw.evidence_limit, 1, 20, DEFAULT_RETRIEVAL_CONFIG.evidenceLimit),
+  };
+}
 
 const STOP_WORDS = new Set([
   'anh', 'chị', 'cho', 'của', 'có', 'còn', 'đã', 'đang', 'đâu', 'gì',
@@ -40,7 +65,7 @@ function getRecordTime(result) {
   return result.memoryRecord.start_time || result.memoryRecord.created_at || 0;
 }
 
-async function vectorSearch(embedding, filters, targetTypes) {
+async function vectorSearch(embedding, filters, targetTypes, limit) {
   if (!embedding || embedding.length === 0) return [];
 
   const embeddingStr = `[${embedding.join(',')}]`;
@@ -71,7 +96,7 @@ async function vectorSearch(embedding, filters, targetTypes) {
     WHERE ${whereClause}
       AND ${memoryRecords.embedding} IS NOT NULL
     ORDER BY ${memoryRecords.embedding} <=> ${sql.raw(`'${embeddingStr}'::vector`)}
-    LIMIT ${VECTOR_LIMIT}
+    LIMIT ${limit}
   `;
 
   const result = await db.execute(query);
@@ -82,7 +107,7 @@ async function vectorSearch(embedding, filters, targetTypes) {
   }));
 }
 
-async function textSearch(queryMasked, filters, targetTypes) {
+async function textSearch(queryMasked, filters, targetTypes, limit) {
   if (!queryMasked || queryMasked.trim().length === 0) return [];
 
   const metadataFilters = { ...filters };
@@ -93,7 +118,7 @@ async function textSearch(queryMasked, filters, targetTypes) {
   if (searchTerms.length === 0) return [];
 
   metadataFilters.searchTerms = searchTerms;
-  metadataFilters.limit = TEXT_LIMIT;
+  metadataFilters.limit = limit;
 
   const records = await queryMemoryRecords(metadataFilters);
 
@@ -115,7 +140,7 @@ async function textSearch(queryMasked, filters, targetTypes) {
     .sort((a, b) => b.similarityScore - a.similarityScore);
 }
 
-function deduplicate(vectorResults, textResults) {
+function deduplicate(vectorResults, textResults, evidenceLimit) {
   const byId = new Map();
 
   function addResult(result) {
@@ -158,22 +183,23 @@ function deduplicate(vectorResults, textResults) {
     return new Date(getRecordTime(b)) - new Date(getRecordTime(a));
   });
 
-  return merged.slice(0, FINAL_LIMIT);
+  return merged.slice(0, evidenceLimit);
 }
 
-export async function retrieve(plan, { queryMasked, embedding, filters }) {
+export async function retrieve(plan, { queryMasked, embedding, filters, retrievalConfig }) {
   const targetTypes = plan.targetTypes;
+  const config = normalizeRetrievalConfig(retrievalConfig);
 
   let vectorResults = [];
   let textResults = [];
 
-  if (plan.needsVectorSearch && embedding) {
-    vectorResults = await vectorSearch(embedding, filters, targetTypes);
+  if ((plan.needsVectorSearch || config.mode === 'vector_only') && embedding) {
+    vectorResults = await vectorSearch(embedding, filters, targetTypes, config.vectorTopK);
   }
 
-  if (plan.needsTextSearch) {
-    textResults = await textSearch(queryMasked, filters, targetTypes);
+  if (config.mode === 'hybrid' && plan.needsTextSearch) {
+    textResults = await textSearch(queryMasked, filters, targetTypes, config.textTopK);
   }
 
-  return deduplicate(vectorResults, textResults);
+  return deduplicate(vectorResults, textResults, config.evidenceLimit);
 }

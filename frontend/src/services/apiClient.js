@@ -43,7 +43,7 @@ export function sendChatMessageWithSkipCorrection(speaker, text, conversationCon
   });
 }
 
-export function sendAssistantMessage(speaker, text, conversationContext = [], chatId = null) {
+export function sendAssistantMessage(speaker, text, conversationContext = [], chatId = null, ragConfig = null) {
   return request('/assistant', {
     method: 'POST',
     body: JSON.stringify({
@@ -51,11 +51,12 @@ export function sendAssistantMessage(speaker, text, conversationContext = [], ch
       text,
       conversationContext,
       ...(chatId ? { chatId } : {}),
+      ...(ragConfig ? { rag_config: ragConfig } : {}),
     }),
   });
 }
 
-export function sendAssistantMessageWithSkipCorrection(speaker, text, conversationContext = [], chatId = null) {
+export function sendAssistantMessageWithSkipCorrection(speaker, text, conversationContext = [], chatId = null, ragConfig = null) {
   return request('/assistant', {
     method: 'POST',
     body: JSON.stringify({
@@ -64,6 +65,7 @@ export function sendAssistantMessageWithSkipCorrection(speaker, text, conversati
       conversationContext,
       skip_correction: true,
       ...(chatId ? { chatId } : {}),
+      ...(ragConfig ? { rag_config: ragConfig } : {}),
     }),
   });
 }
