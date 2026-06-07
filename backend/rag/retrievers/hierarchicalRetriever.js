@@ -60,20 +60,30 @@ export async function retrieveHierarchical(plan, { queryMasked, embedding, filte
   }));
 
   // === Stage 3: Group children by parent ===
-  const hierarchicalEvidence = parentCandidates.map((parent) => ({
-    summary: {
-      id: parent.memoryRecord.id,
-      type: parent.memoryRecord.type,
-      topic: parent.memoryRecord.topic,
-      content: parent.memoryRecord.content,
-      similarityScore: parent.similarityScore,
-      matchType: parent.matchType,
-    },
-    details: scoredChildren
+  const hierarchicalEvidence = parentCandidates.map((parent) => {
+    const children = scoredChildren
       .filter((c) => c.parentId === parent.memoryRecord.id)
       .sort((a, b) => b.score - a.score)
-      .slice(0, 20)
-      .map((c) => ({
+      .slice(0, 20);
+
+    // Aggregate source_message_ids from all children for frontend navigation
+    const allSourceMessageIds = children.flatMap((c) => c.sourceMessageIds || []);
+
+    return {
+      // Top-level fields for frontend display & clickability
+      conversation_id: parent.memoryRecord.conversationId || parent.memoryRecord.conversation_id,
+      content: parent.memoryRecord.topic || parent.memoryRecord.content,
+      source_message_ids: allSourceMessageIds,
+      // Hierarchical structure for LLM prompt & detail expansion
+      summary: {
+        id: parent.memoryRecord.id,
+        type: parent.memoryRecord.type,
+        topic: parent.memoryRecord.topic,
+        content: parent.memoryRecord.content,
+        similarityScore: parent.similarityScore,
+        matchType: parent.matchType,
+      },
+      details: children.map((c) => ({
         id: c.id,
         type: c.type,
         topic: c.topic,
@@ -81,7 +91,8 @@ export async function retrieveHierarchical(plan, { queryMasked, embedding, filte
         score: c.score,
         source_message_ids: c.sourceMessageIds || [],
       })),
-  }));
+    };
+  });
 
   // Flat evidence for audit/fallback
   const flatEvidence = parentCandidates.map((p) => ({
