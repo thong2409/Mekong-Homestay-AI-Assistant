@@ -28,6 +28,7 @@ export default function FloatingChat({
   onCloseHistory,
   onSelectHistoryChat,
   onDeleteHistoryChat,
+  onNavigateToConversation,
 }) {
   const [inputText, setInputText] = useState('');
   const inputRef = useRef(null);
@@ -318,6 +319,7 @@ export default function FloatingChat({
               isTTSSupported={isTTSSupported}
               onActionConfirm={onActionConfirm}
               onActionCancel={onActionCancel}
+              onNavigateToConversation={onNavigateToConversation}
             />
           </div>
 
