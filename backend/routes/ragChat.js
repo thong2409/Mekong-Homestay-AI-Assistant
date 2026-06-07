@@ -88,7 +88,12 @@ export async function runRagQuery(question, filters = {}) {
   // 7. Redact
   const answer = redactResponse(typeof rawAnswer === 'string' ? rawAnswer : String(rawAnswer));
   const redactedEvidence = Array.isArray(evidence)
-    ? redactResponse(evidence.map((e) => e.content))
+    ? evidence.map((e) => ({
+        id: e.id,
+        content: redactResponse(e.content),
+        conversation_id: e.conversation_id,
+        source_message_ids: e.source_message_ids,
+      }))
     : [];
 
   const latencyMs = Date.now() - startTime;
