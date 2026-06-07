@@ -16,7 +16,7 @@ const LABELS = {
   action: 'Hành động',
 };
 
-export default function ChatBubble({ message, onSpeak, isTTSSupported, onActionConfirm, onActionCancel }) {
+export default function ChatBubble({ message, onSpeak, isTTSSupported, onActionConfirm, onActionCancel, onNavigateToConversation }) {
   const style = BUBBLE_STYLES[message.speaker] || BUBBLE_STYLES.assistant;
   const label = LABELS[message.speaker] || LABELS.assistant;
 
@@ -97,16 +97,31 @@ export default function ChatBubble({ message, onSpeak, isTTSSupported, onActionC
           </button>
           {evidenceOpen && (
             <div className="mt-1 bg-blue-50 border border-blue-200 rounded-lg overflow-hidden">
-              {message.rag.evidence.map((item, i) => (
-                <div
-                  key={i}
-                  className={`px-3 py-2 text-xs text-gray-700 ${
-                    i > 0 ? 'border-t border-blue-100' : ''
-                  }`}
-                >
-                  {item}
-                </div>
-              ))}
+              {message.rag.evidence.map((item, i) => {
+                const msgId = item.source_message_ids?.[0];
+                const isClickable = item.conversation_id && msgId;
+                return isClickable ? (
+                  <button
+                    key={i}
+                    onClick={() => onNavigateToConversation?.(item.conversation_id, msgId)}
+                    className={`w-full text-left px-3 py-2 text-xs text-blue-700 hover:bg-blue-100
+                                 hover:underline cursor-pointer transition-colors
+                                 ${i > 0 ? 'border-t border-blue-100' : ''}`}
+                    title="Mở cuộc hội thoại gốc"
+                  >
+                    {item.content}
+                  </button>
+                ) : (
+                  <div
+                    key={i}
+                    className={`px-3 py-2 text-xs text-gray-700 ${
+                      i > 0 ? 'border-t border-blue-100' : ''
+                    }`}
+                  >
+                    {item.content}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
