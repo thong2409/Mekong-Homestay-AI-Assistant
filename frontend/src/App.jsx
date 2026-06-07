@@ -148,7 +148,7 @@ export default function App() {
           fetch(apiUrl('/tours')),
           fetch(apiUrl('/notes')),
           fetch(apiUrl('/reminders')),
-          fetchChats('translation'),
+          fetchChats('translation', { hasMessages: true }),
         ]);
 
         // Also load new operation data in parallel
@@ -514,7 +514,7 @@ export default function App() {
 
   const loadAssistantChats = useCallback(async () => {
     try {
-      const data = await fetchChats('assistant');
+      const data = await fetchChats('assistant', { hasMessages: true });
       setAssistantChats(data);
     } catch (err) {
       setFloatError(`Lỗi tải lịch sử: ${err.message}`);
@@ -1157,7 +1157,7 @@ export default function App() {
         fetch(apiUrl('/tours')),
         fetch(apiUrl('/notes')),
         fetch(apiUrl('/reminders')),
-        fetchChats('translation'),
+        fetchChats('translation', { hasMessages: true }),
       ]);
       fetchRooms().then(setRooms).catch(() => {});
       fetchMarketTours().then(setMarketTours).catch(() => {});

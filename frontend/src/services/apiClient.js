@@ -104,8 +104,12 @@ export function fetchCustomers() {
   return request('/customers');
 }
 
-export function fetchChats(type) {
-  const query = type ? `?type=${encodeURIComponent(type)}` : '';
+export function fetchChats(type, options = {}) {
+  const params = new URLSearchParams();
+  if (type) params.set('type', type);
+  if (options.hasMessages) params.set('has_messages', 'true');
+
+  const query = params.toString() ? `?${params.toString()}` : '';
   return request(`/chats${query}`);
 }
 

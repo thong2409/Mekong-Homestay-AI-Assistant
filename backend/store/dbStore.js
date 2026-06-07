@@ -95,12 +95,25 @@ export async function upsertGuest(guestName, checkinDate, checkoutDate, extra = 
 
 // ---- Conversations ----
 
-export async function listConversations(type = null) {
-  let query = db.select().from(conversations).orderBy(desc(conversations.lastMessageAt));
+export async function listConversations(type = null, options = {}) {
+  const conditions = [];
+
   if (type) {
-    query = query.where(eq(conversations.type, type));
+    conditions.push(eq(conversations.type, type));
   }
-  return query;
+  if (options.hasMessages) {
+    conditions.push(sql`EXISTS (
+      SELECT 1 FROM ${messages}
+      WHERE ${messages.conversationId} = ${conversations.id}
+    )`);
+  }
+
+  let query = db.select().from(conversations);
+  if (conditions.length > 0) {
+    query = query.where(and(...conditions));
+  }
+
+  return query.orderBy(desc(conversations.lastMessageAt));
 }
 
 export async function getConversation(id) {

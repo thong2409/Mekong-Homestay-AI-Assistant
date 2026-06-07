@@ -6,7 +6,9 @@ const router = Router();
 // GET /api/chats — list all chats (metadata only), optional ?type= filter
 router.get('/', async (req, res) => {
   try {
-    let chats = await listConversations(req.query.type || null);
+    const chats = await listConversations(req.query.type || null, {
+      hasMessages: req.query.has_messages === 'true',
+    });
     res.json(chats);
   } catch (err) {
     console.error('Error listing chats:', err);
