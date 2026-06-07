@@ -38,7 +38,7 @@ ${JSON.stringify(messageList, null, 2)}
 
 Trả về một đối tượng JSON với key "records" là mảng các ký ức. Mỗi ký ức có các trường:
 
-- type (bắt buộc): một trong "message", "topic_segment", "session_summary", "memory_fact", "action_item", "guest_preference", "service_request", "promise"
+- type (bắt buộc): một trong "session_summary", "topic_segment", "memory_fact", "action_item", "guest_preference", "service_request", "promise", "message"
 - topic: tiêu đề ngắn gọn
 - content (bắt buộc): nội dung ký ức, KHÔNG chứa thông tin cá nhân (SĐT, email, CCCD, số thẻ). Thay thế mọi PII bằng [PHONE], [EMAIL], [ID_NUMBER], [CARD].
 - source_message_ids: mảng các message ID liên quan
@@ -50,8 +50,15 @@ Trả về một đối tượng JSON với key "records" là mảng các ký �
 - due_at: ISO timestamp deadline (cho action_item, promise)
 - related_entity_type: loại entity liên quan (nếu có)
 - related_entity_id: ID entity liên quan (nếu có)
+- parent_index: số thứ tự (0-based) của bản ghi cha trong mảng records. Dùng để tạo cây phân cấp:
+  * session_summary LUÔN có parent_index = null (đây là gốc)
+  * topic_segment có parent_index trỏ đến session_summary (thường là 0)
+  * memory_fact, action_item, guest_preference, service_request, promise, message có parent_index trỏ đến topic_segment hoặc session_summary chứa nó
+  * Nếu chỉ có 1 topic hoặc không rõ topic, trỏ thẳng vào session_summary
 
 QUAN TRỌNG:
+- LUÔN tạo ĐÚNG MỘT bản ghi session_summary đầu tiên trong mảng records, với parent_index = null
+- Mỗi bản ghi detail (không phải session_summary, không phải topic_segment) PHẢI có parent_index trỏ đến bản ghi cha
 - content phải được làm sạch PII — thay SĐT/email/CCCD/số thẻ bằng placeholder
 - Chỉ trích xuất ký ức có ý nghĩa, không trích xuất các câu chào hỏi, cảm ơn thông thường
 - Với hội thoại trống hoặc không có nội dung đáng nhớ, trả về { "records": [] }
@@ -87,6 +94,9 @@ function normalizeRecord(record, conversation) {
       : null,
     related_entity_id: record.related_entity_id || null,
     customer_id: conversation.customerId || null,
+    parent_index: typeof record.parent_index === 'number' && record.parent_index >= 0
+      ? record.parent_index
+      : null,
   };
 
   // Only action_item, service_request, promise should have non-unknown status
