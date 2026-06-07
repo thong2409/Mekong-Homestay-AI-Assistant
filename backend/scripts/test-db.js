@@ -8,7 +8,6 @@ import {
   listConversations, getConversation, createConversation,
   updateConversation, deleteConversation, touchConversation,
   listMessages, appendMessages,
-  countMessagesWithoutEmbedding,
   createTour, listTours,
 } from '../store/dbStore.js';
 
@@ -83,12 +82,7 @@ async function testCase1() {
   check('msg[1] toolName set', msgs[1].toolName === 'translate');
   check('msg[1] metadata set', msgs[1].metadata?.model === 'deepseek-chat');
 
-  // 6. Embed count
-  const embedCount = await countMessagesWithoutEmbedding();
-  console.log(`[6] Messages without embedding: ${embedCount}`);
-  check('embed count >= 2', embedCount >= 2);
-
-  // 7. Delete (cascade)
+  // 6. Delete (cascade)
   await deleteConversation(chat.id);
   const deleted = await getConversation(chat.id);
   console.log('[7] Delete');

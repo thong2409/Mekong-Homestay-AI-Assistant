@@ -216,17 +216,6 @@ export async function appendMessages(conversationId, newMessages) {
   return rows;
 }
 
-export async function getMessagesWithoutEmbedding() {
-  return db.select()
-    .from(messages)
-    .where(eq(messages.embedding, null));
-}
-
-export async function countMessagesWithoutEmbedding() {
-  const result = await getMessagesWithoutEmbedding();
-  return result.length;
-}
-
 // ---- Tours ----
 
 export async function listTours() {
@@ -518,6 +507,7 @@ export async function insertMemoryRecords(records) {
     id: r.id || uuidv4(),
     conversationId: r.conversation_id,
     customerId: r.customer_id || null,
+    parentId: r.parent_id || null,
     relatedEntityType: r.related_entity_type || null,
     relatedEntityId: r.related_entity_id || null,
     type: r.type,
