@@ -58,6 +58,7 @@ export function buildContext(retrievedMemories, options = {}) {
 
   const evidence = sorted.map((item) => ({
     id: item.memoryRecord.id,
+    conversation_id: item.memoryRecord.conversationId,
     type: item.memoryRecord.type,
     topic: item.memoryRecord.topic,
     content: item.memoryRecord.content,
