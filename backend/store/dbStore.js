@@ -17,6 +17,7 @@ import {
   customers,
   memoryRecords,
   ragAuditLogs,
+  ragEvaluations,
 } from '../db/schema/index.js';
 
 // Helper: ensure value is a Date object (Drizzle timestamp columns require Date, not string)
@@ -631,6 +632,26 @@ export async function insertRagAuditLog(log) {
     latencyMs: log.latency_ms || null,
   };
   return db.insert(ragAuditLogs).values(row).returning();
+}
+
+// ---- RAG Evaluations ----
+
+export async function insertRagEvaluation(evaluation) {
+  const row = {
+    id: evaluation.id || uuidv4(),
+    queryHash: evaluation.query_hash,
+    answer: evaluation.answer,
+    faithfulness: evaluation.faithfulness,
+    relevance: evaluation.relevance,
+    completeness: evaluation.completeness,
+    overallScore: evaluation.overall_score,
+    hallucinationFlags: evaluation.hallucination_flags || [],
+    retrievedParentIds: evaluation.retrieved_parent_ids || [],
+    retrievedChildIds: evaluation.retrieved_child_ids || [],
+    intent: evaluation.intent || null,
+    latencyMs: evaluation.latency_ms || null,
+  };
+  return db.insert(ragEvaluations).values(row).returning();
 }
 
 // ---- Bulk seed / reset (for admin) ----

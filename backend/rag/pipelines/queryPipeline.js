@@ -8,8 +8,9 @@ import { buildContext } from '../contextBuilder.js';
 import { embed } from '../embeddings.js';
 import { maskText, hashText, redactResponse } from '../privacy.js';
 import { buildAnswerPrompt } from '../promptBuilder.js';
-import { insertRagAuditLog } from '../../store/dbStore.js';
+import { insertRagAuditLog, insertRagEvaluation } from '../../store/dbStore.js';
 import { getLLMClient, getModel } from '../../llm.js';
+import { evaluateAnswer } from '../evaluation.js';
 
 /**
  * Run the full RAG query pipeline. Used by both POST /api/rag/query
@@ -137,9 +138,36 @@ export async function runQueryPipeline({ question, filters = {}, retrievalConfig
     }
   }
 
+  // 11. Evaluate answer quality
+  let evaluation = null;
+  try {
+    evaluation = await evaluateAnswer({
+      question: queryMasked,
+      answer: rawAnswer,
+      evidence: isHierarchical ? retrievalResult.hierarchicalEvidence : (retrievalResult._evidence || []),
+    });
+
+    await insertRagEvaluation({
+      query_hash: queryHash,
+      answer: answer,
+      faithfulness: evaluation.faithfulness,
+      relevance: evaluation.relevance,
+      completeness: evaluation.completeness,
+      overall_score: evaluation.overallScore,
+      hallucination_flags: evaluation.hallucinationFlags,
+      retrieved_parent_ids: returnedParentIds,
+      retrieved_child_ids: returnedMemoryIds.filter((id) => !returnedParentIds.includes(id)),
+      intent: plan.intent,
+      latency_ms: latencyMs,
+    });
+  } catch (evalErr) {
+    console.error('Evaluation error:', evalErr);
+  }
+
   return {
     answer,
     uncertainty,
+    evaluation,
     intent: plan.intent,
     evidence: isHierarchical
       ? retrievalResult.hierarchicalEvidence
