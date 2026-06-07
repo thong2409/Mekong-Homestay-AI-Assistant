@@ -7,6 +7,7 @@ export const memoryRecords = pgTable('memory_records', {
   id: uuid('id').defaultRandom().primaryKey(),
   conversationId: uuid('conversation_id').notNull().references(() => conversations.id, { onDelete: 'cascade' }),
   customerId: uuid('customer_id').references(() => customers.id, { onDelete: 'set null' }),
+  parentId: uuid('parent_id'),
   relatedEntityType: text('related_entity_type'),
   relatedEntityId: text('related_entity_id'),
   type: text('type').notNull(),

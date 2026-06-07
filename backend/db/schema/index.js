@@ -13,3 +13,4 @@ export { tourNotes } from './tour_notes.js';
 export { tourTemplates } from './tour_templates.js';
 export { memoryRecords } from './memory_records.js';
 export { ragAuditLogs } from './rag_audit_logs.js';
+export { ragEvaluations } from './rag_evaluations.js';
