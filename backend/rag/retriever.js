@@ -1,11 +1,44 @@
 // backend/rag/retriever.js
-import { sql } from 'drizzle-orm';
+import { inArray, sql } from 'drizzle-orm';
 import { db } from '../db/index.js';
 import { memoryRecords } from '../db/schema/index.js';
 import { queryMemoryRecords } from '../store/dbStore.js';
 
 const VECTOR_LIMIT = 20;
 const TEXT_LIMIT = 10;
+const FINAL_LIMIT = 8;
+
+const STOP_WORDS = new Set([
+  'anh', 'chị', 'cho', 'của', 'có', 'còn', 'đã', 'đang', 'đâu', 'gì',
+  'hỏi', 'khách', 'không', 'là', 'mình', 'nào', 'nói', 'này', 'ra',
+  'rằng', 'thì', 'tôi', 'trong', 'và', 'về', 'với', 'vì', 'con', 'bị',
+  'a', 'an', 'and', 'are', 'ask', 'asked', 'about', 'did', 'do', 'does',
+  'for', 'guest', 'in', 'is', 'me', 'of', 'the', 'to', 'what', 'where',
+]);
+
+function extractSearchTerms(queryMasked) {
+  const tokens = String(queryMasked || '')
+    .toLowerCase()
+    .normalize('NFC')
+    .replace(/[^\p{L}\p{N}\s]/gu, ' ')
+    .split(/\s+/)
+    .map((token) => token.trim())
+    .filter((token) => token.length > 1 && !STOP_WORDS.has(token));
+
+  const terms = new Set(tokens);
+  for (let i = 0; i < tokens.length - 1; i++) {
+    terms.add(`${tokens[i]} ${tokens[i + 1]}`);
+  }
+  return [...terms];
+}
+
+function getRecordId(result) {
+  return result.memoryRecord.id;
+}
+
+function getRecordTime(result) {
+  return result.memoryRecord.start_time || result.memoryRecord.created_at || 0;
+}
 
 async function vectorSearch(embedding, filters, targetTypes) {
   if (!embedding || embedding.length === 0) return [];
@@ -27,9 +60,7 @@ async function vectorSearch(embedding, filters, targetTypes) {
     conditions.push(sql`COALESCE(${memoryRecords.startTime}, ${memoryRecords.createdAt}) <= ${filters.date_to}`);
   }
   if (targetTypes && targetTypes.length > 0) {
-    conditions.push(
-      sql`${memoryRecords.type} IN ${targetTypes}`
-    );
+    conditions.push(inArray(memoryRecords.type, targetTypes));
   }
 
   const whereClause = sql.join(conditions, sql` AND `);
@@ -58,50 +89,76 @@ async function textSearch(queryMasked, filters, targetTypes) {
   if (targetTypes && targetTypes.length > 0) {
     metadataFilters.types = targetTypes;
   }
+  const searchTerms = extractSearchTerms(queryMasked);
+  if (searchTerms.length === 0) return [];
+
+  metadataFilters.searchTerms = searchTerms;
   metadataFilters.limit = TEXT_LIMIT;
 
   const records = await queryMemoryRecords(metadataFilters);
-
-  const keywords = queryMasked.split(/\s+/).filter((w) => w.length > 1);
-  if (keywords.length === 0) {
-    return records.map((r) => ({ memoryRecord: r, similarityScore: 0, matchType: 'metadata' }));
-  }
 
   const scored = records.map((r) => {
     const contentLower = (r.content || '').toLowerCase();
     const topicLower = (r.topic || '').toLowerCase();
     let score = 0;
-    for (const kw of keywords) {
-      const kwLower = kw.toLowerCase();
-      if (contentLower.includes(kwLower)) score += 0.5;
-      if (topicLower.includes(kwLower)) score += 1.0;
+    for (const term of searchTerms) {
+      const isPhrase = term.includes(' ');
+      if (contentLower.includes(term)) score += isPhrase ? 1.5 : 0.5;
+      if (topicLower.includes(term)) score += isPhrase ? 3.0 : 1.0;
     }
     return { memoryRecord: r, similarityScore: score, matchType: 'text' };
   });
 
-  return scored.filter((s) => s.similarityScore > 0).sort((a, b) => b.similarityScore - a.similarityScore);
+  const minTextScore = searchTerms.length > 2 ? 1.0 : 0.5;
+  return scored
+    .filter((s) => s.similarityScore >= minTextScore)
+    .sort((a, b) => b.similarityScore - a.similarityScore);
 }
 
 function deduplicate(vectorResults, textResults) {
-  const seen = new Set();
-  const merged = [];
+  const byId = new Map();
 
-  for (const result of [...vectorResults, ...textResults]) {
-    const id = result.memoryRecord.id;
-    if (seen.has(id)) continue;
-    seen.add(id);
-    merged.push(result);
+  function addResult(result) {
+    const id = getRecordId(result);
+    const existing = byId.get(id);
+    if (!existing) {
+      byId.set(id, {
+        ...result,
+        vectorScore: result.matchType === 'vector' ? result.similarityScore : 0,
+        textScore: result.matchType === 'text' ? result.similarityScore : 0,
+      });
+      return;
+    }
+
+    existing.vectorScore = Math.max(
+      existing.vectorScore || 0,
+      result.matchType === 'vector' ? result.similarityScore : 0
+    );
+    existing.textScore = Math.max(
+      existing.textScore || 0,
+      result.matchType === 'text' ? result.similarityScore : 0
+    );
+    existing.similarityScore = Math.max(existing.similarityScore || 0, result.similarityScore || 0);
+    existing.matchType = existing.textScore > 0 && existing.vectorScore > 0
+      ? 'hybrid'
+      : existing.textScore > 0 ? 'text' : 'vector';
   }
 
+  for (const result of textResults) addResult(result);
+  for (const result of vectorResults) addResult(result);
+
+  const hasTextMatches = textResults.length > 0;
+  const merged = [...byId.values()]
+    .filter((result) => !hasTextMatches || result.textScore > 0);
+
   merged.sort((a, b) => {
-    if (a.matchType === 'vector' && b.matchType !== 'vector') return -1;
-    if (a.matchType !== 'vector' && b.matchType === 'vector') return 1;
-    const aTime = a.memoryRecord.start_time || a.memoryRecord.created_at;
-    const bTime = b.memoryRecord.start_time || b.memoryRecord.created_at;
-    return new Date(bTime) - new Date(aTime);
+    const aRank = (a.textScore || 0) * 10 + (a.vectorScore || 0);
+    const bRank = (b.textScore || 0) * 10 + (b.vectorScore || 0);
+    if (bRank !== aRank) return bRank - aRank;
+    return new Date(getRecordTime(b)) - new Date(getRecordTime(a));
   });
 
-  return merged;
+  return merged.slice(0, FINAL_LIMIT);
 }
 
 export async function retrieve(plan, { queryMasked, embedding, filters }) {

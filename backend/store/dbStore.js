@@ -1,4 +1,4 @@
-import { eq, and, or, desc, gte, lte } from 'drizzle-orm';
+import { eq, and, or, desc, gte, lte, ilike, sql } from 'drizzle-orm';
 import { v4 as uuidv4, v5 as uuidv5 } from 'uuid';
 import { db } from '../db/index.js';
 import {
@@ -556,14 +556,22 @@ export async function queryMemoryRecords(filters = {}) {
       or(...filters.status.map((s) => eq(memoryRecords.status, s)))
     );
   }
+  if (filters.searchTerms && Array.isArray(filters.searchTerms) && filters.searchTerms.length > 0) {
+    conditions.push(
+      or(...filters.searchTerms.flatMap((term) => [
+        ilike(memoryRecords.content, `%${term}%`),
+        ilike(memoryRecords.topic, `%${term}%`),
+      ]))
+    );
+  }
   if (filters.date_from) {
     conditions.push(
-      gte(memoryRecords.startTime || memoryRecords.createdAt, toDate(filters.date_from))
+      gte(sql`COALESCE(${memoryRecords.startTime}, ${memoryRecords.createdAt})`, toDate(filters.date_from))
     );
   }
   if (filters.date_to) {
     conditions.push(
-      lte(memoryRecords.startTime || memoryRecords.createdAt, toDate(filters.date_to))
+      lte(sql`COALESCE(${memoryRecords.startTime}, ${memoryRecords.createdAt})`, toDate(filters.date_to))
     );
   }
 

@@ -2,6 +2,7 @@ import { Router } from "express";
 import { executeAction } from "../handlers/toolExecutor.js";
 import { appendMessages } from "../store/dbStore.js";
 import { speechForAssistantResponse } from "../speech.js";
+import { serializeActionResult } from "../apiContract.js";
 
 const router = Router();
 
@@ -17,6 +18,7 @@ router.post("/", async (req, res) => {
   }
 
   const result = await executeAction(toolName, args);
+  const apiResult = serializeActionResult(result);
 
   if (result.success) {
     const speech = speechForAssistantResponse({
@@ -33,13 +35,13 @@ router.post("/", async (req, res) => {
         timestamp: new Date().toISOString(),
       };
       await appendMessages(chatId, [assistantMsg]);
-      return res.json({ ...result, speech, chatMessage: assistantMsg });
+      return res.json({ ...apiResult, speech, chatMessage: assistantMsg });
     }
-    return res.json({ ...result, speech });
+    return res.json({ ...apiResult, speech });
   }
 
   return res.status(400).json({
-    ...result,
+    ...apiResult,
     speech: speechForAssistantResponse({
       language: "vi",
       mode: "action_result",

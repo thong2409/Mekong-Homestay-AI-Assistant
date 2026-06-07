@@ -7,6 +7,14 @@ import {
   listLunchOrders, createLunchOrder, updateLunchOrder,
   findCustomer, createCustomer, getCustomer,
 } from '../store/dbStore.js';
+import { toApiPayload } from '../apiContract.js';
+
+function pickField(row, ...keys) {
+  for (const key of keys) {
+    if (row?.[key] !== undefined && row[key] !== null) return row[key];
+  }
+  return undefined;
+}
 
 export function generateConfirmationText(toolName, args) {
   switch (toolName) {
@@ -158,18 +166,19 @@ export async function executeAction(toolName, args) {
       if (args.guest_name) {
         const nameFilter = args.guest_name.toLowerCase();
         filtered = filtered.filter((r) =>
-          r.guest_name && r.guest_name.toLowerCase().includes(nameFilter)
+          String(pickField(r, 'guestName', 'guest_name') || '').toLowerCase().includes(nameFilter)
         );
       }
       if (args.date) {
         filtered = filtered.filter((r) =>
-          r.check_in === args.date || r.check_out === args.date
+          pickField(r, 'checkIn', 'check_in') === args.date ||
+          pickField(r, 'checkOut', 'check_out') === args.date
         );
       }
       if (args.status) {
         filtered = filtered.filter((r) => r.status === args.status);
       }
-      return { success: true, data: filtered, message: `Tìm thấy ${filtered.length} đặt phòng` };
+      return { success: true, data: toApiPayload(filtered), message: `Tìm thấy ${filtered.length} đặt phòng` };
     }
 
     case 'list_market_tours': {
@@ -178,13 +187,13 @@ export async function executeAction(toolName, args) {
       if (args.market_name) {
         const nameFilter = args.market_name.toLowerCase();
         filtered = filtered.filter((t) =>
-          t.market_name && t.market_name.toLowerCase().includes(nameFilter)
+          String(pickField(t, 'marketName', 'market_name') || '').toLowerCase().includes(nameFilter)
         );
       }
       if (args.date) {
         filtered = filtered.filter((t) => t.date === args.date);
       }
-      return { success: true, data: filtered, message: `Tìm thấy ${filtered.length} tour` };
+      return { success: true, data: toApiPayload(filtered), message: `Tìm thấy ${filtered.length} tour` };
     }
 
     case 'list_lunch_orders': {
@@ -193,7 +202,7 @@ export async function executeAction(toolName, args) {
       if (args.guest_name) {
         const nameFilter = args.guest_name.toLowerCase();
         filtered = filtered.filter((o) =>
-          o.guest_name && o.guest_name.toLowerCase().includes(nameFilter)
+          String(pickField(o, 'guestName', 'guest_name') || '').toLowerCase().includes(nameFilter)
         );
       }
       if (args.date) {
@@ -205,7 +214,7 @@ export async function executeAction(toolName, args) {
           o.dish && o.dish.toLowerCase().includes(dishFilter)
         );
       }
-      return { success: true, data: filtered, message: `Tìm thấy ${filtered.length} đặt món` };
+      return { success: true, data: toApiPayload(filtered), message: `Tìm thấy ${filtered.length} đặt món` };
     }
 
     case 'cancel_room': {
@@ -215,7 +224,7 @@ export async function executeAction(toolName, args) {
         return { success: false, error: `Không tìm thấy đặt phòng với mã ${args.booking_id}` };
       }
       const updated = await updateRoom(room.id, { status: 'cancelled' });
-      return { success: true, savedItem: updated, message: `Đã hủy đặt phòng của ${room.guest_name}` };
+      return { success: true, savedItem: updated, message: `Đã hủy đặt phòng của ${pickField(room, 'guestName', 'guest_name')}` };
     }
 
     case 'cancel_market_tour': {
@@ -225,7 +234,7 @@ export async function executeAction(toolName, args) {
         return { success: false, error: `Không tìm thấy tour với mã ${args.booking_id}` };
       }
       const updated = await updateMarketTour(tour.id, { status: 'cancelled' });
-      return { success: true, savedItem: updated, message: `Đã hủy tour ${tour.market_name}` };
+      return { success: true, savedItem: updated, message: `Đã hủy tour ${pickField(tour, 'marketName', 'market_name')}` };
     }
 
     case 'cancel_lunch_order': {
@@ -235,7 +244,7 @@ export async function executeAction(toolName, args) {
         return { success: false, error: `Không tìm thấy đặt món với mã ${args.order_id}` };
       }
       const updated = await updateLunchOrder(order.id, { status: 'cancelled' });
-      return { success: true, savedItem: updated, message: `Đã hủy đặt món ${order.dish} của ${order.guest_name}` };
+      return { success: true, savedItem: updated, message: `Đã hủy đặt món ${order.dish} của ${pickField(order, 'guestName', 'guest_name')}` };
     }
 
     default:

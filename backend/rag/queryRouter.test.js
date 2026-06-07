@@ -38,6 +38,13 @@ describe('queryRouter', () => {
     expect(plan.needsTextSearch).toBe(true);
   });
 
+  it('classifies health service lookups before broad message lookup', () => {
+    const plan = route('Khách hỏi bác sĩ ở đâu vì con bị sốt nhẹ?', baseFilters);
+    expect(plan.intent).toBe('health_service_lookup');
+    expect(plan.targetTypes).toEqual(['message', 'memory_fact', 'service_request', 'topic_segment']);
+    expect(plan.needsRawMessages).toBe(true);
+  });
+
   it('classifies general for unclassified queries', () => {
     const plan = route('xin chào', baseFilters);
     expect(plan.intent).toBe('general');

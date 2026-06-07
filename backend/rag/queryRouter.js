@@ -2,8 +2,16 @@
 
 const INTENT_PATTERNS = [
   {
+    intent: 'health_service_lookup',
+    keywords: ['bác sĩ', 'phòng khám', 'nhà thuốc', 'hạ sốt', 'sốt', 'thuốc', 'doctor', 'clinic', 'pharmacy', 'medicine'],
+    targetTypes: ['message', 'memory_fact', 'service_request', 'topic_segment'],
+    needsVectorSearch: true,
+    needsTextSearch: true,
+    needsRawMessages: true,
+  },
+  {
     intent: 'stay_summary',
-    keywords: ['tổng kết', 'tóm tắt', 'ở', 'lưu trú', 'stay', 'summary', 'suốt', 'trong thời gian'],
+    keywords: ['tổng kết', 'tóm tắt', 'lưu trú', 'stay', 'summary', 'trong thời gian', 'thời gian ở'],
     targetTypes: ['session_summary', 'topic_segment'],
     needsVectorSearch: true,
     needsTextSearch: false,

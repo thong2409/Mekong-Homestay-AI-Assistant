@@ -76,7 +76,7 @@ describe('POST /api/actions/confirm', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(true);
-    expect(body.savedItem.tourName).toBe('Cồn Sơn');
+    expect(body.savedItem.tour_name).toBe('Cồn Sơn');
     expect(body.savedItem.status).toBe('pending');
     expect(body.savedItem.id).toBeDefined();
   });
@@ -121,8 +121,8 @@ describe('POST /api/actions/confirm', () => {
     const body = await res.json();
     expect(body.success).toBe(true);
     // guest_name is now derived from customer name
-    expect(body.savedItem.guestName).toBe('Test Khach Room');
-    expect(body.savedItem.roomType).toBe('phòng đơn');
+    expect(body.savedItem.guest_name).toBe('Test Khach Room');
+    expect(body.savedItem.room_type).toBe('phòng đơn');
     expect(body.savedItem.status).toBe('confirmed');
     expect(body.savedItem.id).toBeDefined();
   });
@@ -152,7 +152,7 @@ describe('POST /api/actions/confirm', () => {
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.success).toBe(true);
-    expect(body.savedItem.marketName).toBe('Chợ nổi Cái Răng');
+    expect(body.savedItem.market_name).toBe('Chợ nổi Cái Răng');
     expect(body.savedItem.status).toBe('confirmed');
     expect(body.savedItem.id).toBeDefined();
   });

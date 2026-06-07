@@ -11,6 +11,7 @@ import { assistantRouter } from './routes/assistant.js';
 import { adminRouter } from './routes/admin.js';
 import { ragRouter } from './routes/rag.js';
 import { listTours, listNotes, listReminders } from './store/dbStore.js';
+import { toApiPayload } from './apiContract.js';
 
 const app = express();
 const PORT = process.env.PORT || 3001;
@@ -33,7 +34,7 @@ app.use('/api/data/config', express.static('data/config'));
 // GET endpoints for persisted data (so frontend can reload on refresh)
 app.get('/api/tours', async (_req, res) => {
   try {
-    res.json(await listTours());
+    res.json(toApiPayload(await listTours()));
   } catch (err) {
     console.error('Error reading tours:', err);
     res.status(500).json({ error: 'Không thể đọc dữ liệu tours.' });
@@ -42,7 +43,7 @@ app.get('/api/tours', async (_req, res) => {
 
 app.get('/api/notes', async (_req, res) => {
   try {
-    res.json(await listNotes());
+    res.json(toApiPayload(await listNotes()));
   } catch (err) {
     console.error('Error reading notes:', err);
     res.status(500).json({ error: 'Không thể đọc dữ liệu notes.' });
@@ -51,7 +52,7 @@ app.get('/api/notes', async (_req, res) => {
 
 app.get('/api/reminders', async (_req, res) => {
   try {
-    res.json(await listReminders());
+    res.json(toApiPayload(await listReminders()));
   } catch (err) {
     console.error('Error reading reminders:', err);
     res.status(500).json({ error: 'Không thể đọc dữ liệu reminders.' });
