@@ -329,7 +329,7 @@ router.post('/', async (req, res) => {
 
       // Query tools: execute read-only query, feed result back to LLM
       if (['list_rooms', 'list_market_tours', 'list_lunch_orders', 'find_or_create_customer'].includes(fnName)) {
-        const queryResult = executeAction(fnName, fnArgs);
+        const queryResult = await executeAction(fnName, fnArgs);
 
         const secondCompletion = await llm.chat.completions.create({
           model: getModel(),
