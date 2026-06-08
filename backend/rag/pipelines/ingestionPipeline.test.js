@@ -21,7 +21,12 @@ async function loadIngestionPipeline() {
     extractMemories: vi.fn(),
   }));
 
-  return import('./ingestionPipeline.js');
+  const pipeline = await import('./ingestionPipeline.js');
+  const store = await import('../../store/dbStore.js');
+  const embeddings = await import('../embeddings.js');
+  const memoryExtractor = await import('../memoryExtractor.js');
+
+  return { ...pipeline, store, embeddings, memoryExtractor };
 }
 
 function idFactory(...ids) {
@@ -202,5 +207,78 @@ describe('buildDeterministicHierarchy', () => {
     expect(children).toHaveLength(2);
     expect(children.every((child) => child.parent_id === 'fallback-summary-id')).toBe(true);
     expect(children.every((child) => child.parent_id !== null)).toBe(true);
+  });
+});
+
+describe('runIngestionPipeline conversation filtering', () => {
+  beforeEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it('skips assistant conversations by default during full backfill', async () => {
+    const { runIngestionPipeline, store, embeddings, memoryExtractor } = await loadIngestionPipeline();
+
+    store.listConversations.mockResolvedValue([
+      { id: 'assistant-conversation', type: 'assistant', customerId: 'customer-1' },
+      { id: 'translation-conversation', type: 'translation', customerId: 'customer-1' },
+    ]);
+    store.listMessages.mockResolvedValue(messages);
+    store.getRootSessionSummary.mockResolvedValue(null);
+    store.getExistingMemoryHash.mockResolvedValue(false);
+    store.insertMemoryRecords.mockResolvedValue([]);
+    embeddings.embedBatch.mockResolvedValue([[0.1, 0.2, 0.3]]);
+    memoryExtractor.extractMemories.mockResolvedValue({
+      records: [{
+        type: 'session_summary',
+        content: 'Guest asked for lunch.',
+        source_message_ids: ['message-1'],
+        importance_score: 0.8,
+        confidence: 0.8,
+      }],
+    });
+
+    const stats = await runIngestionPipeline();
+
+    expect(stats.conversationsProcessed).toBe(1);
+    expect(store.listMessages).toHaveBeenCalledOnce();
+    expect(store.listMessages).toHaveBeenCalledWith('translation-conversation');
+    expect(memoryExtractor.extractMemories).toHaveBeenCalledOnce();
+    expect(memoryExtractor.extractMemories.mock.calls[0][0].conversation.id).toBe('translation-conversation');
+  });
+
+  it('skips an explicitly requested assistant conversation by default', async () => {
+    const { runIngestionPipeline, store, memoryExtractor } = await loadIngestionPipeline();
+
+    store.getConversation.mockResolvedValue({
+      id: 'assistant-conversation',
+      type: 'assistant',
+      customerId: 'customer-1',
+    });
+
+    const stats = await runIngestionPipeline({ conversationId: 'assistant-conversation' });
+
+    expect(stats.conversationsProcessed).toBe(0);
+    expect(store.listMessages).not.toHaveBeenCalled();
+    expect(memoryExtractor.extractMemories).not.toHaveBeenCalled();
+  });
+
+  it('skips already-indexed conversations unless force is enabled', async () => {
+    const { runIngestionPipeline, store, memoryExtractor, embeddings } = await loadIngestionPipeline();
+
+    store.listConversations.mockResolvedValue([
+      { id: 'translation-conversation', type: 'translation', customerId: 'customer-1' },
+    ]);
+    store.getRootSessionSummary.mockResolvedValue({
+      id: 'existing-summary',
+      type: 'session_summary',
+    });
+
+    const stats = await runIngestionPipeline();
+
+    expect(stats.conversationsProcessed).toBe(1);
+    expect(stats.conversationsSkipped).toBe(1);
+    expect(store.listMessages).not.toHaveBeenCalled();
+    expect(memoryExtractor.extractMemories).not.toHaveBeenCalled();
+    expect(embeddings.embedBatch).not.toHaveBeenCalled();
   });
 });

@@ -625,6 +625,20 @@ export async function deleteMemoryRecordsByConversation(conversationId) {
     .where(eq(memoryRecords.conversationId, conversationId));
 }
 
+export async function deleteMemoryRecordsByConversationType(type) {
+  if (!type) return 0;
+
+  const deleted = await db.delete(memoryRecords)
+    .where(sql`${memoryRecords.conversationId} IN (
+      SELECT ${conversations.id}
+      FROM ${conversations}
+      WHERE ${conversations.type} = ${type}
+    )`)
+    .returning({ id: memoryRecords.id });
+
+  return deleted.length;
+}
+
 export async function updateMessageMasked(messageId, contentMasked, contentHash) {
   const { messages } = await import('../db/schema/messages.js');
   return db.update(messages)

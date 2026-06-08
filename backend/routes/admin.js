@@ -3,7 +3,7 @@ import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
 import { v4 as uuidv4 } from 'uuid';
-import { seedAll } from '../store/dbStore.js';
+import { seedAll, deleteMemoryRecordsByConversationType } from '../store/dbStore.js';
 import { runIngestionPipeline } from '../rag/pipelines/ingestionPipeline.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -84,6 +84,8 @@ router.post('/rag/backfill', async (req, res) => {
   const { conversation_id, force = false, limit = null } = req.body || {};
 
   try {
+    const excludedAssistantMemoriesDeleted = await deleteMemoryRecordsByConversationType('assistant');
+
     const stats = await runIngestionPipeline({
       conversationId: conversation_id || undefined,
       force: Boolean(force),
@@ -100,7 +102,19 @@ router.post('/rag/backfill', async (req, res) => {
     });
 
     const totalMs = Date.now() - startTime;
-    res.json({ ...stats, request_id: requestId, elapsed_ms: totalMs });
+    res.json({
+      ...stats,
+      excludedAssistantMemoriesDeleted,
+      request_id: requestId,
+      elapsed_ms: totalMs,
+      conversations_processed: stats.conversationsProcessed,
+      conversations_skipped: stats.conversationsSkipped,
+      messages_masked: stats.messagesMasked,
+      memories_extracted: stats.memoriesExtracted,
+      memories_inserted: stats.memoriesInserted,
+      memories_skipped: stats.memoriesSkipped,
+      excluded_assistant_memories_deleted: excludedAssistantMemoriesDeleted,
+    });
   } catch (err) {
     const totalMs = Date.now() - startTime;
     console.error(JSON.stringify({

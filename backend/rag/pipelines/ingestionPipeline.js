@@ -80,6 +80,10 @@ export function buildDeterministicHierarchy({ records = [], conversation, messag
   return [rootSummary, ...childRecords];
 }
 
+function shouldIngestConversation(conversation) {
+  return conversation?.type !== 'assistant';
+}
+
 /**
  * Run memory extraction + embedding for one or more conversations.
  *
@@ -95,6 +99,7 @@ export async function runIngestionPipeline(options = {}) {
 
   const stats = {
     conversationsProcessed: 0,
+    conversationsSkipped: 0,
     messagesMasked: 0,
     memoriesExtracted: 0,
     memoriesInserted: 0,
@@ -106,9 +111,9 @@ export async function runIngestionPipeline(options = {}) {
   let conversations;
   if (conversationId) {
     const conv = await getConversation(conversationId);
-    conversations = conv ? [conv] : [];
+    conversations = conv && shouldIngestConversation(conv) ? [conv] : [];
   } else {
-    conversations = await listConversations();
+    conversations = (await listConversations()).filter(shouldIngestConversation);
     if (limit) conversations = conversations.slice(0, limit);
   }
   stats.conversationsProcessed = conversations.length;
@@ -117,6 +122,13 @@ export async function runIngestionPipeline(options = {}) {
   for (const conversation of conversations) {
     try {
       onProgress?.({ phase: 'start', conversationId: conversation.id, stats: {} });
+
+      const existingSummary = force ? null : await getRootSessionSummary(conversation.id);
+      if (existingSummary) {
+        stats.conversationsSkipped++;
+        onProgress?.({ phase: 'skip-existing', conversationId: conversation.id, stats: {} });
+        continue;
+      }
 
       // Load messages
       const msgs = await listMessages(conversation.id);
@@ -165,16 +177,10 @@ export async function runIngestionPipeline(options = {}) {
       // Step 3: Prepare records with parent-child linking
       onProgress?.({ phase: 'prepare', conversationId: conversation.id, stats: {} });
       const toInsert = [];
-      const existingSummary = force ? null : await getRootSessionSummary(conversation.id);
-      const summaryId = existingSummary?.id || hierarchyRecords[0].id;
+      const summaryId = hierarchyRecords[0].id;
 
       for (const record of hierarchyRecords) {
         const isSummary = record.type === 'session_summary';
-
-        if (isSummary && existingSummary) {
-          stats.memoriesSkipped++;
-          continue;
-        }
 
         // Privacy: second pass masking
         const maskedContent = maskText(record.content);
