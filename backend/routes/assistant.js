@@ -73,6 +73,117 @@ function hasToolCalls(message) {
   return message?.tool_calls && message.tool_calls.length > 0;
 }
 
+const DSML_TAG = '(?:\\|DSML\\||｜DSML｜|｜｜DSML｜｜)';
+
+function decodeDsmlEntities(value) {
+  return value
+    .replace(/&quot;/g, '"')
+    .replace(/&apos;/g, "'")
+    .replace(/&lt;/g, '<')
+    .replace(/&gt;/g, '>')
+    .replace(/&amp;/g, '&');
+}
+
+function parseDsmlAttributes(rawAttributes = '') {
+  const attrs = {};
+  const attrRe = /([A-Za-z_:][\w:.-]*)\s*=\s*(?:"([^"]*)"|'([^']*)')/g;
+  let match;
+
+  while ((match = attrRe.exec(rawAttributes)) !== null) {
+    attrs[match[1]] = decodeDsmlEntities(match[2] ?? match[3] ?? '');
+  }
+
+  return attrs;
+}
+
+function parseDsmlParameterValue(rawValue, isString) {
+  const value = decodeDsmlEntities(rawValue.trim());
+
+  if (isString) {
+    return value;
+  }
+
+  if (!value) {
+    return null;
+  }
+
+  try {
+    return JSON.parse(value);
+  } catch {
+    return value;
+  }
+}
+
+function parseDsmlToolCalls(content) {
+  if (typeof content !== 'string' || !content.includes('DSML')) {
+    return [];
+  }
+
+  const toolCalls = [];
+  const blockRe = new RegExp(`<${DSML_TAG}(?:tool_calls|function_calls)>([\\s\\S]*?)<\\/${DSML_TAG}(?:tool_calls|function_calls)>`, 'gi');
+  let blockMatch;
+
+  while ((blockMatch = blockRe.exec(content)) !== null) {
+    const block = blockMatch[1];
+    const invokeRe = new RegExp(`<${DSML_TAG}invoke\\s+([^>]*)>([\\s\\S]*?)<\\/${DSML_TAG}invoke>`, 'gi');
+    let invokeMatch;
+
+    while ((invokeMatch = invokeRe.exec(block)) !== null) {
+      const invokeAttrs = parseDsmlAttributes(invokeMatch[1]);
+      const fnName = invokeAttrs.name;
+      if (!fnName) {
+        continue;
+      }
+
+      const args = {};
+      const paramsBlock = invokeMatch[2];
+      const paramRe = new RegExp(`<${DSML_TAG}parameter\\s+([^>]*)>([\\s\\S]*?)<\\/${DSML_TAG}parameter>`, 'gi');
+      let paramMatch;
+
+      while ((paramMatch = paramRe.exec(paramsBlock)) !== null) {
+        const paramAttrs = parseDsmlAttributes(paramMatch[1]);
+        const paramName = paramAttrs.name;
+        if (!paramName) {
+          continue;
+        }
+
+        args[paramName] = parseDsmlParameterValue(
+          paramMatch[2],
+          paramAttrs.string !== 'false'
+        );
+      }
+
+      toolCalls.push({
+        id: `dsml-tool-call-${toolCalls.length + 1}`,
+        type: 'function',
+        function: {
+          name: fnName,
+          arguments: JSON.stringify(args),
+        },
+      });
+    }
+  }
+
+  return toolCalls;
+}
+
+function normalizeAssistantToolCalls(message) {
+  if (hasToolCalls(message)) {
+    return message;
+  }
+
+  const toolCalls = parseDsmlToolCalls(message?.content);
+  if (toolCalls.length === 0) {
+    return message;
+  }
+
+  return {
+    ...message,
+    content: null,
+    tool_calls: toolCalls,
+  };
+}
+
 // ---- Chat management ----
 
 async function ensureChat(chatId, text) {
@@ -319,7 +430,7 @@ router.post('/', async (req, res) => {
 
     const completion = await requestAssistantCompletion(llm, messages);
     const choice = completion.choices[0];
-    const message = choice.message;
+    const message = normalizeAssistantToolCalls(choice.message);
 
     // ---- Case 1: Tool calls ----
     if (hasToolCalls(message)) {
