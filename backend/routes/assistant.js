@@ -73,6 +73,25 @@ function hasToolCalls(message) {
   return message?.tool_calls && message.tool_calls.length > 0;
 }
 
+const AUTO_EXECUTED_TOOLS = [
+  'list_rooms',
+  'list_market_tours',
+  'list_lunch_orders',
+  'find_customer',
+  'find_or_create_customer',
+];
+
+const CUSTOMER_LOOKUP_TOOLS = ['find_customer', 'find_or_create_customer'];
+const CUSTOMER_AWARE_ACTION_TOOLS = ['book_room', 'book_market_tour', 'book_boat_tour', 'order_lunch'];
+
+function singleCustomerFromToolData(data) {
+  const customers = Array.isArray(data) ? data : (data ? [data] : []);
+  if (customers.length !== 1 || !customers[0]?.id) {
+    return null;
+  }
+  return customers[0];
+}
+
 const DSML_TAG = '(?:\\|DSML\\||｜DSML｜|｜｜DSML｜｜)';
 
 function decodeDsmlEntities(value) {
@@ -438,9 +457,17 @@ router.post('/', async (req, res) => {
       const fnName = toolCall.function.name;
       const fnArgs = JSON.parse(toolCall.function.arguments);
 
-      // Query tools: execute read-only query, feed result back to LLM
-      if (['list_rooms', 'list_market_tours', 'list_lunch_orders', 'find_or_create_customer'].includes(fnName)) {
+      // Auto-executed tools: execute, feed result back to LLM, and handle a follow-up action tool.
+      if (AUTO_EXECUTED_TOOLS.includes(fnName)) {
         const queryResult = await executeAction(fnName, fnArgs);
+        const queryData = queryResult.data;
+
+        if (CUSTOMER_LOOKUP_TOOLS.includes(fnName)) {
+          const customer = singleCustomerFromToolData(queryData);
+          if (customer) {
+            await updateConversation(chatId, { customerId: customer.id });
+          }
+        }
 
         const secondCompletion = await llm.chat.completions.create({
           model: getModel(),
@@ -467,13 +494,50 @@ router.post('/', async (req, res) => {
             {
               role: 'tool',
               tool_call_id: message.tool_calls[0].id,
-              content: JSON.stringify(queryResult.data),
+              content: JSON.stringify(queryData),
             },
           ],
           temperature: 0.5,
         });
 
-        const responseText = secondCompletion.choices[0].message.content || '';
+        const secondMessage = normalizeAssistantToolCalls(secondCompletion.choices[0].message);
+
+        if (hasToolCalls(secondMessage)) {
+          const nextToolCall = secondMessage.tool_calls[0];
+          const nextFnName = nextToolCall.function.name;
+          const nextFnArgs = JSON.parse(nextToolCall.function.arguments);
+
+          if (CUSTOMER_AWARE_ACTION_TOOLS.includes(nextFnName) && nextFnArgs.customer_id) {
+            try {
+              const customer = await getCustomer(nextFnArgs.customer_id);
+              if (customer) {
+                nextFnArgs._customer_name = customer.name;
+                if (nextFnName === 'order_lunch' && !nextFnArgs.guest_name) {
+                  nextFnArgs.guest_name = customer.name;
+                }
+              }
+            } catch {
+              // Keep going without customer name if lookup fails
+            }
+          }
+
+          await appendMessages(chatId, [userChatMsg]);
+          await touchChat(chatId);
+          const confirmationText = generateConfirmationText(nextFnName, nextFnArgs);
+          const speech = speechForAssistantResponse({ language: 'vi', mode: 'confirmation' });
+          return res.json({
+            type: 'pending_action',
+            action: {
+              toolName: nextFnName,
+              arguments: nextFnArgs,
+              confirmationText,
+              speech,
+            },
+            ...(correctionResult ? { correction_metadata: buildCorrectionMetadata(correctionResult) } : {}),
+          });
+        }
+
+        const responseText = secondMessage.content || '';
         const speech = speechForAssistantResponse({ language: 'vi', mode: 'query_result' });
         const assistantChatMsg = {
           id: `chat-${Date.now()}-asst`,
@@ -496,11 +560,14 @@ router.post('/', async (req, res) => {
       }
 
       // Enrich booking args with customer name for confirmation text
-      if (['book_room', 'book_market_tour', 'book_boat_tour'].includes(fnName) && fnArgs.customer_id) {
+      if (CUSTOMER_AWARE_ACTION_TOOLS.includes(fnName) && fnArgs.customer_id) {
         try {
           const customer = await getCustomer(fnArgs.customer_id);
           if (customer) {
             fnArgs._customer_name = customer.name;
+            if (fnName === 'order_lunch' && !fnArgs.guest_name) {
+              fnArgs.guest_name = customer.name;
+            }
           }
         } catch {
           // Keep going without customer name if lookup fails

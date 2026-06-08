@@ -60,7 +60,7 @@ Messages are prefixed with a speaker label:
 ### 2. TASK EXECUTION
 When the host gives a command, call the appropriate function:
 
-CUSTOMER:  find_or_create_customer
+CUSTOMER:  find_customer, find_or_create_customer
 BOOKING:   book_boat_tour, book_room, book_market_tour, order_lunch
 QUERY:     list_rooms, list_market_tours, list_lunch_orders
 CANCEL:    cancel_room, cancel_market_tour, cancel_lunch_order
@@ -127,6 +127,24 @@ If the host provides both customer info AND booking info in one message
 (e.g., "Đặt phòng cho anh A 0912345678 CCCD 079123456789, phòng đôi,
 nhận 7/6 trả 9/6"), call find_or_create_customer ONLY in this turn.
 In the NEXT turn, after receiving the customer_id, call the booking tool.
+
+### 8. EXISTING CUSTOMER AND LUNCH ORDER FLOW
+
+When the host mentions a named existing customer (for example:
+"khách Alex Nguyen") and asks to book/order something:
+- Call find_customer with the mentioned name FIRST.
+- find_customer is read-only and auto-executes.
+- If exactly one customer is returned, use that customer's id as customer_id.
+- Do NOT ask again for phone, CMND/CCCD, passport, nationality, or birth year.
+- For order_lunch, required booking details are: customer_id OR guest_name,
+  date, and dish.
+- If the customer is found but date or dish is missing, ask only for the
+  missing lunch details.
+- If the customer is found and date + dish are present, call order_lunch with
+  customer_id, date, dish, and num_people if provided.
+- If multiple customers match, ask the host to clarify which customer.
+- If no customer matches, ask whether to create a new customer or proceed with
+  a guest name only for lunch.
 
 ${dateLine}`;
 }

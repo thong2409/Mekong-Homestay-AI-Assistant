@@ -5,7 +5,7 @@ import {
   listRooms, createRoom, updateRoom,
   listMarketTours, createMarketTour, updateMarketTour,
   listLunchOrders, createLunchOrder, updateLunchOrder,
-  findCustomer, createCustomer, getCustomer,
+  findCustomer, findCustomers, createCustomer, getCustomer,
 } from '../store/dbStore.js';
 import { toApiPayload } from '../apiContract.js';
 
@@ -34,8 +34,10 @@ export function generateConfirmationText(toolName, args) {
       const mtCustLabel = args._customer_name || `khách #${(args.customer_id || '').slice(0, 8)}`;
       return `Hệ thống sẽ đặt tour ${args.market_name} cho ${mtCustLabel}${args.time ? ` lúc ${args.time}` : ''}${args.date ? ` ngày ${args.date}` : ''}${args.num_guests ? `, ${args.num_guests} khách` : ''}. Xác nhận?`;
     }
-    case 'order_lunch':
-      return `Hệ thống sẽ đặt ${args.dish}${args.date ? ` ngày ${args.date}` : ''}${args.num_people ? ` cho ${args.num_people} người` : ''}. Xác nhận?`;
+    case 'order_lunch': {
+      const lunchGuestLabel = args._customer_name || args.guest_name;
+      return `Hệ thống sẽ đặt ${args.dish}${lunchGuestLabel ? ` cho ${lunchGuestLabel}` : ''}${args.date ? ` ngày ${args.date}` : ''}${args.num_people ? `, ${args.num_people} người` : ''}. Xác nhận?`;
+    }
     case 'cancel_room':
       return `Hủy đặt phòng${args.booking_id ? ` #${args.booking_id.slice(0, 8)}` : ''}. Xác nhận?`;
     case 'cancel_market_tour':
@@ -75,6 +77,19 @@ export async function executeAction(toolName, args) {
         data: newCustomer,
         alreadyExisted: false,
         message: `Đã tạo khách mới: ${newCustomer.name}`,
+      };
+    }
+
+    case 'find_customer': {
+      const matchedCustomers = await findCustomers({
+        name: args.name,
+        phone: args.phone,
+        id_number: args.id_number,
+      });
+      return {
+        success: true,
+        data: toApiPayload(matchedCustomers),
+        message: `Tìm thấy ${matchedCustomers.length} khách hàng`,
       };
     }
 
@@ -149,15 +164,27 @@ export async function executeAction(toolName, args) {
     }
 
     case 'order_lunch': {
+      let customer = null;
+      if (args.customer_id) {
+        customer = await getCustomer(args.customer_id);
+        if (!customer) {
+          return { success: false, error: `Không tìm thấy khách với mã ${args.customer_id}` };
+        }
+      }
+      const guestName = customer?.name || args.guest_name;
+      if (!guestName) {
+        return { success: false, error: 'Thiếu tên khách hoặc mã khách hàng để đặt bữa trưa' };
+      }
       const lunch = await createLunchOrder({
-        guest_name: args.guest_name,
+        guest_name: guestName,
+        customer_id: args.customer_id || undefined,
         date: args.date,
         dish: args.dish,
         num_people: args.num_people || undefined,
         status: 'confirmed',
         createdAt: now,
       });
-      return { success: true, savedItem: lunch, message: `Đã đặt ${args.dish} cho ${args.guest_name}` };
+      return { success: true, savedItem: lunch, message: `Đã đặt ${args.dish} cho ${guestName}` };
     }
 
     case 'list_rooms': {
@@ -168,6 +195,9 @@ export async function executeAction(toolName, args) {
         filtered = filtered.filter((r) =>
           String(pickField(r, 'guestName', 'guest_name') || '').toLowerCase().includes(nameFilter)
         );
+      }
+      if (args.customer_id) {
+        filtered = filtered.filter((r) => pickField(r, 'customerId', 'customer_id') === args.customer_id);
       }
       if (args.date) {
         filtered = filtered.filter((r) =>
@@ -204,6 +234,9 @@ export async function executeAction(toolName, args) {
         filtered = filtered.filter((o) =>
           String(pickField(o, 'guestName', 'guest_name') || '').toLowerCase().includes(nameFilter)
         );
+      }
+      if (args.customer_id) {
+        filtered = filtered.filter((o) => pickField(o, 'customerId', 'customer_id') === args.customer_id);
       }
       if (args.date) {
         filtered = filtered.filter((o) => o.date === args.date);

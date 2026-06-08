@@ -36,6 +36,7 @@ async function loadAssistantApp(options = {}) {
   }));
   const generateConfirmationText = vi.fn(() => 'Xac nhan dat phong?');
   const getCustomer = vi.fn(async () => customerData);
+  const updateConversation = vi.fn(async () => customerData);
 
   let completionCallCount = 0;
   const firstMessage = options.firstMessage || {
@@ -67,13 +68,29 @@ async function loadAssistantApp(options = {}) {
   });
 
   vi.doMock('../tools/definitions.js', () => ({
-    TOOLS: [{
-      type: 'function',
-      function: {
-        name: 'find_or_create_customer',
-        parameters: { type: 'object', properties: {}, required: [] },
+    TOOLS: [
+      {
+        type: 'function',
+        function: {
+          name: 'find_or_create_customer',
+          parameters: { type: 'object', properties: {}, required: [] },
+        },
       },
-    }],
+      {
+        type: 'function',
+        function: {
+          name: 'find_customer',
+          parameters: { type: 'object', properties: {}, required: [] },
+        },
+      },
+      {
+        type: 'function',
+        function: {
+          name: 'order_lunch',
+          parameters: { type: 'object', properties: {}, required: [] },
+        },
+      },
+    ],
   }));
   vi.doMock('../prompts/assistantAgent.js', () => ({
     buildAssistantAgentSystemPrompt: () => 'assistant system prompt',
@@ -90,7 +107,7 @@ async function loadAssistantApp(options = {}) {
       customerId: null,
     })),
     createConversation: vi.fn(),
-    updateConversation: vi.fn(),
+    updateConversation,
     touchConversation: vi.fn(async () => {}),
     appendMessages: vi.fn(async () => []),
     getCustomer,
@@ -125,7 +142,7 @@ async function loadAssistantApp(options = {}) {
   app.use(express.json());
   app.use('/api/assistant', assistantRouter);
 
-  return { app, createCompletion, executeAction, generateConfirmationText, getCustomer, customerData };
+  return { app, createCompletion, executeAction, generateConfirmationText, getCustomer, updateConversation, customerData };
 }
 
 describe('/api/assistant', () => {
@@ -207,6 +224,73 @@ describe('/api/assistant', () => {
       room_type: 'single',
       check_in: '2026-06-08',
       check_out: '2026-06-14',
+      _customer_name: 'Alex Nguyen',
+    });
+  });
+
+  it('looks up an existing customer before returning a lunch order action', async () => {
+    const { app, executeAction, generateConfirmationText, getCustomer, updateConversation } = await loadAssistantApp({
+      firstMessage: {
+        tool_calls: [{
+          id: 'tool-call-find-customer',
+          type: 'function',
+          function: {
+            name: 'find_customer',
+            arguments: JSON.stringify({ name: 'Alex Nguyen' }),
+          },
+        }],
+      },
+      secondMessage: {
+        tool_calls: [{
+          id: 'tool-call-order-lunch',
+          type: 'function',
+          function: {
+            name: 'order_lunch',
+            arguments: JSON.stringify({
+              customer_id: 'cust-1',
+              date: '2026-06-08',
+              dish: 'ca kho to',
+              num_people: 1,
+            }),
+          },
+        }],
+      },
+    });
+
+    const response = await postJson(app, '/api/assistant', {
+      speaker: 'host',
+      text: 'khach Alex Nguyen dat ca kho to an trua hom nay cho 1 nguoi',
+      conversationContext: [],
+      chatId: 'chat-1',
+      rag_config: { mode: 'hybrid' },
+    });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      type: 'pending_action',
+      action: {
+        toolName: 'order_lunch',
+        arguments: {
+          customer_id: 'cust-1',
+          guest_name: 'Alex Nguyen',
+          date: '2026-06-08',
+          dish: 'ca kho to',
+          num_people: 1,
+          _customer_name: 'Alex Nguyen',
+        },
+        confirmationText: 'Xac nhan dat phong?',
+      },
+    });
+    expect(executeAction).toHaveBeenCalledTimes(1);
+    expect(executeAction).toHaveBeenCalledWith('find_customer', { name: 'Alex Nguyen' });
+    expect(updateConversation).toHaveBeenCalledWith('chat-1', { customerId: 'cust-1' });
+    expect(getCustomer).toHaveBeenCalledWith('cust-1');
+    expect(generateConfirmationText).toHaveBeenCalledWith('order_lunch', {
+      customer_id: 'cust-1',
+      guest_name: 'Alex Nguyen',
+      date: '2026-06-08',
+      dish: 'ca kho to',
+      num_people: 1,
       _customer_name: 'Alex Nguyen',
     });
   });

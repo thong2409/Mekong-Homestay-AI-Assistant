@@ -35,6 +35,31 @@ export const TOOLS = [
   {
     type: 'function',
     function: {
+      name: 'find_customer',
+      description: 'Tra cứu khách hàng đã có theo tên, số điện thoại hoặc CMND/CCCD/hộ chiếu. Dùng khi chủ nhà nhắc đến một khách đã có trong hệ thống trước khi đặt phòng, tour hoặc bữa trưa.',
+      parameters: {
+        type: 'object',
+        properties: {
+          name: {
+            type: 'string',
+            description: 'Tên khách hàng cần tìm, ví dụ: Alex Nguyen',
+          },
+          phone: {
+            type: 'string',
+            description: 'Số điện thoại để lọc (optional)',
+          },
+          id_number: {
+            type: 'string',
+            description: 'CMND/CCCD/hộ chiếu để lọc (optional)',
+          },
+        },
+        required: [],
+      },
+    },
+  },
+  {
+    type: 'function',
+    function: {
       name: 'book_boat_tour',
       description: 'Đặt tour thuyền/ghe cho khách. Dùng khi chủ nhà yêu cầu đặt tour.',
       parameters: {
@@ -187,9 +212,13 @@ export const TOOLS = [
       parameters: {
         type: 'object',
         properties: {
+          customer_id: {
+            type: 'string',
+            description: 'Mã khách hàng đã có từ find_customer (optional nếu đã có guest_name)',
+          },
           guest_name: {
             type: 'string',
-            description: 'Tên khách hàng',
+            description: 'Tên khách hàng (dùng khi chưa có customer_id)',
           },
           date: {
             type: 'string',
@@ -204,7 +233,7 @@ export const TOOLS = [
             description: 'Số người ăn (optional)',
           },
         },
-        required: ['guest_name', 'date', 'dish'],
+        required: ['date', 'dish'],
       },
     },
   },
@@ -216,6 +245,10 @@ export const TOOLS = [
       parameters: {
         type: 'object',
         properties: {
+          customer_id: {
+            type: 'string',
+            description: 'Mã khách để lọc (optional)',
+          },
           guest_name: {
             type: 'string',
             description: 'Tên khách để lọc (optional)',
@@ -263,6 +296,10 @@ export const TOOLS = [
       parameters: {
         type: 'object',
         properties: {
+          customer_id: {
+            type: 'string',
+            description: 'Mã khách để lọc (optional)',
+          },
           guest_name: {
             type: 'string',
             description: 'Tên khách để lọc (optional)',

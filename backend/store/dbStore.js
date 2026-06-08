@@ -356,6 +356,7 @@ export async function createLunchOrder(data) {
   const lo = {
     id: data.id || uuidv4(),
     guestName: data.guestName || data.guest_name,
+    customerId: data.customerId || data.customer_id || null,
     date: data.date || null,
     dish: data.dish,
     numPeople: data.numPeople || data.num_people || null,
@@ -369,6 +370,8 @@ export async function createLunchOrder(data) {
 export async function updateLunchOrder(id, data) {
   const dbData = {};
   if (data.guestName !== undefined) dbData.guestName = data.guestName;
+  if (data.customerId !== undefined) dbData.customerId = data.customerId;
+  if (data.customer_id !== undefined) dbData.customerId = data.customer_id;
   if (data.date !== undefined) dbData.date = data.date;
   if (data.dish !== undefined) dbData.dish = data.dish;
   if (data.numPeople !== undefined) dbData.numPeople = data.numPeople;
@@ -430,6 +433,29 @@ export async function findCustomer(phone, idNumber) {
   const rows = await db.select().from(customers)
     .where(conditions.length === 1 ? conditions[0] : or(...conditions));
   return rows;
+}
+
+export async function findCustomers(filters = {}) {
+  const conditions = [];
+  const name = String(filters.name || '').trim();
+  const phone = String(filters.phone || '').trim();
+  const idNumber = String(filters.idNumber || filters.id_number || '').trim();
+
+  if (name) {
+    conditions.push(ilike(customers.name, `%${name}%`));
+  }
+  if (phone) {
+    conditions.push(eq(customers.phone, phone));
+  }
+  if (idNumber) {
+    conditions.push(eq(customers.idNumber, idNumber));
+  }
+  if (conditions.length === 0) return [];
+
+  return db.select()
+    .from(customers)
+    .where(conditions.length === 1 ? conditions[0] : and(...conditions))
+    .orderBy(desc(customers.createdAt));
 }
 
 // ---- Tour Sessions ----
@@ -862,6 +888,7 @@ export async function seedAll({
   const lunchOrderRows = (loData || []).map((l) => ({
     id: seedUuid(l.id, idMaps.lunchOrders),
     guestName: l.guestName || l.guest_name,
+    customerId: resolveCustomerId(l, ['customerName', 'customer_name', 'guestName', 'guest_name']),
     date: l.date || null,
     dish: l.dish,
     numPeople: l.numPeople || l.num_people || null,
