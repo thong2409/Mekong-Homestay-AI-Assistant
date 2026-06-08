@@ -16,6 +16,84 @@ const LABELS = {
   action: 'Hành động',
 };
 
+function renderInlineMarkdown(text, keyPrefix) {
+  const parts = [];
+  const boldRe = /\*\*([^*]+)\*\*/g;
+  let lastIndex = 0;
+  let match;
+  let index = 0;
+
+  while ((match = boldRe.exec(text)) !== null) {
+    if (match.index > lastIndex) {
+      parts.push(text.slice(lastIndex, match.index));
+    }
+    parts.push(
+      <strong key={`${keyPrefix}-bold-${index++}`} className="font-semibold">
+        {match[1]}
+      </strong>
+    );
+    lastIndex = match.index + match[0].length;
+  }
+
+  if (lastIndex < text.length) {
+    parts.push(text.slice(lastIndex));
+  }
+
+  return parts.length > 0 ? parts : text;
+}
+
+function MessageContent({ text }) {
+  const lines = String(text || '').split(/\r?\n/);
+  const blocks = [];
+  let listItems = [];
+
+  const flushList = () => {
+    if (listItems.length === 0) return;
+    const listIndex = blocks.length;
+    blocks.push(
+      <ul key={`list-${listIndex}`} className="list-disc pl-5 space-y-1">
+        {listItems.map((item, index) => (
+          <li key={`list-${listIndex}-item-${index}`}>
+            {renderInlineMarkdown(item, `list-${listIndex}-item-${index}`)}
+          </li>
+        ))}
+      </ul>
+    );
+    listItems = [];
+  };
+
+  lines.forEach((line, index) => {
+    const trimmed = line.trim();
+    const bullet = line.match(/^\s*[-*]\s+(.+)$/);
+
+    if (!trimmed) {
+      flushList();
+      blocks.push(<div key={`space-${index}`} className="h-2" />);
+      return;
+    }
+
+    if (bullet) {
+      listItems.push(bullet[1]);
+      return;
+    }
+
+    flushList();
+    blocks.push(
+      <p key={`line-${index}`}>
+        {renderInlineMarkdown(line, `line-${index}`)}
+      </p>
+    );
+  });
+
+  flushList();
+
+  return (
+    <div className="space-y-1 whitespace-pre-wrap break-words">
+      {blocks}
+    </div>
+  );
+}
+
 export default function ChatBubble({ message, onSpeak, isTTSSupported, onActionConfirm, onActionCancel, onNavigateToConversation }) {
   const style = BUBBLE_STYLES[message.speaker] || BUBBLE_STYLES.assistant;
   const label = LABELS[message.speaker] || LABELS.assistant;
@@ -41,10 +119,14 @@ export default function ChatBubble({ message, onSpeak, isTTSSupported, onActionC
         <span className="text-xs text-gray-500 font-medium mb-1 px-1">{label}</span>
         <div className={`px-4 py-3 rounded-2xl text-lg leading-relaxed shadow-sm ${BUBBLE_STYLES.action}`}>
           {status === 'resolved' ? (
-            <p className="text-gray-700">{message.result?.message}</p>
+            <div className="text-gray-700">
+              <MessageContent text={message.result?.message} />
+            </div>
           ) : (
             <>
-              <p className="text-gray-800 mb-4">{message.displayText}</p>
+              <div className="text-gray-800 mb-4">
+                <MessageContent text={message.displayText} />
+              </div>
               <div className="flex gap-3 justify-center">
                 <button
                   onClick={() => onActionCancel && onActionCancel(message.id)}
@@ -83,7 +165,7 @@ export default function ChatBubble({ message, onSpeak, isTTSSupported, onActionC
       <div
         className={`max-w-[75%] px-4 py-3 rounded-2xl text-lg leading-relaxed shadow-sm ${style}`}
       >
-        {message.displayText}
+        <MessageContent text={message.displayText} />
       </div>
       {/* RAG Evidence Section */}
       {message.rag && message.rag.evidence && message.rag.evidence.length > 0 && (

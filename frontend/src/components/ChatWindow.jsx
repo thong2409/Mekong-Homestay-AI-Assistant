@@ -1,7 +1,7 @@
 import { useEffect, useRef, useCallback } from 'react';
 import ChatBubble from './ChatBubble';
 
-export default function ChatWindow({ messages, onSpeak, isTTSSupported, onActionConfirm, onActionCancel, scrollToMessageId, onNavigateToConversation }) {
+export default function ChatWindow({ messages, onSpeak, isTTSSupported, onActionConfirm, onActionCancel, scrollToMessageId, onNavigateToConversation, emptyState = 'translation' }) {
   const bottomRef = useRef(null);
   const messageRefs = useRef({});
 
@@ -32,6 +32,18 @@ export default function ChatWindow({ messages, onSpeak, isTTSSupported, onAction
   }, [scrollToMessageId]);
 
   if (messages.length === 0) {
+    if (emptyState === 'assistant') {
+      return (
+        <div className="flex-1 flex items-center justify-center text-gray-500 text-base p-6 text-center">
+          <div>
+            <p className="text-3xl mb-3">AI</p>
+            <p className="font-medium text-gray-600">Trợ lý AI sẵn sàng</p>
+            <p className="mt-1 text-sm">Nhập tin nhắn để đặt phòng, tra cứu ký ức, hoặc quản lý việc homestay.</p>
+          </div>
+        </div>
+      );
+    }
+
     return (
       <div className="flex-1 flex items-center justify-center text-gray-500 text-lg p-6 text-center">
         <div>

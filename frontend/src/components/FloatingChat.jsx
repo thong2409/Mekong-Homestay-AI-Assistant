@@ -358,6 +358,7 @@ export default function FloatingChat({
               onActionConfirm={onActionConfirm}
               onActionCancel={onActionCancel}
               onNavigateToConversation={onNavigateToConversation}
+              emptyState="assistant"
             />
           </div>
 

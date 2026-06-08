@@ -309,6 +309,7 @@ export default function App() {
       const response = await sendAssistantMessage('host', text, context, chatId, ragSettings, directRag);
 
       if (response.type === 'correction_preview') {
+        setFloatMessages((prev) => prev.filter((m) => m.id !== userMsg.id));
         setFloatCorrectionPreview(response.correction);
         setFloatLoading(false);
         return;
