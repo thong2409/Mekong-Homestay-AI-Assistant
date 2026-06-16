@@ -34,11 +34,37 @@ Project hiện là một monorepo gồm backend Express và frontend React/Vite.
 
 ## Cấu hình môi trường
 
-Tạo file `.env` ở root project:
+Project dùng nhiều env file theo từng phần để tránh trộn database secret, backend secret và frontend config.
+
+### 1. Database
+
+Tạo `.env` ở root project từ `.env.example`:
+
+```bash
+cp .env.example .env
+```
+
+Sau đó đặt `DATABASE_URL` bằng connection string PostgreSQL/Neon thật:
 
 ```env
-DATABASE_URL=postgresql://...
-DEEPSEEK_API_KEY=...
+DATABASE_URL=postgresql://user:password@host:5432/dbname?sslmode=require
+```
+
+Nếu bạn đã set `DATABASE_URL` bằng biến môi trường của hệ điều hành hoặc deployment platform thì không cần ghi secret này vào file `.env`. Local migration và database layer sẽ đọc `DATABASE_URL` từ environment hiện tại.
+
+### 2. Backend
+
+Tạo `backend/.env` từ `backend/.env.example`:
+
+```bash
+cd backend
+cp .env.example .env
+```
+
+Điền `DEEPSEEK_API_KEY` nếu muốn dùng chat AI, assistant, summary hoặc tour AI:
+
+```env
+DEEPSEEK_API_KEY=sk-your-deepseek-key-here
 
 # Tùy chọn
 DEEPSEEK_BASE_URL=https://api.deepseek.com
@@ -46,7 +72,11 @@ DEEPSEEK_MODEL=deepseek-chat
 PORT=3001
 ```
 
-Frontend mặc định gọi API qua Vite proxy `/api -> http://localhost:3001`. Nếu cần trỏ frontend sang backend khác, tạo env cho frontend:
+`PORT` mặc định là `3001`. Frontend dev server mặc định proxy `/api` sang `http://localhost:3001`.
+
+### 3. Frontend
+
+Local development thường không cần env frontend vì Vite proxy đã xử lý `/api`. Chỉ tạo `frontend/.env` từ `frontend/.env.example` khi muốn frontend gọi một backend khác:
 
 ```env
 VITE_API_BASE_URL=http://localhost:3001/api
