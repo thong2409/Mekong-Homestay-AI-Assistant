@@ -2,6 +2,8 @@
 
 Ứng dụng trợ lý AI cho vận hành homestay miền Tây: dịch hội thoại chủ nhà - khách, nhận lệnh bằng giọng nói, quản lý đặt phòng/tour/bữa trưa, hỗ trợ tour tại chỗ và hỏi lại "ký ức" từ lịch sử hội thoại bằng RAG.
 
+**Môi trường live:** [https://ky-thuat-ttnt.pages.dev/](https://ky-thuat-ttnt.pages.dev/)
+
 ## Tình trạng hiện tại
 
 Project hiện là một monorepo gồm backend Express và frontend React/Vite.
